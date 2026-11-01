@@ -1,0 +1,66 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { Lock } from "lucide-react";
+import { CharacterSvg } from "@/components/characters/character-svg";
+import { Button, Card, cn } from "@/components/ui/primitives";
+import { useToast } from "@/components/ui/toast";
+import { updateCosmetics } from "@/app/actions/activity";
+
+export interface CosmeticItem { id: string; name: string; kind: "accessory" | "tint"; description: string; unlock_level: number; value: string }
+
+export function Customizer({ avatarId, level, items, current }: {
+  avatarId: string; level: number; items: CosmeticItem[]; current: { accessory: string | null; tint: string | null };
+}) {
+  const [accessory, setAccessory] = useState(current.accessory);
+  const [tint, setTint] = useState(current.tint);
+  const [pending, start] = useTransition();
+  const toast = useToast();
+  const valueOf = (id: string | null) => items.find((i) => i.id === id)?.value ?? null;
+
+  const save = () => start(async () => {
+    const r = await updateCosmetics(accessory, tint);
+    if (!r.ok) return toast({ kind: "error", title: r.error });
+    toast({ kind: "success", title: "Looking good!" });
+  });
+
+  return (
+    <div className="grid gap-5 lg:grid-cols-[320px_1fr]">
+      <Card className="flex flex-col items-center bg-gradient-to-b from-pink-50 to-lav-50 lg:sticky lg:top-6 lg:self-start dark:from-pink-700/10 dark:to-lav-700/10">
+        <CharacterSvg id={avatarId} size={220} mood="happy" accessory={valueOf(accessory)} tint={valueOf(tint)} animated />
+        <Button className="mt-4 w-full" size="lg" onClick={save} disabled={pending}>{pending ? "Saving…" : "Save look"}</Button>
+        <p className="mt-2 text-center text-xs text-muted">Cosmetics show on your 2D portrait everywhere in Studyverse. They never affect scoring.</p>
+      </Card>
+      <div className="space-y-5">
+        <Card><h2 className="mb-3 font-display text-lg font-semibold">Accessories</h2><CosmeticGrid kind="accessory" items={items} level={level} avatarId={avatarId} selected={accessory} onSelect={setAccessory} /></Card>
+        <Card><h2 className="mb-3 font-display text-lg font-semibold">Backdrop</h2><CosmeticGrid kind="tint" items={items} level={level} avatarId={avatarId} selected={tint} onSelect={setTint} /></Card>
+      </div>
+    </div>
+  );
+}
+
+function CosmeticGrid({ kind, items, level, avatarId, selected, onSelect }: {
+  kind: "accessory" | "tint"; items: CosmeticItem[]; level: number; avatarId: string; selected: string | null; onSelect: (id: string | null) => void;
+}) {
+  return (
+    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+      <button type="button" onClick={() => onSelect(null)} aria-pressed={selected === null}
+        className={cn("rounded-2xl border p-3 text-sm font-bold", selected === null ? "border-pink-300 bg-pink-50 dark:bg-pink-700/20" : "border-line")}>None</button>
+      {items.filter((i) => i.kind === kind).map((i) => {
+        const locked = i.unlock_level > level;
+        const isSel = selected === i.id;
+        return (
+          <button key={i.id} type="button" disabled={locked} aria-pressed={isSel} onClick={() => onSelect(i.id)} title={i.description}
+            className={cn("relative flex flex-col items-center gap-1 rounded-2xl border p-2 text-xs font-bold transition",
+              isSel ? "border-pink-300 bg-pink-50 dark:bg-pink-700/20" : "border-line hover:border-line-strong", locked && "cursor-not-allowed opacity-50")}>
+            {kind === "accessory"
+              ? <CharacterSvg id={avatarId} size={52} accessory={i.value} />
+              : <span className="size-12 rounded-full border border-line" style={{ background: i.value }} />}
+            {i.name}
+            {locked && <span className="absolute right-1.5 top-1.5 flex items-center gap-0.5 rounded-full bg-surface px-1.5 text-[0.65rem]"><Lock className="size-2.5" />L{i.unlock_level}</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}

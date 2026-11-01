@@ -1,0 +1,224 @@
+@import "tailwindcss";
+
+/* dark: utilities follow the app's theme attribute, not just the OS setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------------------------------------------------------------------------
+   Studyverse design tokens. Semantic tokens switch with [data-theme]; brand
+   hues stay constant so characters and badges look the same in both themes.
+   --------------------------------------------------------------------------- */
+:root {
+  --sv-bg: #fdf8f3;
+  --sv-bg-soft: #f8f0ea;
+  --sv-surface: #ffffff;
+  --sv-surface-2: #fbf5f8;
+  --sv-ink: #2d2433;
+  --sv-ink-soft: #4b3f52;
+  --sv-muted: #6f6475;
+  --sv-border: #eee3e6;
+  --sv-border-strong: #e1d2d8;
+  --sv-ring: #b9a7f4;
+  --sv-shadow: 0 1px 2px rgb(80 50 70 / 0.06), 0 6px 20px -8px rgb(80 50 70 / 0.12);
+  --sv-shadow-lg: 0 2px 4px rgb(80 50 70 / 0.05), 0 18px 40px -16px rgb(80 50 70 / 0.22);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --sv-bg: #1b1720;
+  --sv-bg-soft: #221d28;
+  --sv-surface: #27212d;
+  --sv-surface-2: #2e2735;
+  --sv-ink: #f4eef6;
+  --sv-ink-soft: #ddd2e2;
+  --sv-muted: #b0a4b6;
+  --sv-border: #3a3141;
+  --sv-border-strong: #4a3f52;
+  --sv-ring: #9d8cf0;
+  --sv-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px -8px rgb(0 0 0 / 0.5);
+  --sv-shadow-lg: 0 2px 4px rgb(0 0 0 / 0.3), 0 18px 40px -16px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--sv-bg);
+  --color-bg-soft: var(--sv-bg-soft);
+  --color-surface: var(--sv-surface);
+  --color-surface-2: var(--sv-surface-2);
+  --color-ink: var(--sv-ink);
+  --color-ink-soft: var(--sv-ink-soft);
+  --color-muted: var(--sv-muted);
+  --color-line: var(--sv-border);
+  --color-line-strong: var(--sv-border-strong);
+  --color-ring: var(--sv-ring);
+
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+
+  --shadow-soft: var(--sv-shadow);
+  --shadow-lift: var(--sv-shadow-lg);
+}
+
+@theme {
+  --color-pink-50: #fff5f8;
+  --color-pink-100: #fde7ee;
+  --color-pink-200: #f9cfdc;
+  --color-pink-300: #f4a7c0;
+  --color-pink-500: #e2668e;
+  --color-pink-700: #a83a62;
+
+  --color-lav-50: #f7f5ff;
+  --color-lav-100: #eeeafd;
+  --color-lav-200: #ddd5fb;
+  --color-lav-300: #b9a7f4;
+  --color-lav-500: #7c68d8;
+  --color-lav-700: #5442a8;
+
+  --color-sky-100: #e4f0fb;
+  --color-sky-300: #a7cdf4;
+  --color-sky-500: #4a8fca;
+  --color-sky-700: #2c6596;
+
+  --color-mint-100: #e1f4ea;
+  --color-mint-300: #a7e2c6;
+  --color-mint-500: #3f9f76;
+  --color-mint-700: #2a7253;
+
+  --color-butter-100: #fdf2d8;
+  --color-butter-300: #f6d98f;
+  --color-butter-500: #d9a02c;
+  --color-butter-700: #8f6512;
+
+  --color-coral-100: #fde4df;
+  --color-coral-500: #e0634c;
+
+  --radius-card: 1.25rem;
+  --radius-pill: 999px;
+
+  --animate-bob: bob 3.2s ease-in-out infinite;
+  --animate-pop: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+  --animate-shimmer: shimmer 1.6s linear infinite;
+
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+  @keyframes pop {
+    0% { transform: scale(0.6); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes shimmer {
+    0% { background-position: -400px 0; }
+    100% { background-position: 400px 0; }
+  }
+}
+
+@layer base {
+  html {
+    background: var(--sv-bg);
+  }
+  body {
+    background: var(--sv-bg);
+    color: var(--sv-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+    font-optical-sizing: auto;
+  }
+  :focus-visible {
+    outline: 2px solid var(--sv-ring);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: var(--color-pink-200);
+    color: #2d2433;
+  }
+}
+
+/* Respect both the OS setting and the in-app "reduced motion" preference. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+[data-motion="reduced"] *, [data-motion="reduced"] *::before, [data-motion="reduced"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+/* Reading view typography for curriculum notes. */
+.prose-sv {
+  color: var(--sv-ink-soft);
+  line-height: 1.75;
+  font-size: 1.02rem;
+}
+.prose-sv h2 {
+  color: var(--sv-ink);
+  font-size: 1.45rem;
+  font-weight: 600;
+  margin: 2.2rem 0 0.8rem;
+}
+.prose-sv h3 {
+  color: var(--sv-ink);
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 1.6rem 0 0.6rem;
+}
+.prose-sv p { margin: 0.8rem 0; }
+.prose-sv ul, .prose-sv ol { margin: 0.8rem 0; padding-left: 1.4rem; }
+.prose-sv ul { list-style: disc; }
+.prose-sv ol { list-style: decimal; }
+.prose-sv li { margin: 0.3rem 0; }
+.prose-sv li::marker { color: var(--color-pink-500); }
+.prose-sv strong { color: var(--sv-ink); font-weight: 700; }
+.prose-sv a { color: var(--color-lav-500); text-decoration: underline; text-underline-offset: 3px; }
+.prose-sv blockquote {
+  border-left: 3px solid var(--color-lav-300);
+  background: var(--sv-surface-2);
+  padding: 0.6rem 1rem;
+  border-radius: 0 12px 12px 0;
+  margin: 1rem 0;
+}
+.prose-sv :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--sv-surface-2);
+  border: 1px solid var(--sv-border);
+  border-radius: 6px;
+  padding: 0.1em 0.35em;
+  color: var(--sv-ink);
+}
+.prose-sv table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.1rem 0;
+  font-size: 0.93rem;
+  display: block;
+  overflow-x: auto;
+}
+.prose-sv th, .prose-sv td {
+  border-bottom: 1px solid var(--sv-border);
+  padding: 0.5rem 0.7rem;
+  text-align: left;
+  vertical-align: top;
+}
+.prose-sv th {
+  color: var(--sv-ink);
+  font-weight: 700;
+  background: var(--sv-surface-2);
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--sv-surface-2) 0%, var(--sv-border) 50%, var(--sv-surface-2) 100%);
+  background-size: 800px 100%;
+  animation: var(--animate-shimmer);
+  border-radius: 12px;
+}

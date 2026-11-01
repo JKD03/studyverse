@@ -1,0 +1,84 @@
+import "server-only";
+import { unstable_cache } from "next/cache";
+import { createPublicClient } from "@/lib/supabase/server";
+import type { Problem, ProblemTopic, Resource, Topic, Track } from "@/lib/types";
+
+/** Curriculum catalog is public and shared by all users, so it's cached across requests. */
+const loadCatalog = unstable_cache(
+  async () => {
+    const supabase = createPublicClient();
+    const [tracks, topics, prereqs, problemTopics, problems] = await Promise.all([
+      supabase.from("tracks").select("*").order("sort_order"),
+      supabase.from("topics")
+        .select("id, track_id, title, kind, summary, objectives, estimated_hours, checklist, completion_requirements, mastery_requirements, sort_order")
+        .order("sort_order"),
+      supabase.from("topic_prerequisites").select("topic_id, prerequisite_id"),
+      supabase.from("problem_topics").select("*").order("sort_order"),
+      supabase.from("problems").select("*"),
+    ]);
+    for (const r of [tracks, topics, prereqs, problemTopics, problems]) {
+      if (r.error) throw new Error(`Failed to load curriculum: ${r.error.message}`);
+    }
+    return {
+      tracks: tracks.data as Track[],
+      topics: topics.data as Topic[],
+      prereqs: prereqs.data as { topic_id: string; prerequisite_id: string }[],
+      problemTopics: problemTopics.data as ProblemTopic[],
+      problems: problems.data as Problem[],
+    };
+  },
+  ["curriculum-catalog-v1"],
+  { revalidate: 3600, tags: ["curriculum"] },
+);
+
+export async function getCurriculum() {
+  const raw = await loadCatalog();
+  const trackById = new Map(raw.tracks.map((t) => [t.id, t]));
+  const topicById = new Map(raw.topics.map((t) => [t.id, t]));
+  const problemById = new Map(raw.problems.map((p) => [p.id, p]));
+  const prereqs: Record<string, string[]> = {};
+  const dependents: Record<string, string[]> = {};
+  for (const { topic_id, prerequisite_id } of raw.prereqs) {
+    (prereqs[topic_id] ??= []).push(prerequisite_id);
+    (dependents[prerequisite_id] ??= []).push(topic_id);
+  }
+  const coreByTopic: Record<string, number> = {};
+  const problemsByTopic: Record<string, ProblemTopic[]> = {};
+  const topicOfProblem: Record<string, string> = {};
+  for (const pt of raw.problemTopics) {
+    (problemsByTopic[pt.topic_id] ??= []).push(pt);
+    if (pt.is_core) coreByTopic[pt.topic_id] = (coreByTopic[pt.topic_id] ?? 0) + 1;
+    topicOfProblem[pt.problem_id] ??= pt.topic_id;
+  }
+  // Topics ordered by track order then topic order.
+  const orderedTopics = [...raw.topics].sort(
+    (a, b) => (trackById.get(a.track_id)?.sort_order ?? 0) - (trackById.get(b.track_id)?.sort_order ?? 0) || a.sort_order - b.sort_order,
+  );
+  return {
+    ...raw,
+    topics: orderedTopics,
+    trackById, topicById, problemById, prereqs, dependents, coreByTopic, problemsByTopic, topicOfProblem,
+    topicsByTrack: (trackId: string) => orderedTopics.filter((t) => t.track_id === trackId),
+  };
+}
+
+export type Curriculum = Awaited<ReturnType<typeof getCurriculum>>;
+
+export const getTopicNotes = unstable_cache(
+  async (topicId: string) => {
+    const { data } = await createPublicClient().from("topics").select("notes_md").eq("id", topicId).maybeSingle();
+    return (data?.notes_md as string | undefined) ?? null;
+  },
+  ["topic-notes-v1"],
+  { revalidate: 3600, tags: ["curriculum"] },
+);
+
+export const getResources = unstable_cache(
+  async () => {
+    const { data, error } = await createPublicClient().from("learning_resources").select("*").order("sort_order");
+    if (error) throw new Error(error.message);
+    return data as Resource[];
+  },
+  ["resources-v1"],
+  { revalidate: 3600, tags: ["curriculum"] },
+);
