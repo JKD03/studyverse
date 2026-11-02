@@ -41,7 +41,7 @@ export default async function ChallengesPage() {
                 <Badge tone={c.scope === "shared" ? "pink" : "sky"}>{c.scope === "shared" ? <><Users className="size-3" /> Together</> : <><User className="size-3" /> Solo</>}</Badge>
                 <Badge tone="butter">+{c.xpReward} XP</Badge>
               </div>
-              <h2 className="font-display text-xl font-semibold">{c.title}</h2>
+              <h2 className="font-display text-title-3 font-semibold">{c.title}</h2>
               <p className="text-sm text-muted">{c.description}</p>
               <ProgressBar value={progress} max={c.target} tone={complete ? "mint" : "lav"} className="mt-4" label={`${c.title} progress`} />
               <p className="mt-1.5 text-xs text-muted">{Math.min(progress, c.target)}/{c.target} {UNIT[c.metric] ?? ""}</p>

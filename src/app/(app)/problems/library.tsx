@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { ExternalLink, Search } from "lucide-react";
-import { Badge, DifficultyBadge, EmptyState, cn, inputClass } from "@/components/ui/primitives";
+import { useDeferredValue, useMemo, useState } from "react";
+import { ExternalLink, Search, SearchX } from "lucide-react";
+import { Badge, Button, DifficultyBadge, EmptyState, cn, inputClass, selectClass } from "@/components/ui/primitives";
 
 export interface ProblemRow {
   id: string; title: string; difficulty: "easy" | "medium" | "hard"; pattern: string; minutes: number; url: string;
@@ -22,22 +22,26 @@ export function ProblemLibrary({ rows, tracks }: { rows: ProblemRow[]; tracks: {
   const [status, setStatus] = useState("all");
   const [set, setSet] = useState("all");
 
+  // Typing stays instant; the 300+ row filter catches up a beat later.
+  const deferredQ = useDeferredValue(q);
   const filtered = useMemo(() => {
-    const needle = q.trim().toLowerCase();
+    const needle = deferredQ.trim().toLowerCase();
     return rows.filter((r) =>
       (track === "all" || r.trackId === track) &&
       (difficulty === "all" || r.difficulty === difficulty) &&
       (status === "all" || r.status === status) &&
       (set === "all" || r.set === set) &&
       (!needle || r.title.toLowerCase().includes(needle) || r.pattern.toLowerCase().includes(needle) || r.topicTitle.toLowerCase().includes(needle)));
-  }, [rows, q, track, difficulty, status, set]);
+  }, [rows, deferredQ, track, difficulty, status, set]);
 
   const counts = useMemo(() => ({
     solo: rows.filter((r) => r.status === "solo").length,
     helped: rows.filter((r) => r.status === "helped").length,
   }), [rows]);
 
-  const select = "rounded-xl border border-line-strong bg-surface px-3 py-2 text-sm font-semibold text-ink";
+  const select = selectClass;
+  const filtering = track !== "all" || difficulty !== "all" || status !== "all" || set !== "all" || q !== "";
+  const clear = () => { setQ(""); setTrack("all"); setDifficulty("all"); setStatus("all"); setSet("all"); };
 
   return (
     <div>
@@ -50,7 +54,7 @@ export function ProblemLibrary({ rows, tracks }: { rows: ProblemRow[]; tracks: {
         <label className="relative">
           <span className="sr-only">Search problems</span>
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, pattern or topic" className={cn(inputClass, "pl-9")} />
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, pattern or topic…" autoComplete="off" spellCheck={false} className={cn(inputClass, "pl-9")} />
         </label>
         <select aria-label="Track" value={track} onChange={(e) => setTrack(e.target.value)} className={select}>
           <option value="all">All tracks</option>
@@ -70,11 +74,13 @@ export function ProblemLibrary({ rows, tracks }: { rows: ProblemRow[]; tracks: {
       </div>
 
       {filtered.length === 0 ? (
-        <EmptyState title="No problems match those filters" />
+        <EmptyState icon={<SearchX />} title="No problems match those filters" action={<Button variant="secondary" size="sm" onClick={clear}>Clear filters</Button>}>
+          Try another pattern name, or widen the track and difficulty.
+        </EmptyState>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+        <div className={cn("overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-soft transition-opacity duration-(--dur-fast)", deferredQ !== q && "opacity-70")}>
           <table className="w-full text-sm">
-            <thead className="bg-surface-2 text-left text-xs uppercase tracking-wide text-muted">
+            <thead className="bg-surface-2 text-left text-xs font-bold text-muted">
               <tr>
                 <th scope="col" className="px-4 py-2.5">Problem</th>
                 <th scope="col" className="hidden px-3 py-2.5 md:table-cell">Topic</th>
@@ -83,7 +89,8 @@ export function ProblemLibrary({ rows, tracks }: { rows: ProblemRow[]; tracks: {
                 <th scope="col" className="px-3 py-2.5"><span className="sr-only">Links</span></th>
               </tr>
             </thead>
-            <tbody>
+            {/* Re-keyed when a filter changes so the new set fades in; typing doesn't animate. */}
+            <tbody key={`${track}|${difficulty}|${status}|${set}`} className="animate-[fade_160ms_ease-out]">
               {filtered.slice(0, 400).map((r) => (
                 <tr key={r.id} className="border-t border-line hover:bg-surface-2/50">
                   <td className="px-4 py-2.5">
@@ -104,7 +111,10 @@ export function ProblemLibrary({ rows, tracks }: { rows: ProblemRow[]; tracks: {
           </table>
         </div>
       )}
-      <p className="mt-3 text-xs text-muted">Showing {Math.min(filtered.length, 400)} of {filtered.length}.</p>
+      <p className="mt-3 flex items-center gap-3 text-xs text-muted" aria-live="polite">
+        Showing {Math.min(filtered.length, 400)} of {filtered.length}.
+        {filtering && filtered.length > 0 && <button type="button" onClick={clear} className="font-bold text-lav-500 hover:text-lav-700">Clear filters</button>}
+      </p>
     </div>
   );
 }

@@ -33,7 +33,7 @@ describe("generated seed", () => {
 
   it("supports the learning flow on real content", async () => {
     const keys = await t.admin<{ correct_index: number }>(
-      `select k.correct_index from quiz_questions q join quiz_answer_keys k on k.question_id = q.id where q.topic_id = 'two-pointers' order by q.sort_order, q.id`);
+      `select k.correct_index from quiz_questions q join quiz_answer_keys k on k.question_id = q.id where q.topic_id = 'two-pointers' and q.qtype = 'single' order by q.sort_order, q.id`);
     const quiz = await t.rpc<{ scorePct: number; passed: boolean }>(USERS.ana, "submit_quiz", {
       p_topic: "two-pointers", p_answers: keys.map((k) => k.correct_index) });
     expect(quiz).toMatchObject({ scorePct: 100, passed: true });
@@ -41,5 +41,32 @@ describe("generated seed", () => {
     expect(attempt.xpAwarded).toBe(20);
     const mock = await t.rpc<string>(USERS.ana, "start_mock", { p_kind: "system_design" });
     expect(mock).toMatch(/[0-9a-f-]{36}/);
+  });
+
+  it("scores every question in the real bank as correct when answered with its key", async () => {
+    // Each topic's full pool, answered from the stored key, must grade 100%: proves the generator's
+    // shuffles, answer keys and server-side grading agree for every format.
+    const rows = await t.admin<{ id: string; qtype: string; answer: Record<string, unknown> }>(
+      `select q.id, q.qtype, k.answer from quiz_questions q join quiz_answer_keys k on k.question_id = q.id where q.qtype <> 'open'`);
+    const toAnswer = (r: { qtype: string; answer: Record<string, unknown> }) =>
+      r.qtype === "single" ? r.answer.index : r.qtype === "multi" ? r.answer.indices : r.qtype === "numeric" ? r.answer.value
+        : r.qtype === "text" ? (r.answer.accept as string[])[0] : r.answer.order;
+    const wrong = await t.admin<{ id: string }>(
+      `select x.id from jsonb_to_recordset($1::jsonb) as x(id text, qtype text, v jsonb)
+       join quiz_answer_keys k on k.question_id = x.id
+       where not private.grade_answer(x.qtype, x.v, k.answer)`,
+      [JSON.stringify(rows.map((r) => ({ id: r.id, qtype: r.qtype, v: toAnswer(r) })))]);
+    expect(wrong.map((w) => w.id)).toEqual([]);
+
+    const a = await t.rpc<{ id: string; questions: { id: string; type: string }[] }>(USERS.ana, "start_assessment", { p_mode: "topic", p_topic: "two-pointers", p_seed: 11 });
+    expect(a.questions.length).toBeGreaterThanOrEqual(10);
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    for (const q of a.questions) {
+      const r = byId.get(q.id);
+      await t.rpc(USERS.ana, "save_answer", { p_id: a.id, p_question: q.id, p_answer: JSON.stringify(r ? toAnswer(r) : "my approach") });
+    }
+    const done = await t.rpc<{ scorePct: number; result: { passed: boolean } }>(USERS.ana, "submit_assessment", { p_id: a.id });
+    expect(done.scorePct).toBe(100);
+    expect(done.result.passed).toBe(true);
   });
 });

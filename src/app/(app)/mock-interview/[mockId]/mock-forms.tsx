@@ -25,7 +25,7 @@ export function MockRunner({ mock, rubric }: { mock: { id: string; kind: string;
   return (
     <div className="space-y-5 lg:sticky lg:top-6">
       <Card className={over ? "border-coral-500" : undefined}>
-        <p className="text-xs font-bold uppercase tracking-wide text-muted">Time remaining</p>
+        <p className="text-sm font-bold text-muted">Time remaining</p>
         <p className={cn("font-display text-5xl font-semibold tabular-nums", over && "text-coral-500")}>{now ? (over ? "Time!" : `${mm}:${ss}`) : "--:--"}</p>
         <p className="mt-1 text-xs text-muted">Timed by the server from when you started. Finish when you&apos;re done or time runs out.</p>
       </Card>
@@ -83,7 +83,7 @@ export function RubricForm({ mode, mockId, rubric, problemCount = 0 }: { mode: "
       <Field label={mode === "self" ? "Notes to self" : "Feedback for your partner"} htmlFor="mnotes" hint={mode === "review" ? "One thing that went well, the most important thing to change, and a practice task." : undefined}>
         <textarea id="mnotes" rows={4} maxLength={4000} value={notes} onChange={(e) => setNotes(e.target.value)} className={cn(inputClass, "resize-y text-sm")} />
       </Field>
-      <Button type="submit" size="lg" className="w-full" disabled={pending || !complete}>{pending ? "Saving…" : mode === "self" ? "Finish mock" : "Submit review"}</Button>
+      <Button type="submit" size="lg" className="w-full" pending={pending} disabled={!complete}>{pending ? "Saving…" : mode === "self" ? "Finish mock" : "Submit review"}</Button>
     </form>
   );
 }

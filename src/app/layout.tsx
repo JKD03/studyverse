@@ -1,3 +1,4 @@
+import Script from "next/script";
 import type { Metadata, Viewport } from "next";
 import { Fraunces, JetBrains_Mono, Nunito } from "next/font/google";
 import { ToastProvider } from "@/components/ui/toast";
@@ -26,13 +27,11 @@ const themeScript = `(function(){try{var t=localStorage.getItem('sv-theme');var 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" data-theme="light" className={`${nunito.variable} ${fraunces.variable} ${jetbrains.variable} h-full`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
       <body className="min-h-full antialiased">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2 focus:shadow-lift">
           Skip to content
         </a>
+        <Script id="sv-theme" strategy="beforeInteractive">{themeScript}</Script>
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>

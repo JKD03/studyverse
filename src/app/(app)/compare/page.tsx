@@ -34,7 +34,7 @@ export default async function ComparePage({ searchParams }: PageProps<"/compare"
         {members.map((m) => (
           <Card key={m.id} className="flex items-center gap-4">
             <CharacterSvg id={m.avatar_id} size={60} accessory={m.cosmetics?.accessory} />
-            <div><p className="font-display text-lg font-semibold">{m.id === ctx.me.id ? "You" : m.display_name}</p><p className="text-sm text-muted">Leading {tally[m.id]} topics</p></div>
+            <div><p className="font-display text-title-3 font-semibold">{m.id === ctx.me.id ? "You" : m.display_name}</p><p className="text-sm text-muted">Leading {tally[m.id]} topics</p></div>
           </Card>
         ))}
       </div>
@@ -48,7 +48,7 @@ export default async function ComparePage({ searchParams }: PageProps<"/compare"
       </nav>
       <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
         <table className="w-full min-w-[640px] text-sm">
-          <thead className="bg-surface-2 text-left text-xs uppercase tracking-wide text-muted">
+          <thead className="bg-surface-2 text-left text-xs font-bold text-muted">
             <tr>
               <th scope="col" className="px-4 py-2.5">Topic</th>
               {members.map((m) => <th key={m.id} scope="col" className="px-3 py-2.5">{m.id === ctx.me.id ? "You" : m.display_name}</th>)}

@@ -19,7 +19,8 @@ src/proxy.ts             Session refresh + optimistic auth redirects
 src/lib/                 Domain logic (xp, readiness, recommendations, leaders), data access layer, Supabase clients
 src/app/actions/         Server actions: validate with zod → call a Postgres RPC
 src/app/(app)/           Authenticated app (layout enforces onboarding)
-src/components/          UI primitives, characters (SVG + 3D), markdown + code tabs
+src/components/          UI primitives + Liquid Glass (ui/glass.tsx), characters, avatars (2D companions + study corner), markdown + code tabs
+src/lib/avatars/         Companion behaviour: configs, action clips, state machine, event bus (see docs/CHARACTERS.md)
 tests/db/                Migrations + RLS + RPCs against real Postgres (PGlite)
 tests/e2e/               Playwright: public suite + two-user suite
 ```
@@ -134,7 +135,7 @@ every page renders correct data from Postgres on load.
 
 ## Performance & accessibility
 
-- 3D (`three`, `@react-three/fiber`) is code-split and only loaded on the character pages / study room toggle, and only with WebGL, 3D enabled, no reduced motion, and ≥ 3 GB device memory; a 2D SVG is shown while loading and on any failure.
+- Companions are layered SVG animated on one shared `requestAnimationFrame` loop that writes attributes directly (no React renders per frame); it pauses off-screen and in hidden tabs and drops to 10 fps with reduced motion. No WebGL or animation library ships.
 - Fonts via `next/font` (self-hosted, swap). No images besides inline SVG.
 - Semantic landmarks, skip link, labelled forms, `aria-current` navigation, focus-visible rings, role/aria on custom controls,
   reduced-motion support (OS setting and in-app toggle), light theme by default with a consistent token-based dark theme.

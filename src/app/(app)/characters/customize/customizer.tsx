@@ -7,7 +7,7 @@ import { Button, Card, cn } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
 import { updateCosmetics } from "@/app/actions/activity";
 
-export interface CosmeticItem { id: string; name: string; kind: "accessory" | "tint"; description: string; unlock_level: number; value: string }
+export interface CosmeticItem { id: string; name: string; kind: "accessory" | "tint" | "decor"; description: string; unlock_level: number; value: string }
 
 export function Customizer({ avatarId, level, items, current }: {
   avatarId: string; level: number; items: CosmeticItem[]; current: { accessory: string | null; tint: string | null };
@@ -28,12 +28,12 @@ export function Customizer({ avatarId, level, items, current }: {
     <div className="grid gap-5 lg:grid-cols-[320px_1fr]">
       <Card className="flex flex-col items-center bg-gradient-to-b from-pink-50 to-lav-50 lg:sticky lg:top-6 lg:self-start dark:from-pink-700/10 dark:to-lav-700/10">
         <CharacterSvg id={avatarId} size={220} mood="happy" accessory={valueOf(accessory)} tint={valueOf(tint)} animated />
-        <Button className="mt-4 w-full" size="lg" onClick={save} disabled={pending}>{pending ? "Saving…" : "Save look"}</Button>
+        <Button className="mt-4 w-full" size="lg" onClick={save} pending={pending}>{pending ? "Saving…" : "Save look"}</Button>
         <p className="mt-2 text-center text-xs text-muted">Cosmetics show on your 2D portrait everywhere in Studyverse. They never affect scoring.</p>
       </Card>
       <div className="space-y-5">
-        <Card><h2 className="mb-3 font-display text-lg font-semibold">Accessories</h2><CosmeticGrid kind="accessory" items={items} level={level} avatarId={avatarId} selected={accessory} onSelect={setAccessory} /></Card>
-        <Card><h2 className="mb-3 font-display text-lg font-semibold">Backdrop</h2><CosmeticGrid kind="tint" items={items} level={level} avatarId={avatarId} selected={tint} onSelect={setTint} /></Card>
+        <Card><h2 className="mb-3 font-display text-title-3 font-semibold">Accessories</h2><CosmeticGrid kind="accessory" items={items} level={level} avatarId={avatarId} selected={accessory} onSelect={setAccessory} /></Card>
+        <Card><h2 className="mb-3 font-display text-title-3 font-semibold">Backdrop</h2><CosmeticGrid kind="tint" items={items} level={level} avatarId={avatarId} selected={tint} onSelect={setTint} /></Card>
       </div>
     </div>
   );

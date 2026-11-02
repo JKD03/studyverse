@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Coffee, Pause, Play, Square, Users } from "lucide-react";
 import { CharacterSvg } from "@/components/characters/character-svg";
-import { CharacterStage } from "@/components/characters/character-stage";
+import { AvatarStage } from "@/components/avatars/avatar-stage";
 import { Badge, Button, Card, CardTitle, Field, ProgressBar, cn, inputClass } from "@/components/ui/primitives";
 import { useRewardToast, useToast } from "@/components/ui/toast";
 import { endSession, startSession } from "@/app/actions/activity";
@@ -13,7 +13,7 @@ import { relativeTime } from "@/lib/format";
 import type { Mood } from "@/lib/characters";
 import type { StudySession } from "@/lib/types";
 
-interface Person { id: string; name: string; avatarId: string | null; accessory: string | null }
+interface Person { id: string; name: string; avatarId: string | null; accessory: string | null; decor?: string[] }
 interface Presence { userId: string; status: "idle" | "focus" | "break"; goal?: string | null; endsAt?: string | null }
 
 const PRESETS = [25, 50, 90];
@@ -58,7 +58,7 @@ export function StudyRoom({ groupId, me, partner, mySession, partnerSession, rec
   const [breakEndsAt, setBreakEndsAt] = useState<number | null>(null);
   const [celebrate, setCelebrate] = useState(false);
   const [partnerPresence, setPartnerPresence] = useState<Presence | null>(null);
-  const [show3d, setShow3d] = useState(false);
+  const [show3d, setShow3d] = useState(me.enable3d);
   const now = useNow(Boolean(mySession) || breakEndsAt !== null || Boolean(partnerPresence?.endsAt));
 
   const endsAt = mySession ? new Date(mySession.started_at).getTime() + mySession.planned_minutes * 60_000 : null;
@@ -131,25 +131,32 @@ export function StudyRoom({ groupId, me, partner, mySession, partnerSession, rec
       {/* The room */}
       <Card className="relative overflow-hidden p-0">
         <div className="relative h-[340px] bg-gradient-to-b from-[#f9e9ef] to-[#f3e7dc] dark:from-[#2b2233] dark:to-[#241e29]">
-          <RoomBackdrop night={mounted && (new Date(now).getHours() >= 19 || new Date(now).getHours() < 6)} />
-          <div className="absolute bottom-10 left-[12%] flex flex-col items-center">
-            {show3d ? (
-              <div className="w-44"><CharacterStage id={me.avatarId ?? "bunny"} enable3d={me.enable3d} reducedMotion={me.reducedMotion} size={170} mood={myMood} /></div>
-            ) : (
-              <CharacterSvg id={me.avatarId} size={140} mood={myMood} accessory={mySession ? "headphones" : me.accessory} animated={!me.reducedMotion && !mySession} />
-            )}
-            <span className="mt-1 rounded-full bg-surface/90 px-3 py-0.5 text-xs font-bold shadow-soft">You · {mySession ? "focusing" : onBreak ? "on a break" : "here"}</span>
-          </div>
+          {show3d ? (
+            <>
+              {/* The companion walks to the desk while you focus and naps on the cushion during breaks. */}
+              <AvatarStage avatarId={me.avatarId ?? "bunny"} variant="room" mode={mySession ? "study" : onBreak ? "rest" : "idle"} decor={me.decor ?? []}
+                height={340} animated={me.enable3d} reducedMotion={me.reducedMotion} className="absolute inset-0" />
+              <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-surface/90 px-3 py-0.5 text-xs font-bold shadow-soft">You · {mySession ? "focusing" : onBreak ? "on a break" : "here"}</span>
+            </>
+          ) : (
+            <>
+              <RoomBackdrop night={mounted && (new Date(now).getHours() >= 19 || new Date(now).getHours() < 6)} />
+              <div className="absolute bottom-10 left-[12%] flex flex-col items-center">
+                <CharacterSvg id={me.avatarId} size={140} mood={myMood} accessory={mySession ? "headphones" : me.accessory} animated={!me.reducedMotion && !mySession} />
+                <span className="mt-1 rounded-full bg-surface/90 px-3 py-0.5 text-xs font-bold shadow-soft">You · {mySession ? "focusing" : onBreak ? "on a break" : "here"}</span>
+              </div>
+            </>
+          )}
           {partner && (
-            <div className="absolute bottom-10 right-[12%] flex flex-col items-center">
-              <CharacterSvg id={partner.avatarId} size={130} mood={partnerMood} accessory={partnerStatus === "focus" ? "headphones" : partner.accessory} animated={!me.reducedMotion && partnerStatus !== "focus"} />
+            <div className={cn("pointer-events-none absolute flex flex-col items-center", show3d ? "bottom-3 right-3" : "bottom-10 right-[12%]")}>
+              <CharacterSvg id={partner.avatarId} size={show3d ? 84 : 130} mood={partnerMood} accessory={partnerStatus === "focus" ? "headphones" : partner.accessory} animated={!me.reducedMotion && partnerStatus !== "focus"} />
               <span className="mt-1 rounded-full bg-surface/90 px-3 py-0.5 text-xs font-bold shadow-soft">
                 {partner.name} · {partnerStatus === "focus" ? `focusing${partnerEndsAt ? ` (${fmt(partnerEndsAt - now)})` : ""}` : partnerStatus === "break" ? "on a break" : partnerPresence ? "online" : "away"}
               </span>
             </div>
           )}
           {celebrate && !me.reducedMotion && <Confetti />}
-          <button type="button" onClick={() => setShow3d((v) => !v)} className="absolute right-3 top-3 rounded-full bg-surface/80 px-3 py-1 text-xs font-bold text-ink-soft shadow-soft hover:bg-surface">
+          <button type="button" onClick={() => setShow3d((v) => !v)} className="absolute left-3 top-3 z-10 rounded-full bg-surface/80 px-3 py-1 text-xs font-bold text-ink-soft shadow-soft hover:bg-surface">
             {show3d ? "2D view" : "3D view"}
           </button>
         </div>
@@ -203,7 +210,7 @@ export function StudyRoom({ groupId, me, partner, mySession, partnerSession, rec
                   {topics.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
                 </select>
               </Field>
-              <Button type="submit" size="lg" className="w-full" disabled={pending}><Play className="size-4" /> {pending ? "Starting…" : "Start focusing"}</Button>
+              <Button type="submit" size="lg" className="w-full" pending={pending}><Play className="size-4" /> {pending ? "Starting…" : "Start focusing"}</Button>
             </form>
           )}
         </Card>

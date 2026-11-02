@@ -22,7 +22,7 @@ export default async function WatchPage({ params }: PageProps<"/topics/[topicId]
       </Card>
       {trackLevel.length > 0 && (
         <Card>
-          <p className="mb-3 font-display text-lg font-semibold">Full courses for this track</p>
+          <p className="mb-3 font-display text-title-3 font-semibold">Full courses for this track</p>
           <ResourceList resources={trackLevel} />
         </Card>
       )}

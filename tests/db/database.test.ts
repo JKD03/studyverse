@@ -39,6 +39,18 @@ describe("profiles and onboarding", () => {
     await expect(t.rpc(ana, "update_cosmetics", { p_accessory: "bow", p_tint: null })).resolves.toMatchObject({ accessory: "bow" });
   });
 
+  it("saves study-corner decor without touching accessories, and rejects locked items", async () => {
+    await t.rpc(ana, "update_cosmetics", { p_accessory: "bow", p_tint: null });
+    const saved = await t.rpc<{ decor: string[]; accessory: string }>(ana, "update_room_decor", { p_items: ["decor-plant", "decor-wall-mint"] });
+    expect(saved.accessory).toBe("bow");
+    expect(saved.decor.sort()).toEqual(["decor-plant", "decor-wall-mint"]);
+    const again = await t.rpc<{ decor: string[]; accessory: string }>(ana, "update_cosmetics", { p_accessory: null, p_tint: null });
+    expect(again.decor).toHaveLength(2);
+    await expectError(t.rpc(ana, "update_room_decor", { p_items: ["decor-poster"] }), "cosmetic_locked");
+    await expectError(t.rpc(ana, "update_room_decor", { p_items: ["decor-wall-mint", "decor-wall-lavender"] }), "one_wallpaper");
+    await expectError(t.rpc(ana, "update_room_decor", { p_items: ["bow"] }), "cosmetic_locked");
+  });
+
   it("does not let users write protected profile columns directly", async () => {
     await expectError(t.as(ana, `update profiles set onboarding_step = 'done' where id = $1`, [ana]), /permission denied/);
     await expectError(t.as(ana, `update profiles set cosmetics = '{"accessory":"crown"}' where id = $1`, [ana]), /permission denied/);

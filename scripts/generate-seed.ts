@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import {
   achievements, avatars, challengeTemplates, cosmetics, mockPrompts, problems, trackResources, tracks,
-  VERIFIED_ON, type CompletionRequirements, type MasteryRequirements, type Resource, type TopicDef,
+  VERIFIED_ON, type CompletionRequirements, type MasteryRequirements, type QuizQuestion, type Resource, type TopicDef,
 } from "../content";
 
 const root = path.resolve(__dirname, "..");
@@ -43,6 +43,57 @@ function upsert(table: string, cols: string[], rows: unknown[][], conflict = "id
 // ---------------------------------------------------------------------------
 // Validation
 // ---------------------------------------------------------------------------
+/** Every topic needs a real assessment pool, not a token quiz. */
+const MIN_QUESTIONS = Number(process.env.MIN_QUESTIONS ?? 10);
+
+function validateQuestion(q: QuizQuestion, where: string) {
+  const type = q.type ?? "single";
+  const opts = q.options ?? [];
+  if (!q.q.trim()) fail(`${where}: empty prompt`);
+  if (!q.why.trim()) fail(`${where}: missing explanation`);
+  if (opts.length && new Set(opts).size !== opts.length) fail(`${where}: duplicate options`);
+  if (q.notes && q.notes.length !== opts.length) fail(`${where}: notes must match options`);
+  for (const r of q.related ?? []) if (!topicIds.has(r)) fail(`${where}: unknown related topic ${r}`);
+  const inRange = (n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) < opts.length;
+  switch (type) {
+    case "single":
+      if (opts.length < 2 || !inRange(q.answer)) fail(`${where}: single choice needs options and an answer in range`);
+      break;
+    case "multi":
+      if (opts.length < 3 || !Array.isArray(q.answer) || !q.answer.length || !q.answer.every(inRange) || new Set<unknown>(q.answer).size !== q.answer.length)
+        fail(`${where}: multi select needs 3+ options and distinct answer indices`);
+      break;
+    case "numeric":
+      if (typeof q.answer !== "object" || Array.isArray(q.answer) || !Number.isFinite(q.answer?.value)) fail(`${where}: numeric needs { value }`);
+      break;
+    case "text":
+      if (!Array.isArray(q.answer) || !q.answer.length || !q.answer.every((a) => typeof a === "string" && a.trim())) fail(`${where}: text needs accepted answers`);
+      break;
+    case "order":
+      if (opts.length < 3) fail(`${where}: ordering needs 3+ steps`);
+      break;
+    case "open":
+      if ((q.rubric ?? []).length < 2 || !q.model?.trim()) fail(`${where}: open answers need a rubric (2+) and a model answer`);
+      break;
+  }
+}
+
+/** Deterministic display order for ordering questions (never the solution order). */
+function permutationFor(id: string, n: number): number[] {
+  let h = 2166136261;
+  for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const perm = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--) {
+    h = (Math.imul(h, 1103515245) + 12345) >>> 0;
+    const j = h % (i + 1);
+    [perm[i], perm[j]] = [perm[j], perm[i]];
+  }
+  if (perm.every((v, i) => v === i)) perm.push(perm.shift()!);
+  return perm;
+}
+
+const DEFAULT_MINUTES = { single: 1, multi: 1.5, numeric: 2, text: 1.5, order: 2, open: 10 } as const;
+
 const topicIds = new Set<string>();
 const topicTrack = new Map<string, string>();
 for (const t of tracks) {
@@ -100,11 +151,8 @@ for (const t of tracks) for (const topic of t.topics) {
 }
 
 for (const t of tracks) for (const topic of t.topics) {
-  if (topic.quiz.length < 3) fail(`topic ${topic.id} needs at least 3 quiz questions`);
-  topic.quiz.forEach((q, i) => {
-    if (q.answer < 0 || q.answer >= q.options.length) fail(`quiz ${topic.id}#${i} answer out of range`);
-    if (new Set(q.options).size !== q.options.length) fail(`quiz ${topic.id}#${i} has duplicate options`);
-  });
+  if (topic.quiz.length < MIN_QUESTIONS) fail(`topic ${topic.id} has ${topic.quiz.length} questions; needs at least ${MIN_QUESTIONS}`);
+  topic.quiz.forEach((q, i) => validateQuestion(q, `${topic.id}#${i + 1}`));
   if (!(topic.resources ?? []).length) fail(`topic ${topic.id} has no resources`);
   for (const r of topic.resources ?? []) if (!r.url.startsWith("https://")) fail(`non-https resource in ${topic.id}`);
 }
@@ -189,14 +237,38 @@ sql += upsert("problem_topics", ["problem_id", "topic_id", "problem_set", "is_co
 
 const quizRows: unknown[][] = [];
 const keyRows: unknown[][] = [];
+const typeCounts: Record<string, number> = {};
+const diffCounts: Record<string, number> = {};
 for (const t of tracks) for (const topic of t.topics) topic.quiz.forEach((q, i) => {
   const id = `${topic.id}:q${i + 1}`;
-  quizRows.push([lit(id), lit(topic.id), lit(q.kind ?? "concept"), lit(q.q), json(q.options), lit(i + 1)]);
-  keyRows.push([lit(id), lit(q.answer), lit(q.why)]);
+  const type = q.type ?? "single";
+  // Legacy single-choice questions: recall is easy, applied kinds are medium.
+  const difficulty = q.difficulty ?? (q.kind === "concept" || !q.kind ? "easy" : "medium");
+  typeCounts[type] = (typeCounts[type] ?? 0) + 1;
+  diffCounts[difficulty] = (diffCounts[difficulty] ?? 0) + 1;
+  let options = q.options ?? [];
+  let answer: unknown = {};
+  if (type === "single") answer = { index: q.answer };
+  if (type === "multi") answer = { indices: q.answer };
+  if (type === "numeric") answer = q.answer;
+  if (type === "text") answer = { accept: q.answer };
+  if (type === "order") {
+    const perm = permutationFor(id, options.length);
+    const steps = options;
+    options = perm.map((o) => steps[o]);
+    answer = { order: steps.map((_, step) => perm.indexOf(step)) };
+  }
+  quizRows.push([lit(id), lit(topic.id), lit(q.kind ?? "concept"), lit(q.q), json(options), lit(i + 1), lit(type), lit(difficulty),
+    lit(q.context ?? null), arr(q.concepts ?? []), json(q.hints ?? []), lit(q.minutes ?? DEFAULT_MINUTES[type]),
+    arr(q.related ?? []), lit(q.source ?? null)]);
+  keyRows.push([lit(id), lit(type === "single" ? q.answer : null), lit(q.why), json(answer), json(q.notes ?? []),
+    lit(q.model ?? null), json(q.rubric ?? [])]);
 });
 sql += `delete from public.quiz_questions where topic_id in (${[...topicIds].map(lit).join(", ")}) and id not in (${quizRows.map((r) => r[0]).join(", ")});\n`;
-sql += upsert("quiz_questions", ["id", "topic_id", "kind", "prompt", "options", "sort_order"], quizRows);
-sql += upsert("quiz_answer_keys", ["question_id", "correct_index", "explanation"], keyRows, "question_id");
+sql += upsert("quiz_questions", ["id", "topic_id", "kind", "prompt", "options", "sort_order", "qtype", "difficulty", "context",
+  "concepts", "hints", "minutes", "related_topics", "source"], quizRows);
+sql += upsert("quiz_answer_keys", ["question_id", "correct_index", "explanation", "answer", "option_notes", "model_answer", "rubric"],
+  keyRows, "question_id");
 
 sql += "commit;\n";
 
@@ -208,6 +280,8 @@ const stats = {
   coreProblems: problems.filter((p) => p.set !== "extension").length,
   dsaProblems: problems.filter((p) => topicTrack.get(p.topic) === "dsa").length,
   quizQuestions: quizRows.length,
+  questionTypes: typeCounts,
+  difficulties: diffCounts,
   resources: resRows.length,
 };
 

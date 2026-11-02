@@ -60,7 +60,7 @@ export default async function TopicOverview({ params }: PageProps<"/topics/[topi
             <CardTitle>Where this fits</CardTitle>
             {prereqs.length > 0 && (
               <>
-                <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">Prerequisites</p>
+                <p className="mb-2 text-sm font-bold text-muted">Prerequisites</p>
                 <ul className="mb-4 flex flex-wrap gap-2">
                   {prereqs.map((p) => (
                     <li key={p.id}><Link href={`/topics/${p.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 text-sm font-bold hover:border-lav-300"><Lock className="size-3 text-muted" />{p.title}</Link></li>
@@ -70,7 +70,7 @@ export default async function TopicOverview({ params }: PageProps<"/topics/[topi
             )}
             {unlocks.length > 0 && (
               <>
-                <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">Unlocks</p>
+                <p className="mb-2 text-sm font-bold text-muted">Unlocks</p>
                 <ul className="flex flex-wrap gap-2">
                   {unlocks.map((p) => <li key={p.id}><Link href={`/topics/${p.id}`} className="inline-block rounded-full bg-surface-2 px-3 py-1 text-sm font-bold hover:text-pink-500">{p.title}</Link></li>)}
                 </ul>

@@ -5,7 +5,11 @@ insert into public.avatars (id, name, collection, tagline, personality, sort_ord
 
 insert into public.cosmetics (id, name, kind, description, unlock_level, value) values
   ('bow', 'Ribbon bow', 'accessory', 'A bow', 1, 'bow'),
-  ('crown', 'Tiny crown', 'accessory', 'A crown', 5, 'crown');
+  ('crown', 'Tiny crown', 'accessory', 'A crown', 5, 'crown'),
+  ('decor-plant', 'Plant', 'decor', 'A plant', 1, 'plant'),
+  ('decor-wall-lavender', 'Lavender wall', 'decor', 'Wall', 1, 'wall'),
+  ('decor-wall-mint', 'Mint wall', 'decor', 'Wall', 1, 'wall'),
+  ('decor-poster', 'Poster', 'decor', 'Poster', 6, 'poster');
 
 insert into public.tracks (id, code, title, summary, overview_md, completion_criteria, estimated_hours, color, icon, sort_order)
 values ('dsa', 'A', 'DSA', 'Algorithms', '# DSA', 'Complete topics', 100, '#f9c', 'code', 1);

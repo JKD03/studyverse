@@ -17,7 +17,7 @@ export default async function LandingPage() {
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
         <Link href="/" className="flex items-center gap-2">
           <CharacterSvg id="bunny" size={34} title="Studyverse" />
-          <span className="font-display text-xl font-semibold">Studyverse</span>
+          <span className="font-display text-title-3 font-semibold">Studyverse</span>
         </Link>
         <ButtonLink href={signedIn ? "/dashboard" : "/login"} variant="secondary" size="sm">
           {signedIn ? "Open dashboard" : "Sign in"}
@@ -27,7 +27,7 @@ export default async function LandingPage() {
       <main id="main">
         <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-6 lg:grid-cols-[1.15fr_1fr] lg:pt-14">
           <div>
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-pink-100 px-3 py-1 text-[0.68rem] font-extrabold uppercase tracking-[0.1em] sm:text-xs sm:tracking-[0.14em] text-pink-700 dark:bg-pink-700/25 dark:text-pink-100">
+            <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-pink-100 px-3 py-1 text-sm font-bold text-pink-700 dark:bg-pink-700/25 dark:text-pink-100">
               For two partners preparing for SDE-2
             </p>
             <h1 className="font-display text-[2.6rem] font-semibold leading-[1.08] text-ink sm:text-6xl">
@@ -68,7 +68,7 @@ export default async function LandingPage() {
             ].map(({ icon: Icon, title, body }) => (
               <div key={title} className="rounded-3xl border border-line bg-surface p-6 shadow-soft">
                 <Icon className="mb-3 size-6 text-pink-500" aria-hidden />
-                <h2 className="font-display text-xl font-semibold">{title}</h2>
+                <h2 className="font-display text-title-3 font-semibold">{title}</h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{body}</p>
               </div>
             ))}
@@ -76,7 +76,7 @@ export default async function LandingPage() {
         </section>
 
         <section className="mx-auto max-w-6xl px-5 py-14">
-          <h2 className="font-display text-3xl font-semibold">Eight tracks</h2>
+          <h2 className="font-display text-title-1 font-semibold">Eight tracks</h2>
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {tracks.map((t) => (
               <div key={t.id} className="rounded-2xl border border-line bg-surface p-4">

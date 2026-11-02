@@ -68,8 +68,8 @@ export function OnboardingWizard({ initialStep, profile, avatars, joinPath, pref
       <div className="mb-8 flex items-center gap-3">
         <CharacterSvg id={profile.avatarId ?? "bunny"} size={52} mood="happy" animated={!prefs.reducedMotion} />
         <div>
-          <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-pink-500">Welcome to Studyverse</p>
-          <h1 className="font-display text-3xl font-semibold">Let&apos;s set up your universe</h1>
+          <p className="text-sm font-bold text-pink-500">Welcome to Studyverse</p>
+          <h1 className="font-display text-title-1 font-semibold">Let&apos;s set up your universe</h1>
         </div>
       </div>
 
@@ -105,7 +105,7 @@ export function OnboardingWizard({ initialStep, profile, avatars, joinPath, pref
                 ))}
               </div>
             </fieldset>
-            <Button type="submit" size="lg" disabled={pending || !name.trim()}>{pending ? "Saving…" : "Continue"} <ArrowRight className="size-4" /></Button>
+            <Button type="submit" size="lg" pending={pending} disabled={!name.trim()}>{pending ? "Saving…" : "Continue"} <ArrowRight className="size-4" /></Button>
           </form>
         </Card>
       )}
@@ -118,23 +118,23 @@ export function OnboardingWizard({ initialStep, profile, avatars, joinPath, pref
       {step === "group" && (
         <div className="grid gap-5 md:grid-cols-2">
           <Card>
-            <h2 className="flex items-center gap-2 font-display text-xl font-semibold"><Users className="size-5 text-pink-500" /> Create a study group</h2>
+            <h2 className="flex items-center gap-2 font-display text-title-3 font-semibold"><Users className="size-5 text-pink-500" /> Create a study group</h2>
             <p className="mt-1 text-sm text-muted">You&apos;ll get a private invite link for your partner. Groups have exactly two members.</p>
             <form onSubmit={(e) => { e.preventDefault(); submitGroup(); }} className="mt-4 space-y-4">
               <Field label="Group name" htmlFor="gname">
                 <input id="gname" className={inputClass} value={groupName} maxLength={60} onChange={(e) => setGroupName(e.target.value)} placeholder={`${name || "Our"}'s study universe`} />
               </Field>
-              <Button type="submit" disabled={pending}>{pending ? "Creating…" : "Create group"}</Button>
+              <Button type="submit" pending={pending}>{pending ? "Creating…" : "Create group"}</Button>
             </form>
           </Card>
           <Card>
-            <h2 className="flex items-center gap-2 font-display text-xl font-semibold"><Link2 className="size-5 text-lav-500" /> Join your partner</h2>
+            <h2 className="flex items-center gap-2 font-display text-title-3 font-semibold"><Link2 className="size-5 text-lav-500" /> Join your partner</h2>
             <p className="mt-1 text-sm text-muted">Paste the invite link your partner sent you.</p>
             <form onSubmit={(e) => { e.preventDefault(); submitJoin(); }} className="mt-4 space-y-4">
               <Field label="Invite link" htmlFor="invite">
                 <input id="invite" className={inputClass} value={inviteInput} onChange={(e) => setInviteInput(e.target.value)} placeholder="https://…/join/…" required />
               </Field>
-              <Button type="submit" variant="secondary" disabled={pending || !inviteInput}>{pending ? "Joining…" : "Join group"}</Button>
+              <Button type="submit" variant="secondary" pending={pending} disabled={!inviteInput}>{pending ? "Joining…" : "Join group"}</Button>
             </form>
           </Card>
         </div>
@@ -142,7 +142,7 @@ export function OnboardingWizard({ initialStep, profile, avatars, joinPath, pref
 
       {step === "invite" && (
         <Card className="max-w-xl">
-          <h2 className="font-display text-2xl font-semibold">Invite your partner</h2>
+          <h2 className="font-display text-title-2 font-semibold">Invite your partner</h2>
           <p className="mt-1 text-sm text-muted">
             Send this private link to the one person you&apos;re studying with. It works once and expires in 72 hours.
             You can create a new one any time in Settings.
@@ -153,7 +153,7 @@ export function OnboardingWizard({ initialStep, profile, avatars, joinPath, pref
               <Button variant="secondary" onClick={copy} aria-label="Copy invite link"><Copy className="size-4" /></Button>
             </div>
           ) : (
-            <Button className="mt-4" variant="secondary" disabled={pending} onClick={() => start(async () => {
+            <Button className="mt-4" variant="secondary" pending={pending} onClick={() => start(async () => {
               const inv = await createInvitation();
               if (!inv.ok) return toast({ kind: "error", title: inv.error });
               setInvite({ url: `${window.location.origin}/join/${inv.data.token}`, expiresAt: inv.data.expiresAt });

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { ResourceList } from "@/components/resource-list";
-import { EmptyState, cn, inputClass } from "@/components/ui/primitives";
+import { EmptyState, cn, inputClass, selectClass } from "@/components/ui/primitives";
 import type { Resource } from "@/lib/types";
 
 type Row = Resource & { trackId: string; topicTitle: string };
@@ -18,7 +18,7 @@ export function VideoLibrary({ rows, tracks }: { rows: Row[]; tracks: { id: stri
     return rows.filter((r) => (track === "all" || r.trackId === track) && (instructor === "all" || r.instructor === instructor) &&
       (!n || r.title.toLowerCase().includes(n) || r.topicTitle.toLowerCase().includes(n) || r.description.toLowerCase().includes(n)));
   }, [rows, q, track, instructor]);
-  const select = "rounded-xl border border-line-strong bg-surface px-3 py-2 text-sm font-semibold text-ink";
+  const select = selectClass;
 
   return (
     <div>

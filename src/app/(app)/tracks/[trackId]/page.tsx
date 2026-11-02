@@ -39,9 +39,9 @@ export default async function TrackPage({ params }: PageProps<"/tracks/[trackId]
         <div className="space-y-5">
           <Card>
             <div className="grid grid-cols-3 gap-2 text-center">
-              <div><p className="font-display text-2xl font-semibold">{topics.length}</p><p className="text-xs text-muted">topics</p></div>
-              <div><p className="font-display text-2xl font-semibold">~{Math.round(track.estimated_hours)}h</p><p className="text-xs text-muted">study time</p></div>
-              <div><p className="font-display text-2xl font-semibold">{problems}</p><p className="text-xs text-muted">problems</p></div>
+              <div><p className="font-display text-title-2 font-semibold">{topics.length}</p><p className="text-xs text-muted">topics</p></div>
+              <div><p className="font-display text-title-2 font-semibold">~{Math.round(track.estimated_hours)}h</p><p className="text-xs text-muted">study time</p></div>
+              <div><p className="font-display text-title-2 font-semibold">{problems}</p><p className="text-xs text-muted">problems</p></div>
             </div>
             <ProgressBar value={done} max={topics.length} tone="lav" className="mt-4" label="Track completion" />
             <p className="mt-1.5 text-xs text-muted">{done}/{topics.length} topics completed</p>

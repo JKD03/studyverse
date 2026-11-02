@@ -5,6 +5,8 @@ const MESSAGES: Record<string, string> = {
   invalid_language: "Please choose one of the supported languages.",
   invalid_avatar: "That character isn't available.",
   cosmetic_locked: "That cosmetic unlocks at a higher level.",
+  too_many_items: "That's a lot of decor — pick up to 12 items.",
+  one_wallpaper: "Choose one wallpaper at a time.",
   invalid_group_name: "Group names need 1–60 characters.",
   already_in_group: "You're already in a study group. Leave it first to join another.",
   not_in_group: "You're not in a study group yet.",
@@ -35,6 +37,16 @@ const MESSAGES: Record<string, string> = {
   invalid_rubric: "Please score every rubric item from 1 to 4.",
   invalid_solved_count: "Solved count must be between 0 and the number of problems.",
   forbidden: "You don't have access to that.",
+  invalid_mode: "Unknown test type.",
+  invalid_track: "That track doesn't exist.",
+  nothing_due: "Nothing is due for review right now. Missed questions come back here on a schedule.",
+  not_found: "That test isn't available.",
+  already_submitted: "This test has already been submitted.",
+  time_up: "Time's up — your saved answers have been submitted.",
+  invalid_question: "That question isn't part of this test.",
+  answer_too_long: "That answer is too long — keep it under about 1,000 words.",
+  invalid_time: "Choose a time limit between 1 minute and 4 hours.",
+  invalid_score: "Choose a score within the rubric.",
 };
 
 export function friendlyError(error: unknown): string {

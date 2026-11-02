@@ -26,12 +26,12 @@ Google/Apple OAuth → Vercel).
 | **Curriculum** | 8 tracks, 113 topics with original notes (code tabs in C++/Java/Python), objectives, prerequisites, estimated time, completion and mastery criteria |
 | **Practice** | 344 curated LeetCode problems (315 DSA) grouped into foundation/core/pattern/timed/advanced/revision/extension sets, original hints, honest attempt logging |
 | **Watch** | 234 YouTube lessons/playlists — Love Babbar first for DSA — each verified against YouTube on 2026-11-01 |
-| **Test** | 356 server-graded assessment questions (concept, complexity, pattern, scenario) |
+| **Test** | 1,138 questions (at least 10 per topic) in six formats: single choice, multi-select, numeric, short answer, ordering and rubric-reviewed written answers. Quick quiz, topic test, timed challenge, mastery, track, mixed interview and revision modes, all scored on the server with autosave, server-side deadlines, per-question spaced repetition and explained next steps. See [docs/ASSESSMENTS.md](docs/ASSESSMENTS.md) |
 | **Revise** | Spaced-repetition queue, weak concepts, notes from earlier attempts |
 | **Compete** | Topic leaders (mastery first), weekly vs. lifetime leaderboards, achievements, weekly solo + shared challenges, duo bonuses |
 | **Together** | Private two-person groups via single-use hashed invite links, a shared study room with presence and server-timed focus sessions |
 | **Readiness** | Mock interviews (DSA, system design, LLD, behavioural) with partner reviews and a transparent readiness report |
-| **Characters** | Ten selectable companions with moods, unlockable accessories and backdrops; lazy 3D with a 2D fallback |
+| **Characters** | Ten animated 2D companions that idle, walk, study, nap and react to real progress in a decoratable study corner; unlockable accessories, backdrops and decor |
 
 ## Documentation
 
@@ -39,7 +39,8 @@ Google/Apple OAuth → Vercel).
 - [docs/AUTH.md](docs/AUTH.md) — Google and Apple configuration, flow, account linking
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — routes, schema, security model, XP/mastery/revision/streak/readiness rules
 - [docs/CONTENT.md](docs/CONTENT.md) — adding topics, problems and videos
-- [docs/CHARACTERS.md](docs/CHARACTERS.md) — character registry, replacing placeholders with licensed models, IP notes
+- [docs/CHARACTERS.md](docs/CHARACTERS.md) — 2D character rigs, behaviour configs and actions, IP notes
+- [docs/ASSESSMENTS.md](docs/ASSESSMENTS.md) — question bank formats, test modes, scoring integrity, spaced repetition and recommendations
 - [docs/TESTING.md](docs/TESTING.md) — unit, database (PGlite) and E2E tests
 
 ## Scripts
@@ -84,6 +85,6 @@ No deployment has been made and no OAuth provider has been configured by this co
 - LeetCode results are logged manually; there is no automatic LeetCode sync (no supported public API). The data model leaves room for an integration later.
 - Assessment questions are fixed per topic, so retakes can be memorised; mastery therefore also requires independent solves and a later spaced review.
 - Mock interview and checklist evidence is self-reported (partner reviews make mocks stronger evidence).
-- 3D models are original procedural placeholders; accessories render on the 2D portraits only. The franchise-inspired characters are fan depictions — see [docs/CHARACTERS.md](docs/CHARACTERS.md) before any public or commercial use.
+- Characters are original hand-coded SVG illustrations (see docs/CHARACTERS.md for commissioning richer art). The franchise-inspired characters are fan depictions — see [docs/CHARACTERS.md](docs/CHARACTERS.md) before any public or commercial use.
 - Groups are exactly two people in this version.
 - Weekly boundaries use Monday 00:00 UTC; daily quests and streaks use each user's time zone.

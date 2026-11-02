@@ -33,7 +33,7 @@ export default async function PracticePage({ params }: PageProps<"/topics/[topic
       </Card>
       {groups.map(({ set, links }) => (
         <Card key={set}>
-          <h2 className="mb-3 flex items-center gap-2 font-display text-lg font-semibold">{SET_LABEL[set]} <Badge>{links.length}</Badge></h2>
+          <h2 className="mb-3 flex items-center gap-2 font-display text-title-3 font-semibold">{SET_LABEL[set]} <Badge>{links.length}</Badge></h2>
           <ul className="divide-y divide-line">
             {links.map((l) => {
               const p = t.cur.problemById.get(l.problem_id)!;

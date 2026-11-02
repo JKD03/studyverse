@@ -39,7 +39,7 @@ export default async function CompetePage({ params }: PageProps<"/topics/[topicI
                 </div>
                 <div>
                   <p className="text-xs font-bold text-muted">#{i + 1}{isLeader ? " · Topic leader" : leader === null && standings.length > 1 ? " · tied" : ""}</p>
-                  <p className="font-display text-xl font-semibold">{s.user_id === t.ctx.me.id ? "You" : p?.display_name}</p>
+                  <p className="font-display text-title-3 font-semibold">{s.user_id === t.ctx.me.id ? "You" : p?.display_name}</p>
                   <StateBadge state={s.state} />
                 </div>
               </div>

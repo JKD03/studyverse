@@ -31,7 +31,7 @@ function Podium({ rows, metric, title, subtitle, meId, unit = "XP", display }: {
               <p className="font-bold">{r.user_id === meId ? "You" : r.display_name}</p>
               <p className="text-xs text-muted">Level {r.level}</p>
             </div>
-            <p className="font-display text-xl font-semibold">{display ? display(r) : metric(r).toLocaleString()} <span className="text-xs font-sans text-muted">{unit}</span></p>
+            <p className="font-display text-title-3 font-semibold">{display ? display(r) : metric(r).toLocaleString()} <span className="text-xs font-sans text-muted">{unit}</span></p>
           </li>
         ))}
       </ol>
@@ -59,7 +59,7 @@ export default async function LeaderboardPage() {
       <Card className="mt-5 overflow-x-auto">
         <CardTitle>Side by side</CardTitle>
         <table className="w-full min-w-[560px] text-sm">
-          <thead className="text-left text-xs uppercase tracking-wide text-muted">
+          <thead className="text-left text-xs font-bold text-muted">
             <tr><th className="py-2">Player</th><th>Solved</th><th>Solo solves</th><th>Topics done</th><th>Mastered</th><th>Streak</th><th>Revision streak</th></tr>
           </thead>
           <tbody>

@@ -8,18 +8,63 @@
    hues stay constant so characters and badges look the same in both themes.
    --------------------------------------------------------------------------- */
 :root {
-  --sv-bg: #fdf8f3;
-  --sv-bg-soft: #f8f0ea;
-  --sv-surface: #ffffff;
-  --sv-surface-2: #fbf5f8;
-  --sv-ink: #2d2433;
-  --sv-ink-soft: #4b3f52;
-  --sv-muted: #6f6475;
+  --sv-bg: #fbf8f4;
+  --sv-bg-soft: #f6f0ea;
+  --sv-surface: #fffdfb;
+  --sv-surface-2: #f9f4f5;
+  --sv-ink: #2a2630;
+  --sv-ink-soft: #46404c;
+  --sv-muted: #6d6873;
   --sv-border: #eee3e6;
   --sv-border-strong: #e1d2d8;
   --sv-ring: #b9a7f4;
   --sv-shadow: 0 1px 2px rgb(80 50 70 / 0.06), 0 6px 20px -8px rgb(80 50 70 / 0.12);
   --sv-shadow-lg: 0 2px 4px rgb(80 50 70 / 0.05), 0 18px 40px -16px rgb(80 50 70 / 0.22);
+
+  /* Liquid Glass materials: translucent fill, hairline edge, inner highlight, soft lift. */
+  --glass-fill: rgb(255 253 251 / 0.66);
+  --glass-fill-strong: rgb(255 253 251 / 0.84);
+  --glass-fill-hover: rgb(255 255 255 / 0.8);
+  --glass-edge: rgb(255 255 255 / 0.75);
+  --glass-rim: rgb(70 50 80 / 0.1);
+  --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 46%);
+  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 0 0 1px rgb(255 255 255 / 0.18);
+  --glass-shadow: 0 1px 2px rgb(60 40 70 / 0.05), 0 10px 28px -12px rgb(60 40 70 / 0.24);
+  --glass-blur: 18px;
+  /* Material weights: thin for chips and tooltips, regular for navigation, thick for menus and sheets. */
+  --glass-blur-thin: 10px;
+  --glass-blur-thick: 28px;
+  --glass-fill-thin: rgb(255 253 251 / 0.58);
+  --glass-fill-thick: rgb(255 254 252 / 0.9);
+  --glass-shadow-float: 0 1px 2px rgb(60 40 70 / 0.06), 0 4px 10px -2px rgb(60 40 70 / 0.08), 0 22px 44px -14px rgb(60 40 70 / 0.3);
+  --scrim: rgb(42 38 48 / 0.3);
+
+  /* Motion. Durations are for enter; exits use the next step down. Springs are CSS linear()
+     approximations: critically damped (no overshoot) for UI, slightly bouncy only for celebrations. */
+  --dur-instant: 100ms;
+  --dur-fast: 160ms;
+  --dur-base: 220ms;
+  --dur-slow: 320ms;
+  --dur-progress: 600ms;
+  --ease-glass: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  --spring: linear(0, 0.108, 0.307, 0.499, 0.654, 0.768, 0.848, 0.902, 0.937, 0.96, 0.975, 0.985, 0.991, 0.994, 0.996, 0.998, 0.999, 0.999, 1);
+  --spring-dur: 460ms;
+  --spring-bouncy: linear(0, 0.088, 0.277, 0.487, 0.675, 0.822, 0.925, 0.989, 1.023, 1.037, 1.038, 1.032, 1.025, 1.017, 1.01, 1.005, 1.002, 1);
+  --spring-bouncy-dur: 620ms;
+
+  /* Layers. Use as z-(--z-popover) so stacking stays predictable. */
+  --z-raised: 10;
+  --z-sticky: 30;
+  --z-nav: 40;
+  --z-popover: 60;
+  --z-toast: 70;
+  --z-dialog: 80;
+  --z-tooltip: 90;
+
+  /* Focus: a two-tone ring that reads on glass, solid surfaces and saturated buttons. */
+  --focus-ring: 0 0 0 2px var(--sv-bg), 0 0 0 4px var(--sv-ring);
   color-scheme: light;
 }
 
@@ -36,6 +81,18 @@
   --sv-ring: #9d8cf0;
   --sv-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px -8px rgb(0 0 0 / 0.5);
   --sv-shadow-lg: 0 2px 4px rgb(0 0 0 / 0.3), 0 18px 40px -16px rgb(0 0 0 / 0.6);
+  --glass-fill: rgb(44 37 51 / 0.62);
+  --glass-fill-strong: rgb(44 37 51 / 0.86);
+  --glass-fill-hover: rgb(56 48 64 / 0.78);
+  --glass-edge: rgb(255 255 255 / 0.1);
+  --glass-rim: rgb(0 0 0 / 0.35);
+  --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0) 46%);
+  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.1);
+  --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 30px -12px rgb(0 0 0 / 0.6);
+  --glass-fill-thin: rgb(44 37 51 / 0.55);
+  --glass-fill-thick: rgb(40 34 47 / 0.92);
+  --glass-shadow-float: 0 1px 2px rgb(0 0 0 / 0.35), 0 24px 48px -12px rgb(0 0 0 / 0.65);
+  --scrim: rgb(8 6 10 / 0.5);
   color-scheme: dark;
 }
 
@@ -92,11 +149,39 @@
   --color-coral-100: #fde4df;
   --color-coral-500: #e0634c;
 
+  /* Radii grow with the surface: items inside menus < controls < cards < panels < the hero. */
+  --radius-item: 0.75rem;
+  --radius-menu: 1.125rem;
   --radius-card: 1.25rem;
+  --radius-panel: 1.75rem;
+  --radius-hero: 2rem;
   --radius-pill: 999px;
+
+  /* Type scale (base 16px). Display sizes use Fraunces; everything else Nunito. */
+  --text-display: 2.5rem;
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.02em;
+  --text-title-1: 2rem;
+  --text-title-1--line-height: 1.12;
+  --text-title-1--letter-spacing: -0.015em;
+  --text-title-2: 1.5rem;
+  --text-title-2--line-height: 1.2;
+  --text-title-3: 1.2rem;
+  --text-title-3--line-height: 1.3;
+  --text-callout: 0.9375rem;
+  --text-callout--line-height: 1.45;
+  --text-footnote: 0.8125rem;
+  --text-footnote--line-height: 1.4;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.35;
+
+  --shadow-float: var(--glass-shadow-float);
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-spring: linear(0, 0.108, 0.307, 0.499, 0.654, 0.768, 0.848, 0.902, 0.937, 0.96, 0.975, 0.985, 0.991, 0.994, 0.996, 0.998, 0.999, 0.999, 1);
 
   --animate-bob: bob 3.2s ease-in-out infinite;
   --animate-pop: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+  --animate-rise: rise 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-shimmer: shimmer 1.6s linear infinite;
 
   @keyframes bob {
@@ -107,6 +192,21 @@
     0% { transform: scale(0.6); opacity: 0; }
     100% { transform: scale(1); opacity: 1; }
   }
+  @keyframes fade {
+    from { opacity: 0; }
+  }
+  @keyframes sheet {
+    from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  }
+  @keyframes rise {
+    0% { transform: translateY(6px) scale(0.97); opacity: 0; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  @keyframes xpfloat {
+    0% { transform: translate(-50%, 0); opacity: 0; }
+    15% { opacity: 1; }
+    100% { transform: translate(-50%, -48px); opacity: 0; }
+  }
   @keyframes shimmer {
     0% { background-position: -400px 0; }
     100% { background-position: 400px 0; }
@@ -116,9 +216,23 @@
 @layer base {
   html {
     background: var(--sv-bg);
+    -webkit-tap-highlight-color: transparent;
+    /* Keep focused and anchored elements clear of the sticky header and the floating tab bar. */
+    scroll-padding-top: 5rem;
+    scroll-padding-bottom: 6.5rem;
   }
+  @media (min-width: 64rem) {
+    html { scroll-padding-top: 1.5rem; scroll-padding-bottom: 1.5rem; }
+  }
+  a, button, [role="button"], label, summary { touch-action: manipulation; }
   body {
-    background: var(--sv-bg);
+    /* Soft blush and lavender washes give the glass something to refract. */
+    background:
+      radial-gradient(900px 520px at 0% -8%, rgb(249 207 220 / 0.35), transparent 62%),
+      radial-gradient(820px 480px at 100% -4%, rgb(221 213 251 / 0.4), transparent 60%),
+      radial-gradient(700px 420px at 60% 110%, rgb(225 244 234 / 0.35), transparent 60%),
+      var(--sv-bg);
+    background-repeat: no-repeat;
     color: var(--sv-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -127,19 +241,110 @@
     font-family: var(--font-display);
     letter-spacing: -0.01em;
     font-optical-sizing: auto;
+    /* Fraunces' soft axis rounds the serifs: friendly, still editorial. */
+    font-variation-settings: "SOFT" 80;
   }
+  /* Two-tone ring: the inner gap keeps it visible on glass, solid surfaces and dark buttons. */
   :focus-visible {
     outline: 2px solid var(--sv-ring);
     outline-offset: 2px;
-    border-radius: 6px;
   }
+  button, [role="button"], a[href], summary, label[for] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
   ::selection {
     background: var(--color-pink-200);
     color: #2d2433;
   }
 }
 
-/* Respect both the OS setting and the in-app "reduced motion" preference. */
+/* ---------------------------------------------------------------------------
+   Liquid Glass. Used selectively: navigation, floating controls, popovers,
+   speech bubbles and toasts. Reading surfaces stay solid (Card).
+   --------------------------------------------------------------------------- */
+@layer components {
+  .glass, .glass-strong, .glass-chip {
+    background: var(--glass-sheen), var(--glass-fill);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--glass-highlight), 0 0 0 0.5px var(--glass-rim), var(--glass-shadow);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  }
+  .glass-strong { background: var(--glass-sheen), var(--glass-fill-strong); }
+  .glass-chip { --glass-blur: var(--glass-blur-thin); background: var(--glass-sheen), var(--glass-fill-thin); }
+  /* Thick material for menus, sheets and dialogs: firmer fill, deeper lift, so it never reads as
+     light-on-light when it floats over another translucent surface. */
+  .glass-thick {
+    background: var(--glass-sheen), var(--glass-fill-thick);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--glass-highlight), 0 0 0 0.5px var(--glass-rim), var(--glass-shadow-float);
+    -webkit-backdrop-filter: blur(var(--glass-blur-thick)) saturate(180%);
+    backdrop-filter: blur(var(--glass-blur-thick)) saturate(180%);
+  }
+  /* Where floating chrome overlaps scrolling content, fade instead of drawing a hard divider. */
+  .scroll-edge-top { mask-image: linear-gradient(to bottom, transparent, #000 14px); }
+  /* Scrollable column inside floating chrome: soft fade at both ends instead of a scrollbar. */
+  .scroll-fade { mask-image: linear-gradient(to bottom, transparent, #000 10px, #000 calc(100% - 18px), transparent); }
+
+  /* Enter/exit for anything mounted through usePresence (menus, dialogs, toasts, bubbles).
+     Popovers scale from their trigger via --origin; reduced motion leaves only the fade. */
+  .presence {
+    transform-origin: var(--origin, center);
+  }
+  .presence[data-state="open"] { animation: pop-in var(--dur-base) var(--ease-out-strong) both; }
+  .presence[data-state="closed"] { animation: pop-out var(--dur-fast) var(--ease-out-strong) both; pointer-events: none; }
+  .presence-sheet[data-state="open"] { animation: sheet-in var(--spring-dur) var(--spring) both; }
+  .presence-sheet[data-state="closed"] { animation: sheet-out var(--dur-base) var(--ease-out-strong) both; pointer-events: none; }
+  .presence-fade[data-state="open"] { animation: fade var(--dur-base) ease-out both; }
+  .presence-fade[data-state="closed"] { animation: fade-out var(--dur-fast) ease-out both; pointer-events: none; }
+  .presence-toast[data-state="open"] { animation: toast-in var(--spring-dur) var(--spring) both; }
+  .presence-toast[data-state="closed"] { animation: toast-out var(--dur-fast) var(--ease-out-strong) both; pointer-events: none; }
+  /* Speech bubbles sit on pale scenes, so they get a firmer fill, a tail and a deeper lift. */
+  .glass-bubble {
+    background: var(--glass-sheen), var(--glass-fill-strong);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--glass-highlight), 0 0 0 1px var(--glass-rim), 0 12px 28px -10px rgb(60 40 70 / 0.35);
+    -webkit-backdrop-filter: blur(14px) saturate(170%);
+    backdrop-filter: blur(14px) saturate(170%);
+  }
+  .glass-bubble::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    width: 12px;
+    height: 12px;
+    translate: -50% 0;
+    rotate: 45deg;
+    background: var(--glass-fill-strong);
+    border-right: 1px solid var(--glass-rim);
+    border-bottom: 1px solid var(--glass-rim);
+  }
+  .glass-press {
+    transition: background-color 160ms var(--ease-glass), transform 160ms var(--ease-glass), box-shadow 160ms var(--ease-glass);
+  }
+  .glass-press:hover { background: var(--glass-sheen), var(--glass-fill-hover); }
+  .glass-press:active { transform: scale(0.97); }
+  .glass-press:disabled { opacity: 0.5; pointer-events: none; }
+  .glass-press[aria-pressed="true"], .glass-press[aria-checked="true"], .glass-press[data-selected="true"] {
+    background: var(--glass-sheen), var(--glass-fill-strong);
+    box-shadow: var(--glass-highlight), 0 0 0 1.5px var(--color-pink-300), var(--glass-shadow);
+  }
+}
+/* Without backdrop-filter the fill turns opaque so text stays readable. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .glass-strong, .glass-chip, .glass-thick, .glass-bubble { background: var(--sv-surface); }
+}
+/* Reduced transparency: every material turns frosted-solid. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .glass-strong, .glass-chip, .glass-thick, .glass-bubble {
+    background: var(--sv-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Respect both the OS setting and the in-app "reduced motion" preference. Movement stops;
+   entering and leaving surfaces keep a short cross-fade so changes are still visible. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
@@ -147,12 +352,16 @@
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+  [class*="presence"][data-state="open"] { animation: fade 120ms ease-out both !important; }
+  [class*="presence"][data-state="closed"] { animation: fade-out 100ms ease-out both !important; }
 }
 [data-motion="reduced"] *, [data-motion="reduced"] *::before, [data-motion="reduced"] *::after {
   animation-duration: 0.001ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
 }
+[data-motion="reduced"] [class*="presence"][data-state="open"] { animation: fade 120ms ease-out both !important; }
+[data-motion="reduced"] [class*="presence"][data-state="closed"] { animation: fade-out 100ms ease-out both !important; }
 
 /* Reading view typography for curriculum notes. */
 .prose-sv {
@@ -221,4 +430,52 @@
   background-size: 800px 100%;
   animation: var(--animate-shimmer);
   border-radius: 12px;
+}
+
+/* Plain keyframes for arbitrary animate-[…] utilities. */
+@keyframes xpfloat {
+  0% { transform: translate(-50%, 0); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(-50%, -48px); opacity: 0; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+}
+@keyframes sheet {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+}
+@keyframes fade-out {
+  to { opacity: 0; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.96); filter: blur(2px); }
+}
+@keyframes pop-out {
+  to { opacity: 0; transform: scale(0.97); }
+}
+@keyframes sheet-in {
+  from { opacity: 0; transform: translateY(var(--sheet-from, 12px)) scale(0.97); }
+}
+@keyframes sheet-out {
+  to { opacity: 0; transform: translateY(var(--sheet-from, 8px)) scale(0.98); }
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+}
+@keyframes toast-out {
+  to { opacity: 0; transform: translateX(var(--toast-exit, 0)) translateY(6px) scale(0.97); }
+}
+/* Celebration particles: each spark flies along (--dx, --dy) and fades. */
+@keyframes spark {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6) rotate(0); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1) rotate(var(--rot, 90deg)); }
+}
+/* Achievement medallion: lands with a small, physical overshoot. */
+@keyframes medal {
+  from { opacity: 0; transform: scale(0.7) rotate(-12deg); }
+}
+/* Question changes slide in the direction of travel (set --qdir:-1 when going back). */
+@keyframes qslide {
+  from { opacity: 0; transform: translateX(calc(var(--qdir, 1) * 14px)); }
 }

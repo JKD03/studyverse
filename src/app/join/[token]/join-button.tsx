@@ -9,7 +9,7 @@ export function JoinButton({ token }: { token: string }) {
   const [pending, start] = useTransition();
   const toast = useToast();
   return (
-    <Button size="lg" className="mt-6" disabled={pending} onClick={() => start(async () => {
+    <Button size="lg" className="mt-6" pending={pending} onClick={() => start(async () => {
       const r = await acceptInvitation(token);
       if (r && !r.ok) toast({ kind: "error", title: r.error });
     })}>

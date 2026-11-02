@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { LinkTabs } from "@/components/ui/primitives";
+import { LinkTabs } from "@/components/ui/tabs";
 
 export function TopicTabs({ topicId, counts }: { topicId: string; counts: { practice: number; revise: number } }) {
   const path = usePathname();
@@ -15,5 +15,5 @@ export function TopicTabs({ topicId, counts }: { topicId: string; counts: { prac
     { href: `${base}/revise`, label: "Revise", count: counts.revise || undefined },
     { href: `${base}/compete`, label: "Compete" },
   ];
-  return <LinkTabs tabs={tabs} active={path} />;
+  return <LinkTabs tabs={tabs} active={path} label="Topic sections" />;
 }

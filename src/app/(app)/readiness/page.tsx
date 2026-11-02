@@ -49,19 +49,19 @@ export default async function ReadinessPage() {
           <ProgressRing value={report.overall} size={170} stroke={14} color={scoreColor(report.overall)} label={`Overall readiness ${report.overall}`}>
             <span><span className="block font-display text-5xl font-semibold">{report.overall}</span><span className="text-xs font-bold text-muted">of 100</span></span>
           </ProgressRing>
-          <p className="mt-3 font-display text-xl font-semibold">{report.band}</p>
+          <p className="mt-3 font-display text-title-3 font-semibold">{report.band}</p>
           <p className="mt-1 max-w-sm text-sm text-muted">A weighted blend of the eight areas below. Use it to decide what to work on — it isn&apos;t a prediction of interview outcomes or an offer.</p>
         </Card>
         <Card>
           <CardTitle>Strengths &amp; focus areas</CardTitle>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <p className="mb-2 text-xs font-bold uppercase tracking-wide text-mint-700">Strongest</p>
+              <p className="mb-2 text-sm font-bold text-mint-700">Strongest</p>
               {report.strengths.length ? report.strengths.map((a) => <p key={a.trackId} className="mb-1 font-bold">{a.title} <span className="text-muted">· {a.score}</span></p>)
                 : <p className="text-sm text-muted">Build some evidence first — strengths appear above 50.</p>}
             </div>
             <div>
-              <p className="mb-2 text-xs font-bold uppercase tracking-wide text-coral-500">Needs work</p>
+              <p className="mb-2 text-sm font-bold text-coral-500">Needs work</p>
               {report.weaknesses.map((a) => (
                 <div key={a.trackId} className="mb-2">
                   <p className="font-bold">{a.title} <span className="text-muted">· {a.score}</span></p>
@@ -77,10 +77,10 @@ export default async function ReadinessPage() {
         {report.areas.map((a) => (
           <Card key={a.trackId}>
             <div className="mb-3 flex items-center justify-between gap-2">
-              <Link href={`/tracks/${a.trackId}`} className="font-display text-lg font-semibold hover:text-pink-500">{a.title}</Link>
+              <Link href={`/tracks/${a.trackId}`} className="font-display text-title-3 font-semibold hover:text-pink-500">{a.title}</Link>
               <div className="flex items-center gap-2">
                 <Badge tone={a.confidence === "high" ? "mint" : a.confidence === "medium" ? "butter" : "neutral"}>{a.confidence} confidence</Badge>
-                <span className="font-display text-2xl font-semibold" style={{ color: scoreColor(a.score) }}>{a.score}</span>
+                <span className="font-display text-title-2 font-semibold" style={{ color: scoreColor(a.score) }}>{a.score}</span>
               </div>
             </div>
             <ul className="space-y-2.5">

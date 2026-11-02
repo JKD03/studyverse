@@ -31,7 +31,7 @@ export default async function MockListPage() {
         {MOCK_KINDS.map((k) => (
           <Card key={k.kind}>
             <div className="mb-2 flex items-center justify-between"><Mic className="size-5 text-pink-500" /><Badge><Clock className="size-3" /> {k.minutes} min</Badge></div>
-            <h2 className="font-display text-xl font-semibold">{k.title}</h2>
+            <h2 className="font-display text-title-3 font-semibold">{k.title}</h2>
             <p className="mb-4 text-sm text-muted">{k.description}</p>
             <StartMockButton kind={k.kind} disabled={!!active} />
           </Card>

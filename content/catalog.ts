@@ -28,7 +28,7 @@ export const avatars: AvatarDef[] = [
 export interface CosmeticDef {
   id: string;
   name: string;
-  kind: "accessory" | "tint";
+  kind: "accessory" | "tint" | "decor";
   description: string;
   unlockLevel: number;
   value: string;
@@ -48,6 +48,16 @@ export const cosmetics: CosmeticDef[] = [
   { id: "tint-lavender", name: "Lavender", kind: "tint", description: "Calm lavender backdrop.", unlockLevel: 5, value: "#d9cff7" },
   { id: "tint-sky", name: "Sky", kind: "tint", description: "Clear-sky blue backdrop.", unlockLevel: 6, value: "#c4def7" },
   { id: "tint-gold", name: "Gold", kind: "tint", description: "A golden aura.", unlockLevel: 12, value: "#f6dd9a" },
+  // Study-corner decor (rendered by src/components/avatars/scene.tsx).
+  { id: "decor-plant", name: "Leafy monstera", kind: "decor", description: "A fuller plant in a cream pot.", unlockLevel: 1, value: "plant" },
+  { id: "decor-mug", name: "Cocoa mug", kind: "decor", description: "A warm mug on the desk.", unlockLevel: 2, value: "mug" },
+  { id: "decor-books", name: "Book stack", kind: "decor", description: "Well-thumbed books by the wall.", unlockLevel: 2, value: "books" },
+  { id: "decor-rug", name: "Pink rug", kind: "decor", description: "Swap the lavender rug for pink.", unlockLevel: 3, value: "rug" },
+  { id: "decor-cactus", name: "Desk cactus", kind: "decor", description: "Low maintenance, like a good habit.", unlockLevel: 3, value: "cactus" },
+  { id: "decor-wall-lavender", name: "Lavender wallpaper", kind: "decor", description: "A calm lavender wall.", unlockLevel: 4, value: "wall" },
+  { id: "decor-lights", name: "Fairy lights", kind: "decor", description: "A string of tiny lights.", unlockLevel: 5, value: "lights" },
+  { id: "decor-poster", name: "Star chart", kind: "decor", description: "A night-sky poster above the desk.", unlockLevel: 6, value: "poster" },
+  { id: "decor-wall-mint", name: "Mint wallpaper", kind: "decor", description: "A fresh mint wall.", unlockLevel: 8, value: "wall" },
 ];
 
 export interface AchievementDef {

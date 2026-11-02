@@ -35,7 +35,7 @@ export default async function JoinPage({ params }: PageProps<"/join/[token]">) {
       <CharacterSvg id={profile?.avatar_id ?? "bunny"} size={110} mood={preview.status === "valid" ? "happy" : "idle"} animated />
       {preview.status === "valid" ? (
         <>
-          <h1 className="mt-4 font-display text-3xl font-semibold">Join “{preview.groupName}”</h1>
+          <h1 className="mt-4 font-display text-title-1 font-semibold">Join “{preview.groupName}”</h1>
           <p className="mt-2 text-ink-soft">{preview.inviterName || "Your partner"} invited you to study together.</p>
           {membership ? (
             <p className="mt-6 rounded-2xl bg-butter-100 px-4 py-3 text-sm font-semibold text-butter-700">
@@ -47,7 +47,7 @@ export default async function JoinPage({ params }: PageProps<"/join/[token]">) {
         </>
       ) : (
         <>
-          <h1 className="mt-4 font-display text-3xl font-semibold">Hmm, that link didn&apos;t work</h1>
+          <h1 className="mt-4 font-display text-title-1 font-semibold">Hmm, that link didn&apos;t work</h1>
           <p className="mt-2 text-ink-soft">{STATUS[preview.status] ?? STATUS.invalid}</p>
           <ButtonLink href={membership ? "/dashboard" : "/onboarding"} className="mt-6">Go back</ButtonLink>
         </>

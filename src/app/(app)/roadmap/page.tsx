@@ -40,9 +40,9 @@ export default async function RoadmapPage() {
             <section key={t.id} aria-labelledby={`track-${t.id}`}>
               <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
                 <Link href={`/tracks/${t.id}`} className="group flex items-center gap-3">
-                  <span className="grid size-10 place-items-center rounded-2xl font-display text-lg font-semibold text-[#2d2433]" style={{ background: t.color }}>{t.code}</span>
+                  <span className="grid size-10 place-items-center rounded-2xl font-display text-title-3 font-semibold text-[#2d2433]" style={{ background: t.color }}>{t.code}</span>
                   <div>
-                    <h2 id={`track-${t.id}`} className="font-display text-xl font-semibold group-hover:text-pink-500">{t.title}</h2>
+                    <h2 id={`track-${t.id}`} className="font-display text-title-3 font-semibold group-hover:text-pink-500">{t.title}</h2>
                     <p className="text-xs text-muted">{topics.length} topics · ~{Math.round(t.estimated_hours)}h</p>
                   </div>
                 </Link>

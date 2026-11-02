@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Button, Field, cn, inputClass } from "@/components/ui/primitives";
 import { useRewardToast, useToast } from "@/components/ui/toast";
 import { logAttempt } from "@/app/actions/learning";
+import { emitAvatarEvent } from "@/lib/avatars/events";
 
 const RESULTS = [
   { value: "solved", label: "Solved", hint: "Accepted on LeetCode" },
@@ -23,6 +24,7 @@ export function AttemptForm({ problemId, revisionId, defaultMinutes }: { problem
   const toast = useToast();
   const reward = useRewardToast();
 
+  const minutesError = minutes !== "" && (Number(minutes) < 0 || Number(minutes) > 600) ? "Enter 0–600 minutes, or leave it blank." : null;
   const effectiveResult = result === "solved" && (hints > 0 || viewed) ? "solved_with_hints" : result;
 
   const submit = () => start(async () => {
@@ -35,19 +37,22 @@ export function AttemptForm({ problemId, revisionId, defaultMinutes }: { problem
     const msg = d.revision ? (d.revision.outcome === "success" ? "Revision passed — interval extended" : "Logged — we'll bring this back tomorrow")
       : d.independent ? "Independent solve logged" : result === "failed" || result === "partial" ? "Logged — scheduled for revision" : "Attempt logged";
     reward(d, msg);
+    // Already-rewarded solves still deserve a small reaction.
+    if (!d.xpAwarded && (effectiveResult === "solved" || effectiveResult === "solved_with_hints")) emitAvatarEvent({ type: "problemSolved" });
     setNotes("");
     setHints(0);
     setViewed(false);
   });
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="space-y-4">
+    <form onSubmit={(e) => { e.preventDefault(); if (minutesError) { document.getElementById("mins")?.focus(); return; } submit(); }} className="space-y-4">
       <fieldset>
         <legend className="mb-2 text-sm font-bold">How did it go?</legend>
         <div className="grid grid-cols-2 gap-2">
           {RESULTS.map((r) => (
-            <label key={r.value} className={cn("cursor-pointer rounded-xl border px-3 py-2.5 transition",
-              result === r.value ? "border-lav-300 bg-lav-100/70 dark:bg-lav-700/20" : "border-line hover:border-line-strong")}>
+            <label key={r.value} className={cn("cursor-pointer rounded-xl border px-3 py-2.5 transition-[border-color,background-color,transform] duration-(--dur-fast) active:scale-[0.98]",
+              "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
+              result === r.value ? "border-lav-300 bg-lav-100/70 shadow-[inset_0_0_0_1px_var(--color-lav-300)] dark:bg-lav-700/20" : "border-line hover:border-line-strong")}>
               <input type="radio" name="result" value={r.value} checked={result === r.value} onChange={() => setResult(r.value)} className="sr-only" />
               <span className="block text-sm font-bold">{r.label}</span>
               <span className="block text-xs text-muted">{r.hint}</span>
@@ -59,8 +64,8 @@ export function AttemptForm({ problemId, revisionId, defaultMinutes }: { problem
         <Field label="Hints used" htmlFor="hints">
           <input id="hints" type="number" min={0} max={10} value={hints} onChange={(e) => setHints(Math.max(0, Math.min(10, Number(e.target.value) || 0)))} className={inputClass} />
         </Field>
-        <Field label="Time (minutes)" htmlFor="mins">
-          <input id="mins" type="number" min={0} max={600} value={minutes} onChange={(e) => setMinutes(e.target.value)} className={inputClass} />
+        <Field label="Time (minutes)" htmlFor="mins" error={minutesError}>
+          <input id="mins" type="number" inputMode="numeric" min={0} max={600} value={minutes} onChange={(e) => setMinutes(e.target.value)} aria-invalid={!!minutesError} className={inputClass} />
         </Field>
         <Field label="Confidence" htmlFor="conf">
           <select id="conf" value={confidence ?? ""} onChange={(e) => setConfidence(e.target.value ? Number(e.target.value) : null)} className={inputClass}>
@@ -77,7 +82,7 @@ export function AttemptForm({ problemId, revisionId, defaultMinutes }: { problem
         <textarea id="anotes" rows={3} value={notes} maxLength={4000} onChange={(e) => setNotes(e.target.value)} className={cn(inputClass, "resize-y")} />
       </Field>
       {effectiveResult !== result && <p className="text-xs text-butter-700">Logged as “solved with hints” because hints or a solution were used — that&apos;s what keeps the competition fair.</p>}
-      <Button type="submit" size="lg" disabled={pending}>{pending ? "Saving…" : revisionId ? "Log revision attempt" : "Log attempt"}</Button>
+      <Button type="submit" size="lg" pending={pending}>{pending ? "Saving…" : revisionId ? "Log revision attempt" : "Log attempt"}</Button>
     </form>
   );
 }

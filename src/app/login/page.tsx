@@ -24,14 +24,14 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <main id="main" className="grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
       <section className="relative hidden overflow-hidden bg-gradient-to-br from-pink-100 via-lav-100 to-sky-100 p-12 lg:flex lg:flex-col lg:justify-between dark:from-pink-700/20 dark:via-lav-700/20 dark:to-sky-700/20">
-        <Link href="/" className="font-display text-2xl font-semibold text-ink">Studyverse</Link>
+        <Link href="/" className="font-display text-title-2 font-semibold text-ink">Studyverse</Link>
         <div className="relative">
           <div className="flex items-end gap-2">
             <CharacterSvg id="bunny" size={150} mood="happy" accessory="headphones" animated />
             <CharacterSvg id="hamster_brown" size={110} mood="focus" accessory="glasses" />
             <CharacterSvg id="cat" size={130} mood="idle" accessory="scarf" animated />
           </div>
-          <p className="mt-8 max-w-md font-display text-3xl leading-snug text-ink">
+          <p className="mt-8 max-w-md font-display text-title-1 leading-snug text-ink">
             &ldquo;Two of us, one roadmap, a little friendly rivalry.&rdquo;
           </p>
         </div>

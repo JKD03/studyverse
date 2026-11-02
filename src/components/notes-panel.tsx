@@ -40,7 +40,7 @@ export function NotesPanel({ topicId, problemId, notes, meId, partnerName }: {
               </button>
             ))}
           </div>
-          <Button type="submit" size="sm" disabled={pending || !content.trim()}>{pending ? "Saving…" : "Save"}</Button>
+          <Button type="submit" size="sm" pending={pending} disabled={!content.trim()}>{pending ? "Saving…" : "Save"}</Button>
         </div>
       </form>
       <ul className="mt-4 space-y-2.5">

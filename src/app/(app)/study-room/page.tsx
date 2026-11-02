@@ -26,7 +26,7 @@ export default async function StudyRoomPage() {
         subtitle="Start a focus session, set a goal, and study side by side. Sessions are timed by the server; 20+ minutes earns XP." />
       <StudyRoom
         groupId={ctx.group?.id ?? null}
-        me={{ id: ctx.me.id, name: ctx.me.display_name, avatarId: ctx.me.avatar_id, accessory: ctx.me.cosmetics?.accessory ?? null, shareStatus: ctx.me.preferences.showStudyStatus !== false, reducedMotion: !!ctx.me.preferences.reducedMotion, enable3d: ctx.me.preferences.enable3d !== false }}
+        me={{ id: ctx.me.id, name: ctx.me.display_name, avatarId: ctx.me.avatar_id, accessory: ctx.me.cosmetics?.accessory ?? null, decor: ctx.me.cosmetics?.decor ?? [], shareStatus: ctx.me.preferences.showStudyStatus !== false, reducedMotion: !!ctx.me.preferences.reducedMotion, enable3d: ctx.me.preferences.enable3d !== false }}
         partner={ctx.partner ? { id: ctx.partner.id, name: ctx.partner.display_name, avatarId: ctx.partner.avatar_id, accessory: ctx.partner.cosmetics?.accessory ?? null } : null}
         mySession={sessions.find((s) => s.user_id === ctx.me.id) ?? null}
         partnerSession={ctx.partner ? sessions.find((s) => s.user_id === ctx.partner!.id) ?? null : null}

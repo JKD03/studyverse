@@ -2,13 +2,37 @@
 // supabase/seed.sql, so adding a track, topic, problem or resource is a data change.
 
 export type QuizKind = "concept" | "complexity" | "pattern" | "explain" | "scenario";
+export type QuestionType = "single" | "multi" | "numeric" | "text" | "order" | "open";
 
+/**
+ * One question in a topic's bank. IDs are positional (`<topic>:q<n>`), so only ever append.
+ *  - single:  options + answer index
+ *  - multi:   options + answer indices (all-or-nothing)
+ *  - numeric: answer { value, tolerance? }
+ *  - text:    answer = accepted short answers (case/punctuation-insensitive)
+ *  - order:   options listed in the CORRECT order; they are shuffled for display
+ *  - open:    rubric + model answer; self-reviewed after submission, never auto-scored
+ */
 export interface QuizQuestion {
   q: string;
-  options: string[];
-  answer: number;
+  options?: string[];
+  answer?: number | number[] | { value: number; tolerance?: number } | string[];
+  /** Why the answer is right (shown after submission). */
   why: string;
+  type?: QuestionType;
   kind?: QuizKind;
+  difficulty?: "easy" | "medium" | "hard";
+  /** Markdown shown with the prompt: code, schema + sample rows, requirements. */
+  context?: string;
+  /** Per-option notes: why each distractor is wrong (single / multi). */
+  notes?: string[];
+  hints?: string[];
+  concepts?: string[];
+  minutes?: number;
+  related?: string[];
+  source?: string;
+  rubric?: string[];
+  model?: string;
 }
 
 export interface Resource {

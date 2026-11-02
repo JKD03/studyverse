@@ -7,9 +7,10 @@ import { csTrack, csTrackResources, csProblems } from "./cs";
 import { sweTrack, sweTrackResources } from "./swe";
 import { projectsTrack } from "./projects";
 import { interviewTrack } from "./interview";
+import { withBank } from "./bank";
 import type { ProblemDef, Resource, TrackDef } from "./types";
 
-export const tracks: TrackDef[] = [dsaTrack, hldTrack, lldTrack, dbTrack, csTrack, sweTrack, projectsTrack, interviewTrack];
+export const tracks: TrackDef[] = withBank([dsaTrack, hldTrack, lldTrack, dbTrack, csTrack, sweTrack, projectsTrack, interviewTrack]);
 
 export const trackResources: Record<string, Resource[]> = {
   dsa: dsaTrackResources,

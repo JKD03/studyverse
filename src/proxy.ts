@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { isSupabaseConfigured, SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
-const PUBLIC_PATHS = ["/", "/login", "/privacy", "/setup"];
+const PUBLIC_PATHS = ["/", "/login", "/privacy", "/setup", "/meet"];
 const isPublic = (path: string) =>
   PUBLIC_PATHS.includes(path) || path.startsWith("/auth/") || path.startsWith("/join/");
 

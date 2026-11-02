@@ -17,6 +17,7 @@ export interface Preferences {
 export interface Cosmetics {
   accessory: string | null;
   tint: string | null;
+  decor?: string[];
 }
 
 export interface Profile {

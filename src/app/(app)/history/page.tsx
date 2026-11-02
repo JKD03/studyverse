@@ -56,7 +56,7 @@ export default async function HistoryPage() {
         <div className="space-y-5">
           {[...groups.entries()].slice(0, 30).map(([day, list]) => (
             <Card key={day}>
-              <div className="mb-3 flex items-center justify-between"><h2 className="font-display text-lg font-semibold">{shortDate(day + "T12:00:00Z")}</h2>{xpByDay.get(day) ? <span className="text-sm font-bold text-butter-700">+{xpByDay.get(day)} XP</span> : null}</div>
+              <div className="mb-3 flex items-center justify-between"><h2 className="font-display text-title-3 font-semibold">{shortDate(day + "T12:00:00Z")}</h2>{xpByDay.get(day) ? <span className="text-sm font-bold text-butter-700">+{xpByDay.get(day)} XP</span> : null}</div>
               <ul className="space-y-2">
                 {list.map((it, i) => {
                   const I = Icon[it.icon];

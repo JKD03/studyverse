@@ -98,6 +98,13 @@ export async function updateCosmetics(accessory: string | null, tint: string | n
   return r.ok ? { ok: true, data: undefined } : r;
 }
 
+export async function updateRoomDecor(items: string[]): Promise<ActionResult> {
+  const parsed = z.array(z.string().max(40)).max(12).safeParse(items);
+  if (!parsed.success) return { ok: false, error: "Invalid decor selection." };
+  const r = await callRpc("update_room_decor", { p_items: parsed.data }, ["/characters/customize", "/dashboard", "/study-room"]);
+  return r.ok ? { ok: true, data: undefined } : r;
+}
+
 export async function signOut() {
   const supabase = await db();
   await supabase.auth.signOut();

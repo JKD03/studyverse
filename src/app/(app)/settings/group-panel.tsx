@@ -39,12 +39,12 @@ export function GroupPanel({ group, partnerName, liveInviteExpires }: { group: {
             <p className="text-xs text-muted">{liveInviteExpires ? `An invite link is active (expires ${relativeTime(liveInviteExpires)}). For security we only show links once — create a new one if you lost it.` : "No active invite link."}</p>
           )}
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" disabled={pending} onClick={() => start(async () => {
+            <Button size="sm" pending={pending} onClick={() => start(async () => {
               const r = await createInvitation();
               if (!r.ok) return toast({ kind: "error", title: r.error });
               setUrl(`${window.location.origin}/join/${r.data.token}`);
             })}>{liveInviteExpires ? "Create new link" : "Create invite link"}</Button>
-            {liveInviteExpires && <Button size="sm" variant="ghost" disabled={pending} onClick={() => start(async () => { await revokeInvitations(); setUrl(null); toast({ kind: "info", title: "Invite links revoked" }); })}>Revoke links</Button>}
+            {liveInviteExpires && <Button size="sm" variant="ghost" pending={pending} onClick={() => start(async () => { await revokeInvitations(); setUrl(null); toast({ kind: "info", title: "Invite links revoked" }); })}>Revoke links</Button>}
           </div>
         </div>
       )}
@@ -53,7 +53,7 @@ export function GroupPanel({ group, partnerName, liveInviteExpires }: { group: {
           <div className="space-y-2">
             <p className="text-sm text-ink-soft">Leaving keeps all your own progress, but your partner will no longer see it and shared challenges stop. Continue?</p>
             <div className="flex gap-2">
-              <Button variant="danger" size="sm" disabled={pending} onClick={() => start(async () => { const r = await leaveGroup(); if (r && !r.ok) toast({ kind: "error", title: r.error }); })}>Leave group</Button>
+              <Button variant="danger" size="sm" pending={pending} onClick={() => start(async () => { const r = await leaveGroup(); if (r && !r.ok) toast({ kind: "error", title: r.error }); })}>Leave group</Button>
               <Button variant="ghost" size="sm" onClick={() => setConfirmLeave(false)}>Cancel</Button>
             </div>
           </div>

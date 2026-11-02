@@ -50,7 +50,7 @@ export default async function ProblemPage({ params, searchParams }: PageProps<"/
       </nav>
       <header className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-semibold">{problem.title}</h1>
+          <h1 className="font-display text-title-1 font-semibold">{problem.title}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <DifficultyBadge difficulty={problem.difficulty} />
             <Badge tone="lav">{problem.pattern}</Badge>

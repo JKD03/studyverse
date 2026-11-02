@@ -27,10 +27,10 @@ export default async function TopicLayout({ params, children }: LayoutProps<"/to
       </nav>
       <header className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-pink-500">
+          <p className="text-sm font-bold text-pink-500">
             {track.code}{index + 1} · {topic.kind === "case_study" ? "Case study" : topic.kind === "exercise" ? "Machine-coding exercise" : topic.kind === "pattern" ? "Pattern" : "Concept"}
           </p>
-          <h1 className="font-display text-3xl font-semibold leading-tight sm:text-4xl">{topic.title}</h1>
+          <h1 className="font-display text-title-1 font-semibold leading-tight sm:text-display">{topic.title}</h1>
           <p className="mt-1.5 max-w-2xl text-muted">{topic.summary}</p>
         </div>
         <div className="flex flex-col items-end gap-2">

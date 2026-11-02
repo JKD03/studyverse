@@ -8,45 +8,54 @@ Ten selectable characters, cosmetic only (they never affect scoring):
 
 ## What ships today
 
-- **2D**: original SVG illustrations drawn in code (`src/components/characters/character-svg.tsx`) with moods
-  (idle, happy, focus, sleepy, cheer) used for reactions across the app, plus unlockable accessories and backdrops.
-- **3D**: original *procedural* low-poly models built from primitives in Three.js (`character-3d.tsx`) with idle bobbing and
-  pointer-follow. These are stylised placeholders, not imported model files. They're lazy-loaded, and the 2D version shows
-  while loading, on unsupported devices, with reduced motion, or if anything fails.
-- **No external asset files** are referenced, so there are no broken image or model links.
+- **Layered 2D SVG characters** (`src/components/avatars/sprites.tsx`): original illustrations with a shared outline,
+  soft radial shading, glossy eyes and blush, drawn in a 200×200 box with feet on y=190. Every moving part (head, face,
+  eyes, mouths, ears, arms, legs, tail, trunk segments, cheeks, nose and props) is its own `<g>`, so it can be posed.
+- **One art source**: the static portraits (`CharacterSvg`, used in nav, lists and leaderboards) render the same rigs
+  with a still pose per mood, so thumbnails always match the animated companion.
+- **No external asset files**, no WebGL and no animation libraries. Three.js was removed.
 
-The franchise-inspired characters use generic traits (hair colour/shape, a blindfold, outfit colours) in an original chibi style.
-They are **not** official artwork, and the selection screen labels them "Fan-inspired · not official artwork".
+The fan-inspired characters use generic traits (hair colour and shape, a blindfold, outfit colours, a stylised sword) in an
+original chibi style. They are **not** official artwork, and the selection screen labels them "Fan-inspired · not official artwork".
+
+## How the companions behave
+
+| Piece | File | Job |
+|---|---|---|
+| Behaviour config | `src/lib/avatars/behaviors.ts` | Per-character personality, move style, speed, idle and study pools, celebration, reactions, speech lines, speech cooldown |
+| Action clips | `src/lib/avatars/actions.ts` | Procedural actions (`hop`, `catStretch`, `pawTap`, `trunkRead`, `nibbleSeed`, `typeLaptop`, `swordFlourish`…); sequences chain with `>` |
+| State machine | `src/lib/avatars/controller.ts` | idle → lookAround / walk / sit / play / interact / study / sleep / celebrate / levelUp → returnToIdle; frame-rate-independent smoothing |
+| 2D rig maths | `src/lib/avatars/rig2d.ts` | Pivots per species; turns a pose into SVG transforms and opacities (pure, unit-tested) |
+| Shared loop | `src/lib/avatars/ticker.ts` | One `requestAnimationFrame` loop for every companion; stops when none are visible |
+| Renderer | `src/components/avatars/avatar-2d.tsx` | Writes transforms straight to the SVG parts each frame (no React re-renders) |
+| Scene + stage | `room-2d.tsx`, `avatar-stage.tsx` | Illustrated study corner or glass pedestal, speech bubbles, +XP floats, action menu, pause when off-screen or hidden |
+| Events | `src/lib/avatars/events.ts` | `emitAvatarEvent()` from real app events only |
+
+Real events that move the companion: XP awarded, problem solved, challenge claimed, achievement unlocked, focus session start/end
+(the companion walks to the desk with a book or laptop, then celebrates or stretches), level-up (sparkles and a toast naming
+any cosmetic unlocked at that level), streak milestones. After three idle minutes it naps; nothing claims to know whether you
+are studying. Reduced motion (app setting, OS setting, or "Animated companion" off) keeps poses and reactions but drops idle
+wandering and runs at 10 fps.
+
+The study corner has a desk with a laptop, notebook and lamp, a window that switches to night after 7pm, a shelf, a plant,
+a rest cushion and a snack plate (seeds, a carrot or cookies depending on the character). Decor cosmetics add a mug, cactus,
+books, poster, fairy lights, rug, a bigger plant and two wallpapers.
+
+To add an action: write a clip in `actions.ts` (and a new pose channel in `types.ts` plus its prop in `sprites.tsx` if it
+needs one), then reference it in a character's pools in `behaviors.ts`. `rig2d.test.ts` checks every clip on every character.
+
+## Finished vs placeholder
+
+All ten characters are finished, original vector illustrations, not placeholders. They are hand-coded SVG, so they are
+deliberately simple shapes compared with painted game art. If you want richer illustration, commission an illustrator to
+redraw each character **as layered SVG using the same part names and pivots** (see `SPECS` in `rig2d.ts`); the animation
+system then works unchanged.
 
 ## Intellectual property
 
 Gojo and Yuji (Jujutsu Kaisen), Ichigo (Bleach) and Helly R. (Severance) are owned by their respective rights holders.
 Fan-inspired depictions in a private, non-commercial app for two people are a different risk profile from public or monetised
 distribution. **Before making Studyverse public or charging for it**, either obtain a licence for these characters or replace them
-with original characters — the registry makes that a data change.
-
-## The asset registry
-
-`src/lib/characters.ts` is the single source of truth:
-
-```ts
-{ id: "gojo", name: "Satoru Gojo", collection: "popculture", species: "human", hair: "gojo",
-  colors: { … }, model: { kind: "procedural" }, credit: "Inspired by Jujutsu Kaisen" }
-```
+with original characters: change the entry in `src/lib/characters.ts`, its rig in `sprites.tsx` and its behaviour config.
 
 Display names, taglines and personality text come from the `avatars` table (seeded from `content/catalog.ts`).
-
-## Replacing a placeholder with a licensed 3D model
-
-1. Obtain the model with a licence that covers your use (web distribution, modification, commercial if applicable). Keep the licence text.
-2. Export **glTF binary (.glb)**, Y-up, roughly 2 units tall, origin at the feet, facing +Z.
-3. Optimise: ≤ 15k triangles, textures ≤ 1024 px (WebP/KTX2), Draco or Meshopt compression — e.g.
-   `npx @gltf-transform/cli optimize in.glb out.glb --compress draco --texture-compress webp --texture-size 1024`.
-   Target **≤ 1.5 MB** per character.
-4. Put it at `public/models/<id>.glb`.
-5. Update the registry entry: `model: { kind: "gltf", url: "/models/<id>.glb", scale: 1 }`.
-   (Draco-compressed files also need `DRACOLoader` wired into `GltfModel`.)
-6. Update `attribution` for the avatar in `content/catalog.ts`, run `npm run seed:generate`, and re-apply the seed.
-7. Check the character page on a low-end laptop and a phone; confirm the 2D fallback still appears with 3D disabled in Settings.
-
-The 2D SVG remains the fallback and the portrait used in lists, so update `character-svg.tsx` too if the look changes significantly.

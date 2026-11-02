@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { cn } from "@/components/ui/primitives";
 
 type Provider = "google" | "apple";
@@ -11,8 +12,12 @@ export function LoginButtons({ next }: { next: string }) {
   const [error, setError] = useState<string | null>(null);
 
   async function signIn(provider: Provider) {
-    setPending(provider);
     setError(null);
+    if (!isSupabaseConfigured) {
+      setError("Sign-in isn't set up yet: add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY to .env.local and restart the dev server.");
+      return;
+    }
+    setPending(provider);
     const base = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || window.location.origin;
     const { error } = await createClient().auth.signInWithOAuth({
       provider,
