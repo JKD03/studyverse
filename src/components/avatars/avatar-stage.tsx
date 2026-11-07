@@ -213,7 +213,7 @@ export function AvatarStage({
             <MenuTrigger>
               {(t) => (
                 <button {...t} onPointerDown={stop} aria-label={`${c.name}'s activities`}
-                  className="glass glass-press grid size-11 place-items-center rounded-full text-pink-500 data-[state=open]:bg-white/85 data-[state=open]:text-pink-700 dark:data-[state=open]:bg-white/20">
+                  className="glass glass-press grid size-11 place-items-center rounded-full text-primary-500 data-[state=open]:bg-white/85 data-[state=open]:text-primary-700 dark:data-[state=open]:bg-white/20">
                   <Sparkles className="size-[18px] transition-transform duration-(--dur-base) ease-out-strong in-data-[state=open]:rotate-45" aria-hidden />
                 </button>
               )}
@@ -241,7 +241,7 @@ export function AvatarStage({
         <FloatingActionBar label={`${c.name}'s activities`} className="absolute bottom-2 left-1/2 z-(--z-raised) max-w-[calc(100%-1rem)] -translate-x-1/2 overflow-x-auto [scrollbar-width:none]">
           {activities.map((a) => (
             <button key={a.id} type="button" onClick={() => run(a)} aria-pressed={current === a.id}
-              className="glass-press flex shrink-0 items-center gap-1 rounded-full px-2 py-1.5 text-xs font-bold text-ink-soft hover:text-ink aria-pressed:text-ink pointer-coarse:py-2.5 [&>svg]:size-4 [&>svg]:text-pink-500">
+              className="glass-press flex shrink-0 items-center gap-1 rounded-full px-2 py-1.5 text-xs font-bold text-ink-soft hover:text-ink aria-pressed:text-ink pointer-coarse:py-2.5 [&>svg]:size-4 [&>svg]:text-primary-500">
               {a.icon}{a.label}
             </button>
           ))}

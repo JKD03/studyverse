@@ -71,9 +71,9 @@ export function CharacterPicker({
                   <button key={c.id} id={`char-${c.id}`} type="button" role="radio" aria-checked={isSel} tabIndex={isSel ? 0 : -1}
                     onClick={() => setSelected(c.id)}
                     className={cn("group relative flex flex-col items-center gap-1 rounded-3xl bg-surface p-3 text-center transition-[transform,box-shadow] duration-200",
-                      isSel ? "shadow-lift ring-2 ring-pink-300" : "shadow-soft hover:-translate-y-0.5 hover:shadow-lift")}>
+                      isSel ? "shadow-lift ring-2 ring-primary-300" : "shadow-soft hover:-translate-y-0.5 hover:shadow-lift")}>
                     {saved === c.id && <span className="absolute left-2.5 top-2.5 rounded-full bg-mint-100 px-2 py-0.5 text-[0.65rem] font-bold text-mint-700">Yours</span>}
-                    {isSel && <span className="absolute right-2.5 top-2.5 grid size-6 place-items-center rounded-full bg-pink-500 text-white"><Check className="size-3.5" /></span>}
+                    {isSel && <span className="absolute right-2.5 top-2.5 grid size-6 place-items-center rounded-full bg-primary-500 text-white"><Check className="size-3.5" /></span>}
                     <CharacterSvg id={c.id} size={84} mood={isSel ? "happy" : "idle"} className="transition-transform duration-300 group-hover:scale-105" />
                     <span className="text-sm font-bold text-ink">{a?.name ?? c.name}</span>
                     <span className="line-clamp-1 text-xs text-muted">{a?.tagline}</span>
@@ -85,13 +85,13 @@ export function CharacterPicker({
         ))}
       </div>
 
-      <aside className="overflow-hidden rounded-[2rem] bg-gradient-to-b from-pink-50 via-surface to-lav-50 shadow-lift lg:sticky lg:top-6 lg:self-start dark:from-pink-700/10 dark:via-surface dark:to-lav-700/10" aria-live="polite">
+      <aside className="overflow-hidden rounded-[2rem] bg-gradient-to-b from-primary-50 via-surface to-secondary-50 shadow-lift lg:sticky lg:top-6 lg:self-start dark:from-primary-700/10 dark:via-surface dark:to-secondary-700/10" aria-live="polite">
         <AvatarStage key={selected} avatarId={selected} variant="pedestal" height={320} animated={enable3d} reducedMotion={reducedMotion}
           listen={false} greet actions="bar" controllerRef={ctrl} />
         <div className="px-5 pb-5">
           <h3 className="mt-2 font-display text-title-2 font-semibold">{meta?.name}</h3>
           <p className="mt-1 text-sm text-ink-soft">{behaviorFor(selected).personality}</p>
-          {meta?.attribution && <Badge tone="lav" className="mt-3">Fan-inspired · not official artwork</Badge>}
+          {meta?.attribution && <Badge tone="secondary" className="mt-3">Fan-inspired · not official artwork</Badge>}
           <p className="mt-3 text-xs text-muted">Tap your companion to say hi, or pick an activity above. Characters are cosmetic and never affect scores.</p>
           {confirmable && (
             <Button className="mt-4 w-full" size="lg" onClick={confirm} pending={pending} disabled={saved === selected}>

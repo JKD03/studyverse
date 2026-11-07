@@ -177,7 +177,7 @@ export function StudyRoom({ groupId, me, partner, mySession, partnerSession, rec
           {mySession ? (
             <div>
               <p className={cn("text-center font-display text-6xl font-semibold tabular-nums", timeUp && "text-mint-500")} aria-live="off">{!mounted ? "--:--" : timeUp ? "Done!" : fmt(remaining)}</p>
-              <ProgressBar value={mySession.planned_minutes * 60_000 - Math.max(remaining, 0)} max={mySession.planned_minutes * 60_000} tone="lav" className="mt-4" label="Session progress" />
+              <ProgressBar value={mySession.planned_minutes * 60_000 - Math.max(remaining, 0)} max={mySession.planned_minutes * 60_000} tone="secondary" className="mt-4" label="Session progress" />
               <p className="mt-2 text-center text-sm text-muted">{mySession.goal ?? "No goal set"} · {elapsedMin} min so far</p>
               <Field label="Session summary (optional)" htmlFor="summary">
                 <textarea id="summary" rows={2} maxLength={1000} value={summary} onChange={(e) => setSummary(e.target.value)} className={cn(inputClass, "mt-1 text-sm")} placeholder="What did you get done?" />
@@ -200,7 +200,7 @@ export function StudyRoom({ groupId, me, partner, mySession, partnerSession, rec
               <div role="radiogroup" aria-label="Duration" className="flex gap-2">
                 {PRESETS.map((m) => (
                   <button key={m} type="button" role="radio" aria-checked={minutes === m} onClick={() => setMinutes(m)}
-                    className={cn("flex-1 rounded-xl border py-2.5 font-bold", minutes === m ? "border-lav-300 bg-lav-100 text-lav-700 dark:bg-lav-700/25 dark:text-lav-100" : "border-line")}>{m} min</button>
+                    className={cn("flex-1 rounded-xl border py-2.5 font-bold", minutes === m ? "border-secondary-300 bg-secondary-100 text-secondary-700 dark:bg-secondary-700/25 dark:text-secondary-100" : "border-line")}>{m} min</button>
                 ))}
               </div>
               <Field label="Goal" htmlFor="goal"><input id="goal" maxLength={200} value={goal} onChange={(e) => setGoal(e.target.value)} className={inputClass} placeholder="e.g. Finish 2 sliding-window problems" /></Field>

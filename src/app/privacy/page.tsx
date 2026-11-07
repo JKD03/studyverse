@@ -10,7 +10,7 @@ export default function PrivacyPage() {
       <p>Studyverse is a private study space for two people. This notice explains what it stores and why.</p>
       <h2>What we store</h2>
       <ul>
-        <li><strong>Account</strong>: your Google or Apple account identifier and email address, held by Supabase Auth. We never see your password.</li>
+        <li><strong>Account</strong>: your Google account identifier and email address, held by Supabase Auth. We never see your password.</li>
         <li><strong>Profile</strong>: display name, chosen character, cosmetics, preferred language, time zone and preferences.</li>
         <li><strong>Study activity</strong>: topic progress, problem attempts and notes, assessment results, revision schedule, focus sessions, mock interviews, XP and achievements.</li>
       </ul>

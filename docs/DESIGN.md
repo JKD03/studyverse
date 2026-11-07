@@ -18,11 +18,12 @@ components in `src/components/ui/`.
 | Group | Tokens |
 |---|---|
 | Colour | `--sv-*` semantic (bg, surface, ink, muted, border, ring), brand scales `pink/lav/sky/mint/butter/coral` |
-| Materials | `.glass-chip` (thin), `.glass` (regular), `.glass-strong` / `.glass-thick` (menus, sheets), `.glass-bubble` |
+| Materials | `.glass-chip` (thin), `.glass` (regular), `.glass-strong` / `.glass-thick` (menus, sheets), `.glass-clear`, `.glass-tinted`, `.glass-dark`, `.glass-bubble`, plus `.specular` (light-catching rim, no extra blur) |
 | Type | `text-display`, `text-title-1/2/3`, `text-callout`, `text-footnote`, `text-caption` (Fraunces for display, Nunito for text) |
 | Radius | `--radius-item` < `--radius-menu` < `--radius-card` < `--radius-panel` < `--radius-hero` |
 | Shadow | `shadow-soft`, `shadow-lift`, `shadow-float` |
-| Layers | `z-(--z-raised/sticky/nav/popover/toast/dialog/tooltip)` |
+| Layers | `z-(--z-raised/sticky/nav/pet/popover/toast/dialog/tooltip)` |
+| Layout | `rail:` variant (icon-rail sidebar on tablets or when collapsed); dashboard uses container queries and a right rail at ≥1500px of its own width (21:9) |
 | Motion | `--dur-instant/fast/base/slow/progress`, `ease-out-strong`, `ease-spring` + `--spring-dur` |
 | Focus | 2px `--sv-ring` outline with offset on `:focus-visible` |
 
@@ -40,3 +41,12 @@ components in `src/components/ui/`.
 | `Sparkburst` | One-shot CSS particles for real milestones; hidden under reduced motion. |
 | `Button` | `pending` shows a spinner, blocks repeats and sets `aria-busy`. Variants: primary, secondary, soft, glass, ghost, danger. |
 | `Field` | Label, control, then the error (announced) or hint. Pair inputs with `aria-invalid`. |
+
+## Companion
+
+`FloatingPet` (`src/components/avatars/pet.tsx`) is your chosen character, small and floating bottom-right on every page
+(46px on phones above the tab bar, 64px on tablets, 76px on desktop; hidden on pages that already show a full-size
+companion). A tap plays a random action (greeting, typing on a tiny laptop, thinking, napping, celebrating, reading,
+stretching) and opens a glass card with the current action, a "Random action" button and Hide. It reacts to real events
+(XP, solves, focus sessions, achievements, level-ups), greets once per visit on the dashboard, speaks at most about once a
+minute unprompted and stays quiet inside tests and problems. Settings → Companion: show/hide, speech bubbles, idle motion.

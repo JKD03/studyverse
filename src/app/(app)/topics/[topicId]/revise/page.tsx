@@ -72,7 +72,7 @@ export default async function RevisePage({ params }: PageProps<"/topics/[topicId
           <ul className="divide-y divide-line">
             {missed.map(({ p, latest: a }) => (
               <li key={p.id} className="flex items-center justify-between gap-2 py-2.5">
-                <Link href={`/problems/${p.id}`} className="font-bold hover:text-pink-500">{p.title}</Link>
+                <Link href={`/problems/${p.id}`} className="font-bold hover:text-primary-500">{p.title}</Link>
                 <Badge tone={a?.result === "failed" ? "coral" : "butter"}>{a?.result.replace(/_/g, " ")}</Badge>
               </li>
             ))}

@@ -57,7 +57,7 @@ export function AssessmentReview({ a, scope, recommendations, topicTitles, backH
             ) : <p className="px-3 text-sm font-bold text-ink-soft">Written answers only</p>}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold text-pink-500">{MODES[a.mode].label} · {scope}</p>
+            <p className="text-sm font-bold text-primary-500">{MODES[a.mode].label} · {scope}</p>
             <h1 className="font-display text-title-1 font-semibold leading-tight">
               {!a.graded ? "Submitted for self-review" : result?.passed ? "Passed" : "Not passed yet"}
             </h1>
@@ -84,7 +84,7 @@ export function AssessmentReview({ a, scope, recommendations, topicTitles, backH
             <ol className="space-y-3">
               {recommendations.map((r) => (
                 <li key={r.title}>
-                  <Link href={r.href} className="group block rounded-2xl border border-line p-3.5 transition-[border-color,background-color] duration-150 hover:border-lav-300 hover:bg-surface-2">
+                  <Link href={r.href} className="group block rounded-2xl border border-line p-3.5 transition-[border-color,background-color] duration-150 hover:border-secondary-300 hover:bg-surface-2">
                     <p className="flex items-center justify-between gap-2 font-bold">{r.title}<ArrowRight className="size-4 text-muted transition-transform duration-150 group-hover:translate-x-0.5" /></p>
                     <p className="mt-1 text-xs text-muted">Because: {r.because.join(" · ")}</p>
                   </Link>
@@ -139,7 +139,7 @@ function ReviewItem({ q, n, answer, flagged, assessmentId }: { q: AssessmentQues
           <span className="font-bold text-muted">{n}.</span>
           {ok === true && <Badge tone="mint"><Check className="size-3" /> Correct</Badge>}
           {ok === false && <Badge tone="coral"><X className="size-3" /> {isAnswered(answer) ? "Incorrect" : "Unanswered"}</Badge>}
-          {ok == null && <Badge tone="lav">Self-review</Badge>}
+          {ok == null && <Badge tone="secondary">Self-review</Badge>}
           <DifficultyBadge difficulty={q.difficulty} />
           <Badge>{q.topicTitle}</Badge>
           {flagged && <Flag className="size-3.5 text-butter-500" aria-label="Flagged" />}
@@ -148,8 +148,8 @@ function ReviewItem({ q, n, answer, flagged, assessmentId }: { q: AssessmentQues
         {q.context && <div className="mt-2 rounded-2xl bg-surface-2 p-3 text-sm"><Markdown source={q.context} /></div>}
         <div className="mt-3">{key && <AnswerDetail q={q} answer={answer} />}</div>
         {key && q.type !== "open" && (
-          <div className="mt-3 rounded-2xl bg-lav-50 p-3 text-sm dark:bg-lav-700/15">
-            <p className="font-bold text-lav-700 dark:text-lav-100">Why</p>
+          <div className="mt-3 rounded-2xl bg-secondary-50 p-3 text-sm dark:bg-secondary-700/15">
+            <p className="font-bold text-secondary-700 dark:text-secondary-100">Why</p>
             <Markdown source={key.explanation} />
           </div>
         )}
@@ -224,8 +224,8 @@ function OpenReview({ q, assessmentId }: { q: AssessmentQuestion; assessmentId: 
   });
   return (
     <div className="mt-3 grid gap-3 lg:grid-cols-2">
-      <div className="rounded-2xl bg-lav-50 p-3 text-sm dark:bg-lav-700/15">
-        <p className="font-bold text-lav-700 dark:text-lav-100">Model answer</p>
+      <div className="rounded-2xl bg-secondary-50 p-3 text-sm dark:bg-secondary-700/15">
+        <p className="font-bold text-secondary-700 dark:text-secondary-100">Model answer</p>
         <Markdown source={q.key!.modelAnswer ?? q.key!.explanation} />
       </div>
       <fieldset className="rounded-2xl border border-line p-3 text-sm">
@@ -234,7 +234,7 @@ function OpenReview({ q, assessmentId }: { q: AssessmentQuestion; assessmentId: 
           {rubric.map((r, i) => (
             <li key={i}>
               <label className="flex cursor-pointer items-start gap-2">
-                <input type="checkbox" className="mt-1 accent-pink-500" checked={ticked.has(i)} disabled={saved !== null}
+                <input type="checkbox" className="mt-1 accent-primary-500" checked={ticked.has(i)} disabled={saved !== null}
                   onChange={(e) => setTicked((s) => { const n = new Set(s); if (e.target.checked) n.add(i); else n.delete(i); return n; })} />
                 <span>{r}</span>
               </label>

@@ -34,7 +34,7 @@ export default async function MockPage({ params }: PageProps<"/mock-interview/[m
               <li key={id} className="flex flex-wrap items-center gap-3 rounded-xl border border-line p-3">
                 <span className="font-bold">{i + 1}. {p?.title ?? id}</span>
                 {p && <DifficultyBadge difficulty={p.difficulty} />}
-                <a href={p?.url ?? `https://leetcode.com/problems/${id}/`} target="_blank" rel="noopener noreferrer" className="ml-auto inline-flex items-center gap-1 text-sm font-bold text-lav-500">Open <ExternalLink className="size-3.5" /></a>
+                <a href={p?.url ?? `https://leetcode.com/problems/${id}/`} target="_blank" rel="noopener noreferrer" className="ml-auto inline-flex items-center gap-1 text-sm font-bold text-secondary-500">Open <ExternalLink className="size-3.5" /></a>
               </li>
             );
           })}
@@ -47,7 +47,7 @@ export default async function MockPage({ params }: PageProps<"/mock-interview/[m
 
   return (
     <>
-      <p className="mb-2 text-sm"><Link href="/mock-interview" className="font-bold text-lav-500">← Mock interviews</Link></p>
+      <p className="mb-2 text-sm"><Link href="/mock-interview" className="font-bold text-secondary-500">← Mock interviews</Link></p>
       <PageHeader eyebrow={isMine ? "Your mock" : `${owner?.display_name}'s mock`} title={MOCK_TITLE[m.kind]}
         subtitle={`${m.time_limit_minutes}-minute limit · started ${shortDate(m.started_at)}`} />
       <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
@@ -57,7 +57,7 @@ export default async function MockPage({ params }: PageProps<"/mock-interview/[m
             <Card>
               <CardTitle>Results</CardTitle>
               <div className="flex flex-wrap gap-2">
-                <Badge tone="lav">Self-assessed {m.score_pct}%</Badge>
+                <Badge tone="secondary">Self-assessed {m.score_pct}%</Badge>
                 {m.partner_score_pct !== null && <Badge tone="mint">Partner-reviewed {m.partner_score_pct}%</Badge>}
                 {m.duration_minutes !== null && <Badge>{m.duration_minutes} min</Badge>}
                 {m.kind === "dsa" && m.solved_count !== null && <Badge>{m.solved_count}/{m.problem_ids.length} solved</Badge>}
@@ -71,7 +71,7 @@ export default async function MockPage({ params }: PageProps<"/mock-interview/[m
                 </tbody>
               </table>
               {m.notes && <p className="mt-4 whitespace-pre-wrap rounded-xl bg-surface-2 p-3 text-sm text-ink-soft"><strong className="text-ink">Notes: </strong>{m.notes}</p>}
-              {m.partner_feedback && <p className="mt-3 whitespace-pre-wrap rounded-xl bg-lav-50 p-3 text-sm text-ink-soft dark:bg-lav-700/15"><strong className="text-ink">Partner feedback: </strong>{m.partner_feedback}</p>}
+              {m.partner_feedback && <p className="mt-3 whitespace-pre-wrap rounded-xl bg-secondary-50 p-3 text-sm text-ink-soft dark:bg-secondary-700/15"><strong className="text-ink">Partner feedback: </strong>{m.partner_feedback}</p>}
             </Card>
           )}
         </div>

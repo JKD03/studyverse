@@ -18,7 +18,7 @@ export default function SetupPage() {
             <li>Create a Supabase project and apply the migrations in <code>supabase/migrations</code>.</li>
             <li>Load the curriculum with <code>supabase/seed.sql</code>.</li>
             <li>Set <code>NEXT_PUBLIC_SUPABASE_URL</code>, <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> and <code>NEXT_PUBLIC_SITE_URL</code>.</li>
-            <li>Enable the Google and Apple providers in Supabase Auth.</li>
+            <li>Enable the Google provider in Supabase Auth.</li>
           </ol>
           <p className="mt-6 text-sm text-muted">Full instructions are in <code>docs/DEPLOYMENT.md</code> in the repository.</p>
         </>

@@ -6,12 +6,15 @@ export type Difficulty = "easy" | "medium" | "hard";
 export type Language = "cpp" | "java" | "python" | "javascript" | "go";
 
 export interface Preferences {
-  theme: "light" | "dark";
+  /** "light" / "dark" are legacy values; read through normalizeTheme(). */
+  theme: "ocean" | "rose" | "midnight" | "light" | "dark";
   reducedMotion: boolean;
   showStudyStatus: boolean;
   dailyGoalMinutes: number;
   enable3d: boolean;
   weeklyProblemGoal?: number;
+  pet?: { visible?: boolean; speech?: boolean; idle?: boolean };
+  dashboard?: { period?: "week" | "all"; hidden?: string[] };
 }
 
 export interface Cosmetics {

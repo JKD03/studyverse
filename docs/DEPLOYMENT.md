@@ -1,7 +1,7 @@
 # Deploying Studyverse (Supabase + Vercel)
 
-This guide takes you from an empty Supabase account to a public `https://<app>.vercel.app` URL with Google and Apple sign-in.
-Budget about an hour (plus Apple's review of your developer account if you don't have one yet).
+This guide takes you from an empty Supabase account to a public `https://<app>.vercel.app` URL with Google sign-in.
+Budget about an hour.
 
 > Nothing in this repository contains real credentials. Every secret below is created by you and stored only in the
 > Supabase dashboard, Vercel, or your local `.env.local` (which is git-ignored).
@@ -52,8 +52,7 @@ Verify in **Table Editor**: `tracks` has 8 rows, `topics` 113, `problems` 344, `
 | Site URL | `https://<your-app>.vercel.app` (update after step 7; use `http://localhost:3000` until then) |
 | Redirect URLs | `http://localhost:3000/auth/callback` · `https://<your-app>.vercel.app/auth/callback` · optionally `https://*-<your-vercel-team>.vercel.app/auth/callback` for preview deployments |
 
-**Authentication → Providers → Email**: turn off **Allow new users to sign up** (Studyverse is Google/Apple only).
-**Authentication → Sign In / Providers → (account linking)**: optionally enable **manual linking** so users can link Google and Apple to one account from Settings. See [AUTH.md](./AUTH.md#account-linking).
+**Authentication → Providers → Email**: turn off **Allow new users to sign up** (Studyverse is Google only).
 
 ## 5. Set up Google sign-in
 
@@ -65,16 +64,10 @@ Full detail in [AUTH.md → Google](./AUTH.md#google). Summary:
    - Authorised redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`
 3. Copy the client ID and secret into Supabase **Authentication → Providers → Google** and enable it.
 
-## 6. Set up Sign in with Apple
+## 6. Check the providers
 
-Full detail in [AUTH.md → Apple](./AUTH.md#apple). Requires an **Apple Developer Program** membership (currently US$99/year; individual or organisation).
-
-1. Certificates, Identifiers & Profiles → **Identifiers → App ID** with *Sign in with Apple* enabled.
-2. **Identifiers → Services ID** (e.g. `com.yourname.studyverse.web`) → enable *Sign in with Apple* → configure:
-   - Domains: `<project-ref>.supabase.co`
-   - Return URL: `https://<project-ref>.supabase.co/auth/v1/callback`
-3. **Keys → +** → enable *Sign in with Apple* → download the `.p8` key (once only) and note the Key ID and your Team ID.
-4. In Supabase **Authentication → Providers → Apple**: enable, set the **Services ID** as client ID, and generate the **secret key** (a signed JWT) from the `.p8`, Team ID and Key ID using Supabase's generator or `docs/AUTH.md`'s script. Apple client secrets expire after at most **6 months** — put a reminder in your calendar to rotate it.
+Google is the only sign-in method. In Supabase **Authentication → Providers**, Google is enabled and every other provider
+(including Apple) stays off; email sign-ups stay off too.
 
 ## 7. Deploy to Vercel
 
@@ -94,9 +87,9 @@ Full detail in [AUTH.md → Apple](./AUTH.md#apple). Requires an **Apple Develop
 
 Work through this together — it's the real acceptance test:
 
-- [ ] Landing page loads over HTTPS; `/login` shows only Google and Apple.
+- [ ] Landing page loads over HTTPS; `/login` shows only Google.
 - [ ] Partner A signs in with Google → onboarding (name, language, character) → creates a group → copies the invite link.
-- [ ] Partner B signs in with Apple (or Google) on a **different device** → onboarding → opens the invite link → joins.
+- [ ] Partner B signs in with Google on a **different device** → onboarding → opens the invite link → joins.
 - [ ] A third account opening the same link sees "already been used".
 - [ ] A logs an attempt on any problem → XP toast; logging the same independent solve again awards no XP.
 - [ ] B sees A's progress on **Compare** and **Leaderboard** (refresh or wait a moment for Realtime).
@@ -112,7 +105,7 @@ npm run dev                     # http://localhost:3000
 ```
 
 OAuth works locally against the hosted project as long as `http://localhost:3000/auth/callback` is in the Redirect URLs.
-For a fully local stack (Docker required): `npx supabase start`, then use the printed local URL/key; set the `SUPABASE_AUTH_EXTERNAL_*` variables if you want Google/Apple locally, or use the E2E harness in [TESTING.md](./TESTING.md).
+For a fully local stack (Docker required): `npx supabase start`, then use the printed local URL/key; set the `SUPABASE_AUTH_EXTERNAL_GOOGLE_*` variables if you want Google locally, or use the E2E harness in [TESTING.md](./TESTING.md).
 
 ## Updating safely
 
@@ -137,4 +130,4 @@ git push -u origin main
 
 ## Custom domain (later)
 
-Vercel → Project → Domains. Then update Supabase Site URL/Redirect URLs, Google origins, and `NEXT_PUBLIC_SITE_URL`. Apple's Services ID doesn't change (it points at Supabase).
+Vercel → Project → Domains. Then update Supabase Site URL/Redirect URLs, Google origins, and `NEXT_PUBLIC_SITE_URL`.

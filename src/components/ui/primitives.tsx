@@ -15,8 +15,8 @@ type Size = "sm" | "md" | "lg";
 const variantClass: Record<Variant, string> = {
   // Charcoal with a faint top highlight: the one strong action on a screen.
   primary: "bg-ink text-bg shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(42_38_48/0.18),0_6px_16px_-8px_rgb(42_38_48/0.45)] hover:bg-ink-soft",
-  secondary: "bg-surface text-ink border border-line-strong shadow-[0_1px_2px_rgb(60_40_70/0.05)] hover:border-lav-300 hover:bg-surface-2",
-  soft: "bg-pink-100 text-pink-700 hover:bg-pink-200 dark:bg-pink-700/25 dark:text-pink-200",
+  secondary: "bg-surface text-ink border border-line-strong shadow-[0_1px_2px_rgb(60_40_70/0.05)] hover:border-secondary-300 hover:bg-surface-2",
+  soft: "bg-primary-100 text-primary-700 hover:bg-primary-200 dark:bg-primary-700/25 dark:text-primary-200",
   // For controls floating over scenes and imagery.
   glass: "glass-chip text-ink hover:bg-white/70 dark:hover:bg-white/10",
   ghost: "text-ink-soft hover:bg-ink/[0.05] hover:text-ink dark:hover:bg-white/8",
@@ -62,7 +62,7 @@ export function CardTitle({ children, action, icon, className }: { children: Rea
   return (
     <div className={cn("mb-4 flex items-center justify-between gap-3", className)}>
       <h2 className="flex items-center gap-2 font-display text-title-3 font-semibold text-ink">
-        {icon && <span className="text-pink-500">{icon}</span>}
+        {icon && <span className="text-primary-500">{icon}</span>}
         {children}
       </h2>
       {action}
@@ -74,7 +74,7 @@ export function PageHeader({ title, subtitle, eyebrow, actions }: { title: React
   return (
     <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        {eyebrow && <p className="mb-1.5 text-footnote font-bold text-pink-500">{eyebrow}</p>}
+        {eyebrow && <p className="mb-1.5 text-footnote font-bold text-primary-500">{eyebrow}</p>}
         <h1 className="text-balance font-display text-title-1 font-semibold text-ink sm:text-display">{title}</h1>
         {subtitle && <p className="mt-2 max-w-2xl text-pretty text-ink-soft">{subtitle}</p>}
       </div>
@@ -86,11 +86,11 @@ export function PageHeader({ title, subtitle, eyebrow, actions }: { title: React
 // ---------------------------------------------------------------------------
 // Badges
 // ---------------------------------------------------------------------------
-type Tone = "neutral" | "pink" | "lav" | "sky" | "mint" | "butter" | "coral";
+type Tone = "neutral" | "primary" | "secondary" | "sky" | "mint" | "butter" | "coral";
 const toneClass: Record<Tone, string> = {
   neutral: "bg-surface-2 text-ink-soft border-line",
-  pink: "bg-pink-100 text-pink-700 border-pink-200 dark:bg-pink-700/20 dark:text-pink-200 dark:border-pink-700/40",
-  lav: "bg-lav-100 text-lav-700 border-lav-200 dark:bg-lav-700/25 dark:text-lav-200 dark:border-lav-700/40",
+  primary: "bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-700/20 dark:text-primary-200 dark:border-primary-700/40",
+  secondary: "bg-secondary-100 text-secondary-700 border-secondary-200 dark:bg-secondary-700/25 dark:text-secondary-200 dark:border-secondary-700/40",
   sky: "bg-sky-100 text-sky-700 border-sky-300/60 dark:bg-sky-700/25 dark:text-sky-100 dark:border-sky-700/40",
   mint: "bg-mint-100 text-mint-700 border-mint-300/60 dark:bg-mint-700/25 dark:text-mint-100 dark:border-mint-700/40",
   butter: "bg-butter-100 text-butter-700 border-butter-300/70 dark:bg-butter-700/25 dark:text-butter-100 dark:border-butter-700/40",
@@ -106,7 +106,7 @@ export function Badge({ tone = "neutral", className, children }: { tone?: Tone; 
 }
 
 const stateTone: Record<LearningState, Tone> = {
-  not_started: "neutral", learning: "sky", practicing: "lav", completed: "mint", mastered: "butter",
+  not_started: "neutral", learning: "sky", practicing: "secondary", completed: "mint", mastered: "butter",
 };
 
 export function StateBadge({ state, className }: { state: LearningState; className?: string }) {
@@ -121,11 +121,11 @@ export function DifficultyBadge({ difficulty }: { difficulty: "easy" | "medium" 
 // ---------------------------------------------------------------------------
 // Progress
 // ---------------------------------------------------------------------------
-export function ProgressBar({ value, max = 100, tone = "pink", label, className, size = "md" }: {
-  value: number; max?: number; tone?: "pink" | "lav" | "mint" | "sky" | "butter"; label?: string; className?: string; size?: "sm" | "md";
+export function ProgressBar({ value, max = 100, tone = "primary", label, className, size = "md" }: {
+  value: number; max?: number; tone?: "primary" | "secondary" | "mint" | "sky" | "butter"; label?: string; className?: string; size?: "sm" | "md";
 }) {
   const pctValue = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
-  const fill = { pink: "bg-pink-300", lav: "bg-lav-300", mint: "bg-mint-300", sky: "bg-sky-300", butter: "bg-butter-300" }[tone];
+  const fill = { primary: "bg-primary-500", secondary: "bg-secondary-300", mint: "bg-mint-300", sky: "bg-sky-300", butter: "bg-butter-300" }[tone];
   return (
     <div
       className={cn("w-full overflow-hidden rounded-full bg-surface-2 ring-1 ring-line ring-inset", size === "sm" ? "h-1.5" : "h-2.5", className)}
@@ -138,7 +138,7 @@ export function ProgressBar({ value, max = 100, tone = "pink", label, className,
   );
 }
 
-export function ProgressRing({ value, size = 64, stroke = 7, color = "var(--color-pink-300)", children, label }: {
+export function ProgressRing({ value, size = 64, stroke = 7, color = "var(--color-primary-300)", children, label }: {
   value: number; size?: number; stroke?: number; color?: string; children?: ReactNode; label?: string;
 }) {
   const r = (size - stroke) / 2;
@@ -163,7 +163,7 @@ export function ProgressRing({ value, size = 64, stroke = 7, color = "var(--colo
 export function EmptyState({ icon, title, children, action, className }: { icon?: ReactNode; title: string; children?: ReactNode; action?: ReactNode; className?: string }) {
   return (
     <div className={cn("flex flex-col items-center gap-2 rounded-[var(--radius-card)] bg-surface-2/70 px-6 py-10 text-center ring-1 ring-line ring-inset", className)}>
-      {icon && <div className="mb-1 grid size-12 place-items-center rounded-2xl bg-surface text-pink-500 shadow-soft [&>svg]:size-5">{icon}</div>}
+      {icon && <div className="mb-1 grid size-12 place-items-center rounded-2xl bg-surface text-primary-500 shadow-soft [&>svg]:size-5">{icon}</div>}
       <p className="font-display text-title-3 font-semibold text-ink">{title}</p>
       {children && <div className="max-w-md text-pretty text-callout text-muted">{children}</div>}
       {action && <div className="mt-3">{action}</div>}
@@ -201,11 +201,11 @@ export function Field({ label, hint, error, children, htmlFor }: { label: string
 
 export const inputClass = cn(
   "w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2.5 text-ink shadow-[inset_0_1px_2px_rgb(60_40_70/0.04)] placeholder:text-muted/70",
-  "transition-[border-color,box-shadow] duration-(--dur-fast) focus:border-lav-300 focus:outline-none focus:ring-4 focus:ring-lav-200/70 dark:focus:ring-lav-700/40",
+  "transition-[border-color,box-shadow] duration-(--dur-fast) focus:border-secondary-300 focus:outline-none focus:ring-4 focus:ring-secondary-200/70 dark:focus:ring-secondary-700/40",
   "aria-invalid:border-coral-500 aria-invalid:focus:ring-coral-100 disabled:cursor-not-allowed disabled:opacity-60",
 );
 
 export const selectClass = cn(
   "rounded-xl border border-line-strong bg-surface px-3 py-2 text-sm font-semibold text-ink shadow-[0_1px_2px_rgb(60_40_70/0.04)]",
-  "transition-[border-color,box-shadow] duration-(--dur-fast) hover:border-lav-300 focus:border-lav-300 focus:outline-none focus:ring-4 focus:ring-lav-200/70 pointer-coarse:py-2.5",
+  "transition-[border-color,box-shadow] duration-(--dur-fast) hover:border-secondary-300 focus:border-secondary-300 focus:outline-none focus:ring-4 focus:ring-secondary-200/70 pointer-coarse:py-2.5",
 );

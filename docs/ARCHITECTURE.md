@@ -30,7 +30,7 @@ tests/e2e/               Playwright: public suite + two-user suite
 | # | Page | Route |
 |---|---|---|
 | 1 | Landing | `/` |
-| 2 | Login (Google/Apple) | `/login` |
+| 2 | Login (Google) | `/login` |
 | 3 | OAuth callback | `/auth/callback` |
 | 4 | Onboarding | `/onboarding` |
 | 5 | Create/join group | `/onboarding` (group step), `/join/[token]` |

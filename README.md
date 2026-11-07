@@ -17,7 +17,7 @@ npm run dev                    # http://localhost:3000
 
 Without Supabase credentials the public pages work and app routes redirect to `/setup`.
 **To get a working, shared, online app follow [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** (Supabase project → migrations → seed →
-Google/Apple OAuth → Vercel).
+Google OAuth → Vercel).
 
 ## What's inside
 
@@ -36,7 +36,7 @@ Google/Apple OAuth → Vercel).
 ## Documentation
 
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — Supabase, migrations, seed, environment variables, Vercel, updating safely
-- [docs/AUTH.md](docs/AUTH.md) — Google and Apple configuration, flow, account linking
+- [docs/AUTH.md](docs/AUTH.md) — Google configuration and the sign-in flow
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — routes, schema, security model, XP/mastery/revision/streak/readiness rules
 - [docs/CONTENT.md](docs/CONTENT.md) — adding topics, problems and videos
 - [docs/CHARACTERS.md](docs/CHARACTERS.md) — 2D character rigs, behaviour configs and actions, IP notes
@@ -61,7 +61,7 @@ Google/Apple OAuth → Vercel).
 - [x] Next.js App Router app, strict TypeScript, production build passes; ESLint clean
 - [x] Supabase schema with RLS on every table, column-level grants, private helper schema
 - [x] All progress/scoring mutations as validated `SECURITY DEFINER` RPCs with deduplicated XP events
-- [x] Google + Apple OAuth (PKCE) integration: login, callback, cancelled/provider errors, session refresh, expired-session recovery, sign-out, safe redirects
+- [x] Google OAuth (PKCE) integration: login, callback, cancelled/provider errors, session refresh, expired-session recovery, sign-out, safe redirects
 - [x] Onboarding (name, language, character, create/join group), secure invitations (hashed, single-use, expiring, revocable, max 2 members)
 - [x] 26 required pages with working forms/filters/actions, loading, empty and error states
 - [x] Completion vs. mastery state machine, spaced repetition, streaks with rest days, achievements, weekly challenges, duo bonuses
@@ -73,7 +73,7 @@ Google/Apple OAuth → Vercel).
 **Requires your accounts (not done here)**
 
 - [ ] Create the Supabase project, push migrations and seed
-- [ ] Create Google OAuth credentials and an Apple Developer Services ID/key; enable both providers in Supabase
+- [ ] Create Google OAuth credentials and enable the Google provider in Supabase
 - [ ] Push to a Git remote and deploy to Vercel with the documented environment variables
 - [ ] Run the live two-device verification checklist in DEPLOYMENT.md
 - [ ] Run the two-user Playwright suite against a local Supabase stack (needs Docker)

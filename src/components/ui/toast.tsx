@@ -29,7 +29,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext value={value}>
       {children}
       {/* Above the mobile tab bar; bottom-right on desktop. Newest sits closest to the edge. */}
-      <section aria-label="Notifications" aria-live="polite" aria-relevant="additions" className="pointer-events-none fixed inset-x-0 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-(--z-toast) flex flex-col items-center gap-2 px-4 sm:items-end sm:pr-6 lg:bottom-5">
+      <section aria-label="Notifications" aria-live="polite" aria-relevant="additions" className="pointer-events-none fixed inset-x-0 bottom-[calc(9.75rem+env(safe-area-inset-bottom))] z-(--z-toast) flex flex-col items-center gap-2 px-4 sm:items-end sm:pr-6 md:bottom-28 lg:bottom-32">
         {toasts.map((t) => <ToastCard key={t.id} toast={t} onDismiss={dismiss} />)}
       </section>
     </ToastContext>
@@ -80,7 +80,7 @@ function ToastCard({ toast: t, onDismiss }: { toast: Toast; onDismiss: (id: numb
         (t.kind === "reward" || achievement) && "ring-1 ring-butter-300/70")}>
       {t.kind === "achievement" ? (
         <span className="relative grid size-11 shrink-0 place-items-center">
-          <span className="grid size-11 animate-[medal_var(--spring-bouncy-dur)_var(--spring-bouncy)_both] place-items-center rounded-2xl bg-gradient-to-br from-butter-100 to-pink-100 text-butter-700 shadow-[inset_0_1px_0_rgb(255_255_255/0.8)]">
+          <span className="grid size-11 animate-[medal_var(--spring-bouncy-dur)_var(--spring-bouncy)_both] place-items-center rounded-2xl bg-gradient-to-br from-butter-100 to-primary-100 text-butter-700 shadow-[inset_0_1px_0_rgb(255_255_255/0.8)]">
             <AchievementIcon name={t.icon ?? "star"} className="size-5" />
           </span>
           <Sparkburst count={10} />

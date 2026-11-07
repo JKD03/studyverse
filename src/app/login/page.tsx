@@ -23,7 +23,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   return (
     <main id="main" className="grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
-      <section className="relative hidden overflow-hidden bg-gradient-to-br from-pink-100 via-lav-100 to-sky-100 p-12 lg:flex lg:flex-col lg:justify-between dark:from-pink-700/20 dark:via-lav-700/20 dark:to-sky-700/20">
+      <section className="relative hidden overflow-hidden bg-gradient-to-br from-primary-100 via-secondary-100 to-sky-100 p-12 lg:flex lg:flex-col lg:justify-between dark:from-primary-700/20 dark:via-secondary-700/20 dark:to-sky-700/20">
         <Link href="/" className="font-display text-title-2 font-semibold text-ink">Studyverse</Link>
         <div className="relative">
           <div className="flex items-end gap-2">
@@ -52,7 +52,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <LoginButtons next={next} />
 
           <p className="mt-8 text-xs leading-relaxed text-muted">
-            We use Google or Apple only to sign you in. We store your display name, email (from your provider), and study activity
+            We use Google only to sign you in. We store your display name, email (from your provider), and study activity
             to run Studyverse; your partner sees your progress, never your email. See our <Link href="/privacy" className="underline">privacy notice</Link>.
           </p>
         </div>

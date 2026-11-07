@@ -1,43 +1,140 @@
 @import "tailwindcss";
 
-/* dark: utilities follow the app's theme attribute, not just the OS setting. */
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* dark: utilities follow the app's theme attribute (Midnight is the dark theme). */
+@custom-variant dark (&:where([data-theme="midnight"], [data-theme="midnight"] *));
+
+/* rail: the sidebar is an icon rail. Always on tablets; on desktop when collapsed (html[data-nav=rail],
+   set before first paint by the boot script so nothing jumps). */
+@custom-variant rail {
+  @media (min-width: 48rem) and (max-width: 63.98rem) { @slot; }
+  @media (min-width: 64rem) { &:where([data-nav="rail"] *) { @slot; } }
+}
 
 /* ---------------------------------------------------------------------------
-   Studyverse design tokens. Semantic tokens switch with [data-theme]; brand
-   hues stay constant so characters and badges look the same in both themes.
+   Studyverse themes. Three complete themes switch on html[data-theme]:
+   ocean (default), rose and midnight. Each defines its own surfaces, ink,
+   accents (primary / secondary scales), glass materials, shadows and ambient
+   light; none is an inversion of another. Competitor colours (you-*, rival-*)
+   stay fixed so "you vs partner" reads the same in every theme.
    --------------------------------------------------------------------------- */
-:root {
-  --sv-bg: #fbf8f4;
-  --sv-bg-soft: #f6f0ea;
-  --sv-surface: #fffdfb;
-  --sv-surface-2: #f9f4f5;
-  --sv-ink: #2a2630;
-  --sv-ink-soft: #46404c;
-  --sv-muted: #6d6873;
-  --sv-border: #eee3e6;
-  --sv-border-strong: #e1d2d8;
-  --sv-ring: #b9a7f4;
-  --sv-shadow: 0 1px 2px rgb(80 50 70 / 0.06), 0 6px 20px -8px rgb(80 50 70 / 0.12);
-  --sv-shadow-lg: 0 2px 4px rgb(80 50 70 / 0.05), 0 18px 40px -16px rgb(80 50 70 / 0.22);
+:root, [data-theme="ocean"] {
+  --sv-bg: #f3f7ff;
+  --sv-bg-soft: #eaf1fc;
+  --sv-surface: #ffffff;
+  --sv-surface-2: #f2f6fd;
+  --sv-ink: #15233c;
+  --sv-ink-soft: #2f3e58;
+  --sv-muted: #5d6b82;
+  --sv-border: #dde7f6;
+  --sv-border-strong: #c8d7ee;
+  --sv-ring: #5a98ee;
+  --sv-shadow: 0 1px 2px rgb(20 45 90 / 0.06), 0 6px 20px -8px rgb(20 45 90 / 0.14);
+  --sv-shadow-lg: 0 2px 4px rgb(20 45 90 / 0.05), 0 18px 40px -16px rgb(20 45 90 / 0.24);
+
+  --p-50: #eef5ff; --p-100: #dceafe; --p-200: #bcd6fc; --p-300: #8db8f6; --p-500: #2878e8; --p-700: #1756b3;
+  --s-50: #f2f3ff; --s-100: #e6e7fd; --s-200: #cfd0fa; --s-300: #a9a9f2; --s-500: #6366df; --s-700: #4643b5;
 
   /* Liquid Glass materials: translucent fill, hairline edge, inner highlight, soft lift. */
-  --glass-fill: rgb(255 253 251 / 0.66);
-  --glass-fill-strong: rgb(255 253 251 / 0.84);
-  --glass-fill-hover: rgb(255 255 255 / 0.8);
-  --glass-edge: rgb(255 255 255 / 0.75);
-  --glass-rim: rgb(70 50 80 / 0.1);
-  --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 46%);
-  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 0 0 1px rgb(255 255 255 / 0.18);
-  --glass-shadow: 0 1px 2px rgb(60 40 70 / 0.05), 0 10px 28px -12px rgb(60 40 70 / 0.24);
+  --glass-fill: rgb(255 255 255 / 0.62);
+  --glass-fill-strong: rgb(255 255 255 / 0.82);
+  --glass-fill-hover: rgb(255 255 255 / 0.82);
+  --glass-fill-thin: rgb(255 255 255 / 0.5);
+  --glass-fill-thick: rgb(250 252 255 / 0.9);
+  --glass-tint: rgb(40 120 232 / 0.1);
+  --glass-edge: rgb(255 255 255 / 0.8);
+  --glass-rim: rgb(23 60 120 / 0.11);
+  --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0) 46%);
+  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  --glass-shadow: 0 1px 2px rgb(20 45 90 / 0.05), 0 10px 28px -12px rgb(20 45 90 / 0.24);
+  --glass-shadow-float: 0 1px 2px rgb(20 45 90 / 0.06), 0 4px 10px -2px rgb(20 45 90 / 0.08), 0 22px 44px -14px rgb(20 45 90 / 0.3);
+  --scrim: rgb(15 30 55 / 0.28);
+  --ambient:
+    radial-gradient(1100px 600px at -5% -10%, rgb(188 214 252 / 0.55), transparent 62%),
+    radial-gradient(900px 520px at 105% -6%, rgb(207 208 250 / 0.45), transparent 60%),
+    radial-gradient(800px 480px at 55% 115%, rgb(220 234 254 / 0.6), transparent 60%);
+  color-scheme: light;
+}
+
+[data-theme="rose"] {
+  --sv-bg: #fff4f8;
+  --sv-bg-soft: #ffeaf2;
+  --sv-surface: #fffdfe;
+  --sv-surface-2: #fff1f6;
+  --sv-ink: #302033;
+  --sv-ink-soft: #4b3651;
+  --sv-muted: #7a6274;
+  --sv-border: #f5dde8;
+  --sv-border-strong: #ecc7d8;
+  --sv-ring: #e07bab;
+  --sv-shadow: 0 1px 2px rgb(90 30 60 / 0.06), 0 6px 20px -8px rgb(90 30 60 / 0.14);
+  --sv-shadow-lg: 0 2px 4px rgb(90 30 60 / 0.05), 0 18px 40px -16px rgb(90 30 60 / 0.24);
+
+  --p-50: #fff1f7; --p-100: #fde1ee; --p-200: #f9c3dc; --p-300: #f096c0; --p-500: #d95091; --p-700: #b93475;
+  --s-50: #f8f3ff; --s-100: #efe6fd; --s-200: #ddcdfa; --s-300: #bfa6f2; --s-500: #8a63d2; --s-700: #6544a8;
+
+  --glass-fill: rgb(255 250 252 / 0.62);
+  --glass-fill-strong: rgb(255 251 253 / 0.84);
+  --glass-fill-hover: rgb(255 255 255 / 0.82);
+  --glass-fill-thin: rgb(255 250 252 / 0.52);
+  --glass-fill-thick: rgb(255 249 252 / 0.9);
+  --glass-tint: rgb(217 80 145 / 0.1);
+  --glass-edge: rgb(255 255 255 / 0.8);
+  --glass-rim: rgb(120 40 80 / 0.11);
+  --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0) 46%);
+  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  --glass-shadow: 0 1px 2px rgb(90 30 60 / 0.05), 0 10px 28px -12px rgb(90 30 60 / 0.24);
+  --glass-shadow-float: 0 1px 2px rgb(90 30 60 / 0.06), 0 4px 10px -2px rgb(90 30 60 / 0.08), 0 22px 44px -14px rgb(90 30 60 / 0.3);
+  --scrim: rgb(48 32 51 / 0.3);
+  --ambient:
+    radial-gradient(1000px 560px at -5% -10%, rgb(249 195 220 / 0.5), transparent 62%),
+    radial-gradient(860px 500px at 105% -6%, rgb(221 205 250 / 0.42), transparent 60%),
+    radial-gradient(760px 460px at 55% 115%, rgb(253 225 238 / 0.65), transparent 60%);
+  color-scheme: light;
+}
+
+/* Designed as its own theme: deep charcoal, darker glass, lifted edges and restrained glow. */
+[data-theme="midnight"] {
+  --sv-bg: #090a0f;
+  --sv-bg-soft: #141722;
+  --sv-surface: #161a25;
+  --sv-surface-2: #1d2230;
+  --sv-ink: #f4f6fb;
+  --sv-ink-soft: #d4d9e5;
+  --sv-muted: #a2aabc;
+  --sv-border: #232838;
+  --sv-border-strong: #313849;
+  --sv-ring: #5b9df0;
+  --sv-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -10px rgb(0 0 0 / 0.6);
+  --sv-shadow-lg: 0 2px 4px rgb(0 0 0 / 0.4), 0 20px 44px -16px rgb(0 0 0 / 0.7);
+
+  --p-50: #eaf2fd; --p-100: #d3e4fb; --p-200: #a9cbf6; --p-300: #7db0f2; --p-500: #4c93ee; --p-700: #2f6fc9;
+  --s-50: #fdf0f6; --s-100: #fadded; --s-200: #f4bad5; --s-300: #ec92bc; --s-500: #e0609f; --s-700: #b93475;
+
+  --glass-fill: rgb(29 34 48 / 0.6);
+  --glass-fill-strong: rgb(26 30 43 / 0.84);
+  --glass-fill-hover: rgb(40 46 62 / 0.78);
+  --glass-fill-thin: rgb(29 34 48 / 0.5);
+  --glass-fill-thick: rgb(22 26 37 / 0.92);
+  --glass-tint: rgb(57 134 233 / 0.14);
+  --glass-edge: rgb(255 255 255 / 0.1);
+  --glass-rim: rgb(0 0 0 / 0.45);
+  --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0) 42%);
+  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.09), inset 0 0 0 1px rgb(255 255 255 / 0.03);
+  --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 14px 32px -12px rgb(0 0 0 / 0.7);
+  --glass-shadow-float: 0 1px 2px rgb(0 0 0 / 0.45), 0 24px 48px -12px rgb(0 0 0 / 0.75);
+  --scrim: rgb(0 0 0 / 0.55);
+  --ambient:
+    radial-gradient(1000px 560px at -5% -12%, rgb(57 134 233 / 0.16), transparent 62%),
+    radial-gradient(860px 500px at 105% -8%, rgb(217 80 145 / 0.12), transparent 60%),
+    radial-gradient(700px 420px at 50% 115%, rgb(57 134 233 / 0.08), transparent 60%);
+  color-scheme: dark;
+}
+
+:root {
   --glass-blur: 18px;
   /* Material weights: thin for chips and tooltips, regular for navigation, thick for menus and sheets. */
   --glass-blur-thin: 10px;
   --glass-blur-thick: 28px;
-  --glass-fill-thin: rgb(255 253 251 / 0.58);
-  --glass-fill-thick: rgb(255 254 252 / 0.9);
-  --glass-shadow-float: 0 1px 2px rgb(60 40 70 / 0.06), 0 4px 10px -2px rgb(60 40 70 / 0.08), 0 22px 44px -14px rgb(60 40 70 / 0.3);
-  --scrim: rgb(42 38 48 / 0.3);
 
   /* Motion. Durations are for enter; exits use the next step down. Springs are CSS linear()
      approximations: critically damped (no overshoot) for UI, slightly bouncy only for celebrations. */
@@ -58,6 +155,7 @@
   --z-raised: 10;
   --z-sticky: 30;
   --z-nav: 40;
+  --z-pet: 45;
   --z-popover: 60;
   --z-toast: 70;
   --z-dialog: 80;
@@ -65,35 +163,6 @@
 
   /* Focus: a two-tone ring that reads on glass, solid surfaces and saturated buttons. */
   --focus-ring: 0 0 0 2px var(--sv-bg), 0 0 0 4px var(--sv-ring);
-  color-scheme: light;
-}
-
-[data-theme="dark"] {
-  --sv-bg: #1b1720;
-  --sv-bg-soft: #221d28;
-  --sv-surface: #27212d;
-  --sv-surface-2: #2e2735;
-  --sv-ink: #f4eef6;
-  --sv-ink-soft: #ddd2e2;
-  --sv-muted: #b0a4b6;
-  --sv-border: #3a3141;
-  --sv-border-strong: #4a3f52;
-  --sv-ring: #9d8cf0;
-  --sv-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px -8px rgb(0 0 0 / 0.5);
-  --sv-shadow-lg: 0 2px 4px rgb(0 0 0 / 0.3), 0 18px 40px -16px rgb(0 0 0 / 0.6);
-  --glass-fill: rgb(44 37 51 / 0.62);
-  --glass-fill-strong: rgb(44 37 51 / 0.86);
-  --glass-fill-hover: rgb(56 48 64 / 0.78);
-  --glass-edge: rgb(255 255 255 / 0.1);
-  --glass-rim: rgb(0 0 0 / 0.35);
-  --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0) 46%);
-  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.1);
-  --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 30px -12px rgb(0 0 0 / 0.6);
-  --glass-fill-thin: rgb(44 37 51 / 0.55);
-  --glass-fill-thick: rgb(40 34 47 / 0.92);
-  --glass-shadow-float: 0 1px 2px rgb(0 0 0 / 0.35), 0 24px 48px -12px rgb(0 0 0 / 0.65);
-  --scrim: rgb(8 6 10 / 0.5);
-  color-scheme: dark;
 }
 
 @theme inline {
@@ -108,6 +177,20 @@
   --color-line-strong: var(--sv-border-strong);
   --color-ring: var(--sv-ring);
 
+  /* Theme accents: "primary" is the main accent, "secondary" the supporting one. */
+  --color-primary-50: var(--p-50);
+  --color-primary-100: var(--p-100);
+  --color-primary-200: var(--p-200);
+  --color-primary-300: var(--p-300);
+  --color-primary-500: var(--p-500);
+  --color-primary-700: var(--p-700);
+  --color-secondary-50: var(--s-50);
+  --color-secondary-100: var(--s-100);
+  --color-secondary-200: var(--s-200);
+  --color-secondary-300: var(--s-300);
+  --color-secondary-500: var(--s-500);
+  --color-secondary-700: var(--s-700);
+
   --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
@@ -117,19 +200,16 @@
 }
 
 @theme {
-  --color-pink-50: #fff5f8;
-  --color-pink-100: #fde7ee;
-  --color-pink-200: #f9cfdc;
-  --color-pink-300: #f4a7c0;
-  --color-pink-500: #e2668e;
-  --color-pink-700: #a83a62;
 
-  --color-lav-50: #f7f5ff;
-  --color-lav-100: #eeeafd;
-  --color-lav-200: #ddd5fb;
-  --color-lav-300: #b9a7f4;
-  --color-lav-500: #7c68d8;
-  --color-lav-700: #5442a8;
+  /* Competitors: you are always blue, your partner always pink, in every theme. */
+  --color-you-100: #dceafe;
+  --color-you-300: #8db8f6;
+  --color-you-500: #2878e8;
+  --color-you-700: #1756b3;
+  --color-rival-100: #fde1ee;
+  --color-rival-300: #f096c0;
+  --color-rival-500: #d95091;
+  --color-rival-700: #b93475;
 
   --color-sky-100: #e4f0fb;
   --color-sky-300: #a7cdf4;
@@ -226,12 +306,9 @@
   }
   a, button, [role="button"], label, summary { touch-action: manipulation; }
   body {
-    /* Soft blush and lavender washes give the glass something to refract. */
-    background:
-      radial-gradient(900px 520px at 0% -8%, rgb(249 207 220 / 0.35), transparent 62%),
-      radial-gradient(820px 480px at 100% -4%, rgb(221 213 251 / 0.4), transparent 60%),
-      radial-gradient(700px 420px at 60% 110%, rgb(225 244 234 / 0.35), transparent 60%),
-      var(--sv-bg);
+    /* Each theme's ambient light gives the glass something to refract. Static, never animated. */
+    background: var(--ambient), var(--sv-bg);
+    background-attachment: fixed;
     background-repeat: no-repeat;
     color: var(--sv-ink);
     font-family: var(--font-sans);
@@ -252,7 +329,7 @@
   button, [role="button"], a[href], summary, label[for] { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   ::selection {
-    background: var(--color-pink-200);
+    background: var(--color-primary-200);
     color: #2d2433;
   }
 }
@@ -280,6 +357,49 @@
     -webkit-backdrop-filter: blur(var(--glass-blur-thick)) saturate(180%);
     backdrop-filter: blur(var(--glass-blur-thick)) saturate(180%);
   }
+  /* Clear: barely-there glass for controls floating over imagery. Tinted: carries the theme accent,
+     for selected and highlighted controls. Dark: a smoked material that reads on any theme. */
+  .glass-clear, .glass-tinted, .glass-dark {
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--glass-highlight), 0 0 0 0.5px var(--glass-rim), var(--glass-shadow);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  }
+  .glass-clear { background: var(--glass-sheen), rgb(255 255 255 / 0.18); }
+  [data-theme="midnight"] .glass-clear { background: var(--glass-sheen), rgb(255 255 255 / 0.05); }
+  .glass-tinted { background: var(--glass-sheen), linear-gradient(var(--glass-tint), var(--glass-tint)), var(--glass-fill); }
+  .glass-dark {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0) 40%), rgb(18 22 32 / 0.72);
+    border-color: rgb(255 255 255 / 0.12);
+    color: #f4f6fb;
+  }
+
+  /* Specular edge: a light-catching rim, brighter top-left, fading round the sides. A masked
+     pseudo-element, so it costs no extra blur. Add to an element that already has a radius. */
+  .specular { position: relative; isolation: isolate; }
+  .specular::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(140deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.15) 32%, rgb(255 255 255 / 0) 55%, rgb(255 255 255 / 0.35));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  [data-theme="midnight"] .specular::before {
+    background: linear-gradient(140deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.04) 32%, rgb(255 255 255 / 0) 55%, rgb(255 255 255 / 0.08));
+  }
+
+  /* App shell columns: nothing below md (bottom tab bar), an icon rail on tablets, the full
+     sidebar on desktop unless collapsed. */
+  .app-shell { --nav-w: 0px; }
+  @media (min-width: 48rem) { .app-shell { --nav-w: 5.5rem; } }
+  @media (min-width: 64rem) { .app-shell { --nav-w: 16.5rem; } [data-nav="rail"] .app-shell { --nav-w: 5.5rem; } }
+
   /* Where floating chrome overlaps scrolling content, fade instead of drawing a hard divider. */
   .scroll-edge-top { mask-image: linear-gradient(to bottom, transparent, #000 14px); }
   /* Scrollable column inside floating chrome: soft fade at both ends instead of a scrollbar. */
@@ -327,16 +447,17 @@
   .glass-press:disabled { opacity: 0.5; pointer-events: none; }
   .glass-press[aria-pressed="true"], .glass-press[aria-checked="true"], .glass-press[data-selected="true"] {
     background: var(--glass-sheen), var(--glass-fill-strong);
-    box-shadow: var(--glass-highlight), 0 0 0 1.5px var(--color-pink-300), var(--glass-shadow);
+    box-shadow: var(--glass-highlight), 0 0 0 1.5px var(--color-primary-300), var(--glass-shadow);
   }
 }
 /* Without backdrop-filter the fill turns opaque so text stays readable. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass, .glass-strong, .glass-chip, .glass-thick, .glass-bubble { background: var(--sv-surface); }
+  .glass, .glass-strong, .glass-chip, .glass-thick, .glass-bubble, .glass-clear, .glass-tinted { background: var(--sv-surface); }
+  .glass-dark { background: rgb(18 22 32 / 0.96); }
 }
 /* Reduced transparency: every material turns frosted-solid. */
 @media (prefers-reduced-transparency: reduce) {
-  .glass, .glass-strong, .glass-chip, .glass-thick, .glass-bubble {
+  .glass, .glass-strong, .glass-chip, .glass-thick, .glass-bubble, .glass-clear, .glass-tinted {
     background: var(--sv-surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -363,6 +484,10 @@
 [data-motion="reduced"] [class*="presence"][data-state="open"] { animation: fade 120ms ease-out both !important; }
 [data-motion="reduced"] [class*="presence"][data-state="closed"] { animation: fade-out 100ms ease-out both !important; }
 
+/* Main column width: comfortable by default, wide for pages that lay out their own columns
+   (the dashboard's right rail on 21:9 screens). */
+main:has([data-layout="wide"]) { max-width: min(100%, 2700px); }
+
 /* Reading view typography for curriculum notes. */
 .prose-sv {
   color: var(--sv-ink-soft);
@@ -386,11 +511,11 @@
 .prose-sv ul { list-style: disc; }
 .prose-sv ol { list-style: decimal; }
 .prose-sv li { margin: 0.3rem 0; }
-.prose-sv li::marker { color: var(--color-pink-500); }
+.prose-sv li::marker { color: var(--color-primary-500); }
 .prose-sv strong { color: var(--sv-ink); font-weight: 700; }
-.prose-sv a { color: var(--color-lav-500); text-decoration: underline; text-underline-offset: 3px; }
+.prose-sv a { color: var(--color-secondary-500); text-decoration: underline; text-underline-offset: 3px; }
 .prose-sv blockquote {
-  border-left: 3px solid var(--color-lav-300);
+  border-left: 3px solid var(--color-secondary-300);
   background: var(--sv-surface-2);
   padding: 0.6rem 1rem;
   border-radius: 0 12px 12px 0;
@@ -474,6 +599,11 @@
 /* Achievement medallion: lands with a small, physical overshoot. */
 @keyframes medal {
   from { opacity: 0; transform: scale(0.7) rotate(-12deg); }
+}
+/* Chart lines draw in once (paths use pathLength=1). */
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
 }
 /* Question changes slide in the direction of travel (set --qdir:-1 when going back). */
 @keyframes qslide {

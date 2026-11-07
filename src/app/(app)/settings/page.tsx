@@ -4,6 +4,10 @@ import { PageHeader } from "@/components/ui/primitives";
 import { SettingsForm } from "./settings-form";
 import { GroupPanel } from "./group-panel";
 import { IdentityPanel } from "./identity-panel";
+import { ThemePicker } from "./theme-picker";
+import { CompanionPrefs, DashboardSettings } from "./display-prefs";
+import { Card, CardTitle } from "@/components/ui/primitives";
+import { dashboardPrefs, normalizeTheme, petPrefs } from "@/lib/theme";
 
 export const metadata = { title: "Profile & settings" };
 
@@ -19,9 +23,18 @@ export default async function SettingsPage() {
   return (
     <>
       <PageHeader eyebrow="You" title="Profile & settings" />
+      <Card className="mb-5" id="appearance">
+        <CardTitle className="mb-1">Appearance</CardTitle>
+        <p className="mb-4 text-footnote text-muted">Pick a theme. It changes everywhere straight away and follows you to other devices.</p>
+        <ThemePicker value={normalizeTheme(ctx.me.preferences.theme)} />
+      </Card>
       <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
-        <SettingsForm profile={ctx.me} />
         <div className="space-y-5">
+          <SettingsForm profile={ctx.me} />
+          <DashboardSettings initial={dashboardPrefs(ctx.me.preferences)} />
+        </div>
+        <div className="space-y-5">
+          <CompanionPrefs initial={petPrefs(ctx.me.preferences)} />
           <GroupPanel group={ctx.group ? { name: ctx.group.name } : null} partnerName={ctx.partner?.display_name ?? null}
             liveInviteExpires={live?.expires_at ?? null} />
           <IdentityPanel />

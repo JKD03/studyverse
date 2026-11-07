@@ -96,7 +96,7 @@ export default async function AssessHub() {
                 </li>
               ))}
             </ul>
-          ) : <Link href="/roadmap" className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-lav-500">Pick a topic on the roadmap <ArrowRight className="size-4" /></Link>}
+          ) : <Link href="/roadmap" className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-secondary-500">Pick a topic on the roadmap <ArrowRight className="size-4" /></Link>}
         </Card>
         <Card className="lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -154,7 +154,7 @@ export default async function AssessHub() {
                 <Link href={`/assess/${r.id}`} className="flex flex-wrap items-center justify-between gap-2 py-2.5 hover:text-ink">
                   <span className="text-sm"><span className="font-bold">{MODES[r.mode as AssessmentMode].label}</span>
                     <span className="text-muted"> · {r.topic_id ? topicTitle.get(r.topic_id) : r.track_id ? trackRows.find((t) => t.id === r.track_id)?.title : r.mode === "mixed" ? "All tracks" : "Due reviews"} · {shortDate(r.started_at)}</span></span>
-                  {r.status === "active" ? <span className="text-sm font-bold text-lav-500">Resume</span>
+                  {r.status === "active" ? <span className="text-sm font-bold text-secondary-500">Resume</span>
                     : <span className="text-sm font-bold">{r.score_pct ?? "–"}%</span>}
                 </Link>
               </li>

@@ -9,18 +9,18 @@ export function ResourceList({ resources, showTopic }: { resources: Resource[]; 
       {resources.map((r) => (
         <li key={r.id}>
           <a href={r.url} target="_blank" rel="noopener noreferrer"
-            className="group flex h-full gap-3 rounded-2xl border border-line bg-surface p-3.5 transition hover:-translate-y-0.5 hover:border-lav-300 hover:shadow-lift">
+            className="group flex h-full gap-3 rounded-2xl border border-line bg-surface p-3.5 transition hover:-translate-y-0.5 hover:border-secondary-300 hover:shadow-lift">
             <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-coral-100 text-coral-500">
               {r.kind === "playlist" ? <ListVideo className="size-5" /> : <PlayCircle className="size-5" />}
             </span>
             <span className="min-w-0 flex-1">
               <span className="flex flex-wrap items-center gap-1.5">
-                {r.is_primary && <Badge tone="pink">Start here</Badge>}
-                {r.kind === "playlist" && <Badge tone="lav">Playlist</Badge>}
+                {r.is_primary && <Badge tone="primary">Start here</Badge>}
+                {r.kind === "playlist" && <Badge tone="secondary">Playlist</Badge>}
                 {r.language && <Badge>{r.language}</Badge>}
                 {showTopic?.(r) && <Badge tone="sky">{showTopic(r)}</Badge>}
               </span>
-              <span className="mt-1 block font-bold leading-snug text-ink group-hover:text-pink-500">{r.title}</span>
+              <span className="mt-1 block font-bold leading-snug text-ink group-hover:text-primary-500">{r.title}</span>
               <span className="block text-sm text-muted">{r.instructor}</span>
               <span className="mt-1 block text-sm text-ink-soft">{r.description}</span>
               <span className="mt-2 flex items-center gap-2 text-xs text-muted">

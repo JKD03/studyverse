@@ -41,15 +41,15 @@ export default async function PracticePage({ params }: PageProps<"/topics/[topic
               return (
                 <li key={p.id} className="flex flex-wrap items-center gap-3 py-3">
                   <div className="min-w-0 flex-1">
-                    <Link href={`/problems/${p.id}`} className="font-bold hover:text-pink-500">{p.title}</Link>
+                    <Link href={`/problems/${p.id}`} className="font-bold hover:text-primary-500">{p.title}</Link>
                     <p className="text-xs text-muted">{p.pattern} · ~{p.estimated_minutes} min</p>
                   </div>
                   <DifficultyBadge difficulty={p.difficulty} />
                   <AttemptStatus latest={latest} independent={t.independent.has(p.id)} solved={t.solved.has(p.id)} />
-                  <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-bold text-lav-500 hover:underline">
+                  <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-bold text-secondary-500 hover:underline">
                     LeetCode <ExternalLink className="size-3.5" />
                   </a>
-                  <Link href={`/problems/${p.id}`} className="rounded-full bg-surface-2 px-3 py-1 text-sm font-bold hover:bg-pink-100">Log attempt</Link>
+                  <Link href={`/problems/${p.id}`} className="rounded-full bg-surface-2 px-3 py-1 text-sm font-bold hover:bg-primary-100">Log attempt</Link>
                 </li>
               );
             })}

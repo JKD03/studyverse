@@ -48,7 +48,7 @@ export default async function HistoryPage() {
         <div className="grid grid-flow-col grid-rows-7 gap-1 overflow-x-auto" role="img" aria-label="Activity calendar">
           {days.map((d) => (
             <span key={d} title={`${d}${xpByDay.get(d) ? ` · ${xpByDay.get(d)} XP` : ""}`}
-              className={`size-3.5 rounded-[4px] ${active.has(d) ? ((xpByDay.get(d) ?? 0) >= 50 ? "bg-pink-500" : "bg-pink-300") : "bg-surface-2 ring-1 ring-line ring-inset"}`} />
+              className={`size-3.5 rounded-[4px] ${active.has(d) ? ((xpByDay.get(d) ?? 0) >= 50 ? "bg-primary-500" : "bg-primary-300") : "bg-surface-2 ring-1 ring-line ring-inset"}`} />
           ))}
         </div>
       </Card>
@@ -60,8 +60,8 @@ export default async function HistoryPage() {
               <ul className="space-y-2">
                 {list.map((it, i) => {
                   const I = Icon[it.icon];
-                  const body = <><I className="size-4 shrink-0 text-lav-500" /><span className="min-w-0 flex-1 truncate">{it.title}</span>{it.detail && <span className="text-xs text-muted">{it.detail}</span>}</>;
-                  return <li key={i}>{it.href ? <Link href={it.href} className="flex items-center gap-2 text-sm hover:text-pink-500">{body}</Link> : <div className="flex items-center gap-2 text-sm">{body}</div>}</li>;
+                  const body = <><I className="size-4 shrink-0 text-secondary-500" /><span className="min-w-0 flex-1 truncate">{it.title}</span>{it.detail && <span className="text-xs text-muted">{it.detail}</span>}</>;
+                  return <li key={i}>{it.href ? <Link href={it.href} className="flex items-center gap-2 text-sm hover:text-primary-500">{body}</Link> : <div className="flex items-center gap-2 text-sm">{body}</div>}</li>;
                 })}
               </ul>
             </Card>

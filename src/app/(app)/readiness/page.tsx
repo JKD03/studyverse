@@ -77,7 +77,7 @@ export default async function ReadinessPage() {
         {report.areas.map((a) => (
           <Card key={a.trackId}>
             <div className="mb-3 flex items-center justify-between gap-2">
-              <Link href={`/tracks/${a.trackId}`} className="font-display text-title-3 font-semibold hover:text-pink-500">{a.title}</Link>
+              <Link href={`/tracks/${a.trackId}`} className="font-display text-title-3 font-semibold hover:text-primary-500">{a.title}</Link>
               <div className="flex items-center gap-2">
                 <Badge tone={a.confidence === "high" ? "mint" : a.confidence === "medium" ? "butter" : "neutral"}>{a.confidence} confidence</Badge>
                 <span className="font-display text-title-2 font-semibold" style={{ color: scoreColor(a.score) }}>{a.score}</span>
@@ -87,7 +87,7 @@ export default async function ReadinessPage() {
               {a.components.map((c) => (
                 <li key={c.key}>
                   <div className="flex justify-between text-sm"><span className="font-bold">{c.label} <span className="text-xs font-normal text-muted">weight {c.weight}</span></span><span className="text-muted">{c.score === null ? "no data" : c.score}</span></div>
-                  <ProgressBar value={c.score ?? 0} tone={c.score === null ? "sky" : "lav"} size="sm" className="mt-1" label={c.label} />
+                  <ProgressBar value={c.score ?? 0} tone={c.score === null ? "sky" : "secondary"} size="sm" className="mt-1" label={c.label} />
                   <p className="mt-0.5 text-xs text-muted">{c.evidence}</p>
                 </li>
               ))}
