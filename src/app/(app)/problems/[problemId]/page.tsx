@@ -45,15 +45,15 @@ export default async function ProblemPage({ params, searchParams }: PageProps<"/
   return (
     <div>
       <nav aria-label="Breadcrumb" className="mb-2 flex flex-wrap gap-1 text-sm font-bold">
-        <Link href="/problems" className="text-lav-500">Problems</Link><span className="text-muted">/</span>
-        {topic && <Link href={`/topics/${topic.id}/practice`} className="text-lav-500">{topic.title}</Link>}
+        <Link href="/problems" className="text-secondary-500">Problems</Link><span className="text-muted">/</span>
+        {topic && <Link href={`/topics/${topic.id}/practice`} className="text-secondary-500">{topic.title}</Link>}
       </nav>
       <header className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-display text-title-1 font-semibold">{problem.title}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <DifficultyBadge difficulty={problem.difficulty} />
-            <Badge tone="lav">{problem.pattern}</Badge>
+            <Badge tone="secondary">{problem.pattern}</Badge>
             <Badge>~{problem.estimated_minutes} min</Badge>
             <AttemptStatus latest={attempts[0]} solved={solved} independent={independent} />
           </div>
@@ -87,7 +87,7 @@ export default async function ProblemPage({ params, searchParams }: PageProps<"/
                       {a.independent && <Badge tone="mint">independent</Badge>}
                       {a.hints_used > 0 && <Badge tone="butter">{a.hints_used} hint{a.hints_used > 1 ? "s" : ""}</Badge>}
                       {a.viewed_solution && <Badge tone="coral">viewed solution</Badge>}
-                      {a.is_revision && <Badge tone="lav">revision</Badge>}
+                      {a.is_revision && <Badge tone="secondary">revision</Badge>}
                       <span className="ml-auto text-xs text-muted">{shortDate(a.attempted_at)}{a.duration_minutes !== null ? ` · ${a.duration_minutes} min` : ""}{a.confidence ? ` · confidence ${a.confidence}/5` : ""}</span>
                     </div>
                     {a.notes && <p className="mt-1.5 whitespace-pre-wrap text-ink-soft">{a.notes}</p>}

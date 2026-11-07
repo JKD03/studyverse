@@ -18,7 +18,7 @@ export default function MorePage() {
               {g.items.map(({ href, label, icon: Icon }) => (
                 <li key={href} className="border-b border-line last:border-0">
                   <Link href={href} className="flex min-h-12 items-center gap-3 px-4 py-3 font-semibold text-ink transition-colors hover:bg-surface-2 active:bg-surface-2">
-                    <span className="grid size-8 place-items-center rounded-lg bg-pink-50 text-pink-500 dark:bg-pink-700/20"><Icon className="size-[18px]" aria-hidden /></span>
+                    <span className="grid size-8 place-items-center rounded-lg bg-primary-50 text-primary-500 dark:bg-primary-700/20"><Icon className="size-[18px]" aria-hidden /></span>
                     <span className="flex-1">{label}</span>
                     <ChevronRight className="size-4 text-muted" aria-hidden />
                   </Link>

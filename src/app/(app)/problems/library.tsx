@@ -94,14 +94,14 @@ export function ProblemLibrary({ rows, tracks }: { rows: ProblemRow[]; tracks: {
               {filtered.slice(0, 400).map((r) => (
                 <tr key={r.id} className="border-t border-line hover:bg-surface-2/50">
                   <td className="px-4 py-2.5">
-                    <Link href={`/problems/${r.id}`} className="font-bold text-ink hover:text-pink-500">{r.title}</Link>
+                    <Link href={`/problems/${r.id}`} className="font-bold text-ink hover:text-primary-500">{r.title}</Link>
                     <p className="text-xs text-muted">{r.pattern} · ~{r.minutes} min · <span className="capitalize">{r.set}</span></p>
                   </td>
-                  <td className="hidden px-3 py-2.5 md:table-cell"><Link href={`/topics/${r.topicId}/practice`} className="text-ink-soft hover:text-pink-500">{r.topicTitle}</Link></td>
+                  <td className="hidden px-3 py-2.5 md:table-cell"><Link href={`/topics/${r.topicId}/practice`} className="text-ink-soft hover:text-primary-500">{r.topicTitle}</Link></td>
                   <td className="px-3 py-2.5"><DifficultyBadge difficulty={r.difficulty} /></td>
                   <td className="hidden px-3 py-2.5 sm:table-cell"><Badge tone={STATUS[r.status].tone}>{STATUS[r.status].label}</Badge></td>
                   <td className="px-3 py-2.5 text-right">
-                    <a href={r.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${r.title} on LeetCode`} className="inline-flex rounded-full p-1.5 text-lav-500 hover:bg-lav-100">
+                    <a href={r.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${r.title} on LeetCode`} className="inline-flex rounded-full p-1.5 text-secondary-500 hover:bg-secondary-100">
                       <ExternalLink className="size-4" />
                     </a>
                   </td>
@@ -113,7 +113,7 @@ export function ProblemLibrary({ rows, tracks }: { rows: ProblemRow[]; tracks: {
       )}
       <p className="mt-3 flex items-center gap-3 text-xs text-muted" aria-live="polite">
         Showing {Math.min(filtered.length, 400)} of {filtered.length}.
-        {filtering && filtered.length > 0 && <button type="button" onClick={clear} className="font-bold text-lav-500 hover:text-lav-700">Clear filters</button>}
+        {filtering && filtered.length > 0 && <button type="button" onClick={clear} className="font-bold text-secondary-500 hover:text-secondary-700">Clear filters</button>}
       </p>
     </div>
   );

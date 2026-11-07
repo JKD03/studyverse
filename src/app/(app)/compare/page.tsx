@@ -61,7 +61,7 @@ export default async function ComparePage({ searchParams }: PageProps<"/compare"
               const leader = topicLeader(cells);
               return (
                 <tr key={t.id} className="border-t border-line">
-                  <td className="px-4 py-2.5"><Link href={`/topics/${t.id}/compete`} className="font-bold hover:text-pink-500">{t.title}</Link></td>
+                  <td className="px-4 py-2.5"><Link href={`/topics/${t.id}/compete`} className="font-bold hover:text-primary-500">{t.title}</Link></td>
                   {cells.map((c) => (
                     <td key={c.user_id} className="px-3 py-2.5">
                       <StateBadge state={c.state} />

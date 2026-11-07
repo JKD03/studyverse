@@ -218,7 +218,7 @@ web3 = 30
 # secret = ""
 
 [auth.email]
-# Studyverse is Google/Apple only: email sign-ups are disabled.
+# Studyverse is Google only: email sign-ups are disabled.
 enable_signup = false
 # If enabled, a user will be required to confirm any email change on both the old, and new email
 # addresses. If disabled, only the new email is required to confirm.
@@ -332,7 +332,8 @@ email_optional = false
 # `discord`, `facebook`, `github`, `gitlab`, `google`, `keycloak`, `linkedin_oidc`, `notion`, `twitch`,
 # `twitter`, `x`, `slack`, `spotify`, `workos`, `zoom`.
 [auth.external.apple]
-enabled = true
+# Studyverse signs in with Google only.
+enabled = false
 client_id = "env(SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID)"
 # DO NOT commit your OAuth provider secret to git. Use environment variable substitution instead:
 secret = "env(SUPABASE_AUTH_EXTERNAL_APPLE_SECRET)"

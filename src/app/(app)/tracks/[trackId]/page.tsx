@@ -28,7 +28,7 @@ export default async function TrackPage({ params }: PageProps<"/tracks/[trackId]
 
   return (
     <>
-      <p className="mb-2 text-sm"><Link href="/roadmap" className="font-bold text-lav-500">← Roadmap</Link></p>
+      <p className="mb-2 text-sm"><Link href="/roadmap" className="font-bold text-secondary-500">← Roadmap</Link></p>
       <PageHeader eyebrow={`Track ${track.code}`} title={track.title} subtitle={track.summary} />
 
       <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
@@ -43,7 +43,7 @@ export default async function TrackPage({ params }: PageProps<"/tracks/[trackId]
               <div><p className="font-display text-title-2 font-semibold">~{Math.round(track.estimated_hours)}h</p><p className="text-xs text-muted">study time</p></div>
               <div><p className="font-display text-title-2 font-semibold">{problems}</p><p className="text-xs text-muted">problems</p></div>
             </div>
-            <ProgressBar value={done} max={topics.length} tone="lav" className="mt-4" label="Track completion" />
+            <ProgressBar value={done} max={topics.length} tone="secondary" className="mt-4" label="Track completion" />
             <p className="mt-1.5 text-xs text-muted">{done}/{topics.length} topics completed</p>
           </Card>
           <Card>
@@ -61,7 +61,7 @@ export default async function TrackPage({ params }: PageProps<"/tracks/[trackId]
         <ol className="divide-y divide-line">
           {topics.map((t, i) => (
             <li key={t.id}>
-              <Link href={`/topics/${t.id}`} className="flex flex-wrap items-center gap-3 py-3 hover:text-pink-500">
+              <Link href={`/topics/${t.id}`} className="flex flex-wrap items-center gap-3 py-3 hover:text-primary-500">
                 <span className="w-8 text-sm font-bold text-muted">{track.code}{i + 1}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-bold">{t.title}</span>

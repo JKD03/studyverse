@@ -52,7 +52,7 @@ export function AttemptForm({ problemId, revisionId, defaultMinutes }: { problem
           {RESULTS.map((r) => (
             <label key={r.value} className={cn("cursor-pointer rounded-xl border px-3 py-2.5 transition-[border-color,background-color,transform] duration-(--dur-fast) active:scale-[0.98]",
               "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
-              result === r.value ? "border-lav-300 bg-lav-100/70 shadow-[inset_0_0_0_1px_var(--color-lav-300)] dark:bg-lav-700/20" : "border-line hover:border-line-strong")}>
+              result === r.value ? "border-secondary-300 bg-secondary-100/70 shadow-[inset_0_0_0_1px_var(--color-secondary-300)] dark:bg-secondary-700/20" : "border-line hover:border-line-strong")}>
               <input type="radio" name="result" value={r.value} checked={result === r.value} onChange={() => setResult(r.value)} className="sr-only" />
               <span className="block text-sm font-bold">{r.label}</span>
               <span className="block text-xs text-muted">{r.hint}</span>
@@ -75,7 +75,7 @@ export function AttemptForm({ problemId, revisionId, defaultMinutes }: { problem
         </Field>
       </div>
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={viewed} onChange={(e) => setViewed(e.target.checked)} className="size-4 accent-[var(--color-pink-500)]" />
+        <input type="checkbox" checked={viewed} onChange={(e) => setViewed(e.target.checked)} className="size-4 accent-[var(--color-primary-500)]" />
         I looked at a solution, editorial or someone else&apos;s code
       </label>
       <Field label="Notes (optional)" htmlFor="anotes" hint="What tripped you up? Which pattern did it turn out to be?">

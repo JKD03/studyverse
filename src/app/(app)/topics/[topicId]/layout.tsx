@@ -22,12 +22,12 @@ export default async function TopicLayout({ params, children }: LayoutProps<"/to
   return (
     <>
       <nav aria-label="Breadcrumb" className="mb-2 flex flex-wrap items-center gap-1 text-sm font-bold">
-        <Link href="/roadmap" className="text-lav-500">Roadmap</Link><span className="text-muted">/</span>
-        <Link href={`/tracks/${track.id}`} className="text-lav-500">{track.title}</Link>
+        <Link href="/roadmap" className="text-secondary-500">Roadmap</Link><span className="text-muted">/</span>
+        <Link href={`/tracks/${track.id}`} className="text-secondary-500">{track.title}</Link>
       </nav>
       <header className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-sm font-bold text-pink-500">
+          <p className="text-sm font-bold text-primary-500">
             {track.code}{index + 1} · {topic.kind === "case_study" ? "Case study" : topic.kind === "exercise" ? "Machine-coding exercise" : topic.kind === "pattern" ? "Pattern" : "Concept"}
           </p>
           <h1 className="font-display text-title-1 font-semibold leading-tight sm:text-display">{topic.title}</h1>

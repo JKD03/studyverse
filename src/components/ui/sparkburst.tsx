@@ -1,6 +1,6 @@
 import { cn } from "./primitives";
 
-const COLORS = ["var(--color-pink-300)", "var(--color-lav-300)", "var(--color-butter-300)", "var(--color-mint-300)", "var(--color-sky-300)"];
+const COLORS = ["var(--color-primary-300)", "var(--color-secondary-300)", "var(--color-butter-300)", "var(--color-mint-300)", "var(--color-sky-300)"];
 
 /**
  * A small one-shot burst of sparks around its parent (which must be `relative`). Deterministic

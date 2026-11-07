@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { cn } from "@/components/ui/primitives";
 
-type Provider = "google" | "apple";
+type Provider = "google";
 
 export function LoginButtons({ next }: { next: string }) {
   const [pending, setPending] = useState<Provider | null>(null);
@@ -23,14 +23,13 @@ export function LoginButtons({ next }: { next: string }) {
       provider,
       options: {
         redirectTo: `${base}/auth/callback?next=${encodeURIComponent(next)}`,
-        scopes: provider === "apple" ? "name email" : undefined,
       },
     });
     // On success the browser navigates away; we only get here on failure.
     if (error) {
       setPending(null);
       setError(error.message.includes("provider is not enabled")
-        ? `${provider === "google" ? "Google" : "Apple"} sign-in isn't configured for this project yet.`
+        ? "Google sign-in isn't configured for this project yet."
         : "Couldn't start sign-in. Check your connection and try again.");
     }
   }
@@ -47,15 +46,6 @@ export function LoginButtons({ next }: { next: string }) {
           <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
         </svg>
         {pending === "google" ? "Opening Google…" : "Continue with Google"}
-      </button>
-
-      {/* Apple Human Interface Guidelines: black button, Apple logo, "Continue with Apple". */}
-      <button type="button" onClick={() => signIn("apple")} disabled={pending !== null}
-        className="flex h-12 items-center justify-center gap-3 rounded-full bg-black px-5 font-semibold text-white shadow-soft transition hover:bg-[#1d1d1f] disabled:opacity-60">
-        <svg width="17" height="20" viewBox="0 0 17 20" aria-hidden fill="currentColor">
-          <path d="M14.09 10.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.65.8-3.33.8-.69 0-1.75-.78-2.87-.76-1.47.02-2.84.86-3.6 2.18-1.54 2.67-.39 6.62 1.1 8.79.73 1.06 1.6 2.25 2.73 2.2 1.1-.04 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.14.84-1.23 1.18-2.42 1.2-2.48-.03-.01-2.3-.88-2.32-3.5zM11.9 4.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.65-1.05 1.69-.92 2.68.97.08 1.96-.49 2.56-1.23z" />
-        </svg>
-        {pending === "apple" ? "Opening Apple…" : "Continue with Apple"}
       </button>
 
       {error && (

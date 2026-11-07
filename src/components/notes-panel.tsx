@@ -46,7 +46,7 @@ export function NotesPanel({ topicId, problemId, notes, meId, partnerName }: {
       <ul className="mt-4 space-y-2.5">
         {notes.length === 0 && <li className="text-sm text-muted">No notes yet.</li>}
         {notes.map((n) => (
-          <li key={n.id} className={cn("rounded-xl border p-3 text-sm", n.user_id === meId ? "border-line bg-surface-2/60" : "border-lav-200 bg-lav-50 dark:bg-lav-700/15")}>
+          <li key={n.id} className={cn("rounded-xl border p-3 text-sm", n.user_id === meId ? "border-line bg-surface-2/60" : "border-secondary-200 bg-secondary-50 dark:bg-secondary-700/15")}>
             <p className="whitespace-pre-wrap text-ink-soft">{n.content}</p>
             <div className="mt-2 flex items-center justify-between text-xs text-muted">
               <span className="flex items-center gap-1">

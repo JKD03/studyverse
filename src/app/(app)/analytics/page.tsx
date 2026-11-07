@@ -101,15 +101,15 @@ export default async function AnalyticsPage() {
                   const pts = weeks.map((w, i) => (w[key] === null ? null : [40 + i * 50, 160 - (w[key] as number) * 1.4] as const)).filter(Boolean) as (readonly [number, number])[];
                   return (
                     <g key={key}>
-                      <polyline points={pts.map((p) => p.join(",")).join(" ")} fill="none" stroke={k ? "var(--color-mint-500)" : "var(--color-lav-500)"} strokeWidth="2.5" strokeLinejoin="round" />
-                      {pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r="3.5" fill={k ? "var(--color-mint-500)" : "var(--color-lav-500)"} />)}
+                      <polyline points={pts.map((p) => p.join(",")).join(" ")} fill="none" stroke={k ? "var(--color-mint-500)" : "var(--color-secondary-500)"} strokeWidth="2.5" strokeLinejoin="round" />
+                      {pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r="3.5" fill={k ? "var(--color-mint-500)" : "var(--color-secondary-500)"} />)}
                     </g>
                   );
                 })}
                 {weeks.map((w, i) => <text key={i} x={40 + i * 50} y="176" fontSize="9" textAnchor="middle" fill="var(--sv-muted)">{w.label}</text>)}
               </svg>
               <div className="mt-2 flex gap-4 text-xs font-bold text-muted">
-                <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-lav-500" />Solved</span>
+                <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-secondary-500" />Solved</span>
                 <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-mint-500" />Solved independently</span>
               </div>
             </div>
@@ -122,7 +122,7 @@ export default async function AnalyticsPage() {
             <ul className="space-y-2">
               {weak.map(({ t, v, s }) => (
                 <li key={t.id}>
-                  <Link href={`/topics/${t.id}/revise`} className="flex items-center justify-between gap-2 rounded-xl border border-line px-3 py-2 hover:border-lav-300">
+                  <Link href={`/topics/${t.id}/revise`} className="flex items-center justify-between gap-2 rounded-xl border border-line px-3 py-2 hover:border-secondary-300">
                     <span className="min-w-0"><span className="block truncate font-bold">{t.title}</span>
                       <span className="text-xs text-muted">{s ? `${s.solved}/${s.attempts} solved · ${s.indep} solo` : "assessment only"}</span></span>
                     <span className="rounded-full px-2 py-0.5 text-xs font-extrabold text-[#2d2433]" style={{ background: heat(v) }}>{v}</span>
@@ -146,7 +146,7 @@ export default async function AnalyticsPage() {
                   const v = strength(t.id);
                   return (
                     <Link key={t.id} href={`/topics/${t.id}`} title={`${t.title}: ${v ?? "no data"}`}
-                      className="rounded-lg border border-line px-2 py-1 text-[0.7rem] font-bold text-[#2d2433] hover:ring-2 hover:ring-lav-300"
+                      className="rounded-lg border border-line px-2 py-1 text-[0.7rem] font-bold text-[#2d2433] hover:ring-2 hover:ring-secondary-300"
                       style={{ background: heat(v) }}>
                       <span className={v === null ? "text-muted" : ""}>{t.title}</span>
                     </Link>
@@ -163,7 +163,7 @@ export default async function AnalyticsPage() {
         <p className="-mt-2 mb-3 text-xs text-muted">Based on prerequisites you&apos;ve completed and topics in progress.</p>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {recs.map((t) => (
-            <Link key={t.id} href={`/topics/${t.id}`} className="rounded-xl border border-line p-3 hover:border-lav-300">
+            <Link key={t.id} href={`/topics/${t.id}`} className="rounded-xl border border-line p-3 hover:border-secondary-300">
               <p className="font-bold">{t.title}</p><p className="text-xs text-muted">{t.reason}</p>
             </Link>
           ))}

@@ -47,7 +47,7 @@ export default async function AchievementsPage() {
                 return (
                   <Card key={d.id} className={cn("flex gap-3", !mine && "bg-surface-2/60 shadow-none")}>
                     <span className={cn("relative grid size-12 shrink-0 place-items-center rounded-2xl",
-                      mine ? "bg-gradient-to-br from-butter-100 to-pink-100 text-butter-700 shadow-[inset_0_1px_0_rgb(255_255_255/0.8),0_2px_8px_-2px_rgb(217_160_44/0.35)] dark:from-butter-700/40 dark:to-pink-700/30 dark:text-butter-100"
+                      mine ? "bg-gradient-to-br from-butter-100 to-primary-100 text-butter-700 shadow-[inset_0_1px_0_rgb(255_255_255/0.8),0_2px_8px_-2px_rgb(217_160_44/0.35)] dark:from-butter-700/40 dark:to-primary-700/30 dark:text-butter-100"
                         : "border border-dashed border-line-strong text-muted")}>
                       <AchievementIcon name={d.icon} className="size-6" />
                       {!mine && <span className="absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full bg-surface text-muted shadow-soft"><Lock className="size-3" aria-label="Locked" /></span>}

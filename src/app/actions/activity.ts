@@ -7,6 +7,7 @@ import { callRpc } from "./helpers";
 import { db, getUserId } from "@/lib/data/session";
 import { friendlyError } from "@/lib/errors";
 import type { ActionResult, Preferences } from "@/lib/types";
+import { DASHBOARD_WIDGETS, normalizeTheme } from "@/lib/theme";
 
 // ---- Focus sessions -------------------------------------------------------
 export async function startSession(plannedMinutes: number, goal: string, topicId: string | null): Promise<ActionResult<string>> {
@@ -65,7 +66,7 @@ const settingsSchema = z.object({
   timezone: z.string().max(64),
   targetDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
   preferences: z.object({
-    theme: z.enum(["light", "dark"]),
+    theme: z.enum(["ocean", "rose", "midnight", "light", "dark"]).transform(normalizeTheme).optional(),
     reducedMotion: z.boolean(),
     showStudyStatus: z.boolean(),
     dailyGoalMinutes: z.number().int().min(15).max(600),
@@ -81,11 +82,45 @@ export async function updateSettings(input: z.input<typeof settingsSchema>): Pro
   if (!userId) return { ok: false, error: friendlyError("not_authenticated") };
   const s = parsed.data;
   const supabase = await db();
+  // Merge, so keys saved elsewhere (pet, dashboard) survive a save of this form.
+  const { data: current } = await supabase.from("profiles").select("preferences").eq("id", userId).single();
   // Column-level grants only allow these fields; RLS pins the row to the caller.
   const { error } = await supabase.from("profiles").update({
     display_name: s.displayName, preferred_language: s.language, timezone: s.timezone,
-    target_date: s.targetDate, preferences: s.preferences satisfies Preferences,
+    target_date: s.targetDate, preferences: { ...(current?.preferences ?? {}), ...s.preferences } satisfies Preferences,
   }).eq("id", userId);
+  if (error) return { ok: false, error: friendlyError(error) };
+  revalidatePath("/", "layout");
+  return { ok: true, data: undefined };
+}
+
+const prefsPatch = z.object({
+  theme: z.enum(["ocean", "rose", "midnight"]).optional(),
+  pet: z.object({ visible: z.boolean(), speech: z.boolean(), idle: z.boolean() }).partial().optional(),
+  dashboard: z.object({ period: z.enum(["week", "all"]), hidden: z.array(z.enum(DASHBOARD_WIDGETS)).max(DASHBOARD_WIDGETS.length) }).partial().optional(),
+}).strict();
+
+/**
+ * Saves one display preference (theme, pet, dashboard) without touching the rest. The browser has
+ * usually applied the change already; this makes it stick across devices and sessions.
+ */
+export async function updatePreferences(patch: z.input<typeof prefsPatch>): Promise<ActionResult> {
+  const parsed = prefsPatch.safeParse(patch);
+  if (!parsed.success) return { ok: false, error: "That setting isn't valid." };
+  const userId = await getUserId();
+  if (!userId) return { ok: false, error: friendlyError("not_authenticated") };
+  const supabase = await db();
+  const { data: current, error: readError } = await supabase.from("profiles").select("preferences").eq("id", userId).single();
+  if (readError) return { ok: false, error: friendlyError(readError) };
+  const prev = (current?.preferences ?? {}) as Preferences;
+  const p = parsed.data;
+  const next: Preferences = {
+    ...prev,
+    ...(p.theme ? { theme: p.theme } : {}),
+    ...(p.pet ? { pet: { ...prev.pet, ...p.pet } } : {}),
+    ...(p.dashboard ? { dashboard: { ...prev.dashboard, ...p.dashboard } } : {}),
+  };
+  const { error } = await supabase.from("profiles").update({ preferences: next }).eq("id", userId);
   if (error) return { ok: false, error: friendlyError(error) };
   revalidatePath("/", "layout");
   return { ok: true, data: undefined };

@@ -3,16 +3,16 @@
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { applyTheme, type ThemeId } from "@/lib/theme";
 
 /** Keeps the document's theme/motion attributes in sync with saved preferences. */
-export function ThemeSync({ theme, reducedMotion }: { theme: "light" | "dark"; reducedMotion: boolean }) {
+export function ThemeSync({ theme, reducedMotion }: { theme: ThemeId; reducedMotion: boolean }) {
   useEffect(() => {
     const d = document.documentElement;
-    d.dataset.theme = theme;
+    applyTheme(theme);
     if (reducedMotion) d.dataset.motion = "reduced";
     else delete d.dataset.motion;
     try {
-      localStorage.setItem("sv-theme", theme);
       localStorage.setItem("sv-motion", reducedMotion ? "reduced" : "full");
     } catch {
       // Storage can be unavailable (private mode); attributes are already applied.

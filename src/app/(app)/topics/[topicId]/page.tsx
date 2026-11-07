@@ -38,7 +38,7 @@ export default async function TopicOverview({ params }: PageProps<"/topics/[topi
         <Card>
           <CardTitle icon={<Target className="size-5" />}>What you&apos;ll learn</CardTitle>
           <ul className="space-y-2 text-ink-soft">
-            {topic.objectives.map((o) => <li key={o} className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-lav-500" />{o}</li>)}
+            {topic.objectives.map((o) => <li key={o} className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-secondary-500" />{o}</li>)}
           </ul>
           <div className="mt-5 flex flex-wrap gap-2">
             <ButtonLink href={`/topics/${topicId}/read`}>Start reading</ButtonLink>
@@ -63,7 +63,7 @@ export default async function TopicOverview({ params }: PageProps<"/topics/[topi
                 <p className="mb-2 text-sm font-bold text-muted">Prerequisites</p>
                 <ul className="mb-4 flex flex-wrap gap-2">
                   {prereqs.map((p) => (
-                    <li key={p.id}><Link href={`/topics/${p.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 text-sm font-bold hover:border-lav-300"><Lock className="size-3 text-muted" />{p.title}</Link></li>
+                    <li key={p.id}><Link href={`/topics/${p.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 text-sm font-bold hover:border-secondary-300"><Lock className="size-3 text-muted" />{p.title}</Link></li>
                   ))}
                 </ul>
               </>
@@ -72,7 +72,7 @@ export default async function TopicOverview({ params }: PageProps<"/topics/[topi
               <>
                 <p className="mb-2 text-sm font-bold text-muted">Unlocks</p>
                 <ul className="flex flex-wrap gap-2">
-                  {unlocks.map((p) => <li key={p.id}><Link href={`/topics/${p.id}`} className="inline-block rounded-full bg-surface-2 px-3 py-1 text-sm font-bold hover:text-pink-500">{p.title}</Link></li>)}
+                  {unlocks.map((p) => <li key={p.id}><Link href={`/topics/${p.id}`} className="inline-block rounded-full bg-surface-2 px-3 py-1 text-sm font-bold hover:text-primary-500">{p.title}</Link></li>)}
                 </ul>
               </>
             )}

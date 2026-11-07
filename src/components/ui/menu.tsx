@@ -166,13 +166,13 @@ const itemClass = cn(
   "transition-[background-color,color,transform,box-shadow] duration-(--dur-fast) ease-out pointer-coarse:min-h-11",
   "hover:bg-ink/[0.05] hover:text-ink active:scale-[0.98] aria-checked:text-ink",
   // Keyboard focus gets a clear tinted fill plus an inset ring, readable on the glass.
-  "focus-visible:bg-lav-100 focus-visible:text-ink focus-visible:shadow-[inset_0_0_0_1.5px_var(--color-lav-300)] focus-visible:outline-none",
-  "aria-disabled:cursor-not-allowed aria-disabled:opacity-45 dark:hover:bg-white/10 dark:focus-visible:bg-lav-700/35",
+  "focus-visible:bg-secondary-100 focus-visible:text-ink focus-visible:shadow-[inset_0_0_0_1.5px_var(--color-secondary-300)] focus-visible:outline-none",
+  "aria-disabled:cursor-not-allowed aria-disabled:opacity-45 dark:hover:bg-white/10 dark:focus-visible:bg-secondary-700/35",
 );
 
 function ItemIcon({ icon }: { icon?: ReactNode }) {
   if (!icon) return null;
-  return <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg bg-surface/80 text-pink-500 shadow-[0_0_0_1px_var(--sv-border)] transition-colors group-aria-checked/item:bg-pink-500 group-aria-checked/item:text-white group-aria-checked/item:shadow-none dark:bg-white/8 [&>svg]:size-4">{icon}</span>;
+  return <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg bg-surface/80 text-primary-500 shadow-[0_0_0_1px_var(--sv-border)] transition-colors group-aria-checked/item:bg-primary-500 group-aria-checked/item:text-white group-aria-checked/item:shadow-none dark:bg-white/8 [&>svg]:size-4">{icon}</span>;
 }
 
 type ItemProps = Omit<ComponentProps<"button">, "onSelect"> & { icon?: ReactNode; hint?: ReactNode; onSelect?: () => void };
@@ -198,7 +198,7 @@ export function MenuItem({ icon, hint, children, onSelect, onClick, disabled, cl
 
 /** One of a set of mutually exclusive choices; `checked` marks the current one. */
 export function MenuRadioItem({ checked, ...props }: ItemProps & { checked: boolean }) {
-  return <MenuItem role="menuitemradio" aria-checked={checked} hint={checked ? <Check className="size-4 text-pink-500" aria-hidden /> : props.hint} {...props} />;
+  return <MenuItem role="menuitemradio" aria-checked={checked} hint={checked ? <Check className="size-4 text-primary-500" aria-hidden /> : props.hint} {...props} />;
 }
 
 export function MenuLinkItem({ icon, hint, children, className, ...props }: ComponentProps<typeof Link> & { icon?: ReactNode; hint?: ReactNode }) {

@@ -55,7 +55,7 @@ export default async function TestPage({ params }: PageProps<"/topics/[topicId]/
     <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
       <div className="space-y-4">
         {active && (
-          <Card className="flex flex-wrap items-center justify-between gap-3 border-lav-300">
+          <Card className="flex flex-wrap items-center justify-between gap-3 border-secondary-300">
             <div>
               <p className="font-bold">You have a {MODES[active.mode as AssessmentMode].label.toLowerCase()} in progress</p>
               <p className="text-sm text-muted">Your answers are saved. Pick up where you left off.</p>
@@ -94,13 +94,13 @@ export default async function TestPage({ params }: PageProps<"/topics/[topicId]/
           <p className="font-bold">Question bank</p>
           <p className="mt-1 text-sm text-ink-soft">{pool.length} questions on {t.topic.title}. Each attempt draws a fresh mix.</p>
           <div className="mt-3 flex flex-wrap gap-1.5">
-            {byType.map(([k, n]) => <Badge key={k} tone="lav">{TYPE_LABEL[k as QuestionType]} · {n}</Badge>)}
+            {byType.map(([k, n]) => <Badge key={k} tone="secondary">{TYPE_LABEL[k as QuestionType]} · {n}</Badge>)}
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {byDiff.map(([d, n]) => <Badge key={d}>{d} · {n}</Badge>)}
           </div>
           {(dueQs ?? []).length > 0 && (
-            <p className="mt-3 text-sm"><Link href="/assess" className="font-bold text-lav-500 underline-offset-2 hover:underline">{dueQs!.length} missed question{dueQs!.length === 1 ? "" : "s"} due for review</Link></p>
+            <p className="mt-3 text-sm"><Link href="/assess" className="font-bold text-secondary-500 underline-offset-2 hover:underline">{dueQs!.length} missed question{dueQs!.length === 1 ? "" : "s"} due for review</Link></p>
           )}
         </Card>
         <Card>
@@ -119,7 +119,7 @@ export default async function TestPage({ params }: PageProps<"/topics/[topicId]/
                 <li key={h.id}>
                   <Link href={`/assess/${h.id}`} className="flex justify-between gap-2 rounded-lg px-1 py-0.5 hover:bg-surface-2">
                     <span className="text-muted">{shortDate(h.started_at)} · {MODES[h.mode as AssessmentMode].label}</span>
-                    {h.status === "active" ? <span className="font-bold text-lav-500">In progress</span>
+                    {h.status === "active" ? <span className="font-bold text-secondary-500">In progress</span>
                       : <span className={(h.score_pct ?? 0) >= pass ? "font-bold text-mint-700" : "font-bold text-coral-500"}>{h.score_pct ?? "–"}%</span>}
                   </Link>
                 </li>

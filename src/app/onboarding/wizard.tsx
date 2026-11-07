@@ -68,7 +68,7 @@ export function OnboardingWizard({ initialStep, profile, avatars, joinPath, pref
       <div className="mb-8 flex items-center gap-3">
         <CharacterSvg id={profile.avatarId ?? "bunny"} size={52} mood="happy" animated={!prefs.reducedMotion} />
         <div>
-          <p className="text-sm font-bold text-pink-500">Welcome to Studyverse</p>
+          <p className="text-sm font-bold text-primary-500">Welcome to Studyverse</p>
           <h1 className="font-display text-title-1 font-semibold">Let&apos;s set up your universe</h1>
         </div>
       </div>
@@ -78,7 +78,7 @@ export function OnboardingWizard({ initialStep, profile, avatars, joinPath, pref
           {STEPS.map((s, i) => (
             <li key={s.id} aria-current={s.id === step ? "step" : undefined}
               className={cn("flex flex-1 items-center gap-2 rounded-full border px-3 py-2 text-sm font-bold",
-                i < stepIndex ? "border-mint-300 bg-mint-100 text-mint-700" : i === stepIndex ? "border-pink-300 bg-pink-100 text-pink-700" : "border-line text-muted")}>
+                i < stepIndex ? "border-mint-300 bg-mint-100 text-mint-700" : i === stepIndex ? "border-primary-300 bg-primary-100 text-primary-700" : "border-line text-muted")}>
               <span className="grid size-6 place-items-center rounded-full bg-surface text-xs">{i + 1}</span>
               <span className="hidden sm:inline">{s.label}</span>
             </li>
@@ -98,7 +98,7 @@ export function OnboardingWizard({ initialStep, profile, avatars, joinPath, pref
               <div className="flex flex-wrap gap-2">
                 {["python", "java", "cpp", "javascript", "go"].map((l) => (
                   <label key={l} className={cn("cursor-pointer rounded-full border px-4 py-2 text-sm font-bold",
-                    language === l ? "border-lav-300 bg-lav-100 text-lav-700 dark:bg-lav-700/25 dark:text-lav-100" : "border-line text-ink-soft")}>
+                    language === l ? "border-secondary-300 bg-secondary-100 text-secondary-700 dark:bg-secondary-700/25 dark:text-secondary-100" : "border-line text-ink-soft")}>
                     <input type="radio" name="language" value={l} checked={language === l} onChange={() => setLanguage(l)} className="sr-only" />
                     {LANGUAGE_LABEL[l]}
                   </label>
@@ -118,7 +118,7 @@ export function OnboardingWizard({ initialStep, profile, avatars, joinPath, pref
       {step === "group" && (
         <div className="grid gap-5 md:grid-cols-2">
           <Card>
-            <h2 className="flex items-center gap-2 font-display text-title-3 font-semibold"><Users className="size-5 text-pink-500" /> Create a study group</h2>
+            <h2 className="flex items-center gap-2 font-display text-title-3 font-semibold"><Users className="size-5 text-primary-500" /> Create a study group</h2>
             <p className="mt-1 text-sm text-muted">You&apos;ll get a private invite link for your partner. Groups have exactly two members.</p>
             <form onSubmit={(e) => { e.preventDefault(); submitGroup(); }} className="mt-4 space-y-4">
               <Field label="Group name" htmlFor="gname">
@@ -128,7 +128,7 @@ export function OnboardingWizard({ initialStep, profile, avatars, joinPath, pref
             </form>
           </Card>
           <Card>
-            <h2 className="flex items-center gap-2 font-display text-title-3 font-semibold"><Link2 className="size-5 text-lav-500" /> Join your partner</h2>
+            <h2 className="flex items-center gap-2 font-display text-title-3 font-semibold"><Link2 className="size-5 text-secondary-500" /> Join your partner</h2>
             <p className="mt-1 text-sm text-muted">Paste the invite link your partner sent you.</p>
             <form onSubmit={(e) => { e.preventDefault(); submitJoin(); }} className="mt-4 space-y-4">
               <Field label="Invite link" htmlFor="invite">

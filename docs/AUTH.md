@@ -6,7 +6,7 @@ There is no password sign-up or sign-in UI.
 ## Flow
 
 ```text
-/login  ── signInWithOAuth({ provider, redirectTo: <site>/auth/callback?next=… }) ──▶ Google / Apple
+/login  ── signInWithOAuth({ provider: "google", redirectTo: <site>/auth/callback?next=… }) ──▶ Google
    ▲                                                                                     │
    │                                                       Supabase /auth/v1/callback ◀──┘
    │                                                                │ (code)
@@ -44,47 +44,14 @@ to yourself and your active groupmate; scoring tables have no client write grant
 4. Supabase dashboard → **Authentication → Providers → Google** → enable → paste Client ID and Client Secret → Save.
 5. Make sure **Authentication → URL Configuration → Redirect URLs** contains each `…/auth/callback` URL you'll use.
 
-## Apple
-
-Requirements: an **Apple Developer Program** membership (US$99/year at the time of writing; organisation accounts also need a D-U-N-S number).
-Apple only allows HTTPS domains — fine here, because Apple redirects to Supabase's HTTPS callback, not to your app directly.
-
-1. <https://developer.apple.com/account/resources/identifiers> → **+ → App IDs → App** → description "Studyverse", bundle ID e.g. `com.yourname.studyverse` → enable **Sign in with Apple** → register.
-2. **+ → Services IDs** → identifier e.g. `com.yourname.studyverse.web` (this is the OAuth **client ID**) → register → open it → enable **Sign in with Apple** → **Configure**:
-   - Primary App ID: the App ID from step 1
-   - Domains and Subdomains: `<project-ref>.supabase.co`
-   - Return URLs: `https://<project-ref>.supabase.co/auth/v1/callback`
-3. **Keys → +** → name "Studyverse Sign in with Apple" → enable **Sign in with Apple** → configure with the App ID → register → **download the `.p8` file** (only possible once) and note the **Key ID**. Your **Team ID** is in the top-right of the developer portal.
-4. Generate the client secret (a JWT signed with the `.p8`, valid ≤ 6 months). Supabase's Apple provider page links to a generator; or run locally:
-
-   ```bash
-   node -e '
-   const fs=require("fs"),c=require("crypto");
-   const [teamId,keyId,clientId,p8]=process.argv.slice(1);
-   const b=o=>Buffer.from(JSON.stringify(o)).toString("base64url");
-   const now=Math.floor(Date.now()/1000);
-   const data=b({alg:"ES256",kid:keyId})+"."+b({iss:teamId,iat:now,exp:now+180*86400,aud:"https://appleid.apple.com",sub:clientId});
-   const sig=c.sign("sha256",Buffer.from(data),{key:fs.readFileSync(p8),dsaEncoding:"ieee-p1363"}).toString("base64url");
-   console.log(data+"."+sig)' TEAMID KEYID com.yourname.studyverse.web ./AuthKey_KEYID.p8
-   ```
-
-5. Supabase → **Authentication → Providers → Apple** → enable → **Client IDs**: your Services ID → **Secret Key**: the JWT → Save.
-6. **Rotate the secret before it expires** (calendar reminder at ~5 months). Store the `.p8` in a password manager, never in git.
-
-Testing notes: Apple shows the name only on the very first authorisation; users may choose "Hide My Email", giving a unique
-`@privaterelay.appleid.com` address. Studyverse only uses the email inside Supabase Auth and never shows it to your partner.
-
 ## Account linking
 
-Signing in with Google and later with Apple can create two separate accounts — for example when Apple's "Hide My Email" relay is used.
-Studyverse never merges accounts silently:
-
-- Supabase automatically links identities **only when both providers return the same verified email**.
-- Otherwise, users can link explicitly from **Settings → Sign-in methods** (`supabase.auth.linkIdentity`). Linking requires completing the second provider's OAuth flow **while signed in**, proving control of both identities. Enable *manual linking* in Supabase Auth settings for this to work; without it the button explains that linking is disabled.
+Studyverse signs in with **Google only**, so there is nothing to link: each person has one Google identity and one account.
+Settings → *Sign-in method* shows whether your Google account is connected.
 
 ## Local CLI stack
 
-`supabase/config.toml` enables Google and Apple using `env(SUPABASE_AUTH_EXTERNAL_*)` variables and disables email sign-ups.
+`supabase/config.toml` enables Google using `env(SUPABASE_AUTH_EXTERNAL_GOOGLE_*)` variables, keeps Apple disabled and disables email sign-ups.
 Add the local callback `http://127.0.0.1:54321/auth/v1/callback` to your Google client if you want Google locally.
 
 ## What we deliberately did *not* do

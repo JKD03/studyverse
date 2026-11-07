@@ -27,11 +27,11 @@ export default async function LandingPage() {
       <main id="main">
         <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-6 lg:grid-cols-[1.15fr_1fr] lg:pt-14">
           <div>
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-pink-100 px-3 py-1 text-sm font-bold text-pink-700 dark:bg-pink-700/25 dark:text-pink-100">
+            <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-primary-100 px-3 py-1 text-sm font-bold text-primary-700 dark:bg-primary-700/25 dark:text-primary-100">
               For two partners preparing for SDE-2
             </p>
             <h1 className="font-display text-[2.6rem] font-semibold leading-[1.08] text-ink sm:text-6xl">
-              A cosy study world <span className="text-pink-500">that takes interviews seriously.</span>
+              A cosy study world <span className="text-primary-500">that takes interviews seriously.</span>
             </h1>
             <p className="mt-5 max-w-xl text-lg text-ink-soft">
               {tracks.length} learning tracks, {topicCount} topics, {problems.length} curated LeetCode problems and {videoCount} verified video lessons —
@@ -44,7 +44,7 @@ export default async function LandingPage() {
               <ButtonLink href="#how" variant="ghost" size="lg">How it works</ButtonLink>
             </div>
           </div>
-          <div className="relative rounded-[2rem] border border-line bg-gradient-to-br from-pink-50 via-lav-50 to-sky-100 p-4 shadow-lift sm:p-8 dark:from-pink-700/15 dark:via-lav-700/15 dark:to-sky-700/15">
+          <div className="relative rounded-[2rem] border border-line bg-gradient-to-br from-primary-50 via-secondary-50 to-sky-100 p-4 shadow-lift sm:p-8 dark:from-primary-700/15 dark:via-secondary-700/15 dark:to-sky-700/15">
             <div className="grid grid-cols-5 gap-1.5 sm:gap-3">
               {CHARACTERS.map((c, i) => (
                 <div key={c.id} className="grid place-items-center rounded-2xl bg-surface/70 p-1 sm:p-2">
@@ -67,7 +67,7 @@ export default async function LandingPage() {
               { icon: Gauge, title: "Evidence-based readiness", body: "See exactly how each score is calculated from completion, mastery, retention and partner-reviewed mocks. No hiring predictions." },
             ].map(({ icon: Icon, title, body }) => (
               <div key={title} className="rounded-3xl border border-line bg-surface p-6 shadow-soft">
-                <Icon className="mb-3 size-6 text-pink-500" aria-hidden />
+                <Icon className="mb-3 size-6 text-primary-500" aria-hidden />
                 <h2 className="font-display text-title-3 font-semibold">{title}</h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{body}</p>
               </div>

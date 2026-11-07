@@ -181,7 +181,7 @@ export function AssessmentRunner({ initial, scope }: { initial: Assessment; scop
       <div className="min-w-0 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-bold text-pink-500">{MODES[initial.mode].label}</p>
+            <p className="text-sm font-bold text-primary-500">{MODES[initial.mode].label}</p>
             <h1 className="font-display text-title-2 font-semibold leading-tight">{scope}</h1>
           </div>
           <div className="flex items-center gap-2">
@@ -194,7 +194,7 @@ export function AssessmentRunner({ initial, scope }: { initial: Assessment; scop
             )}
           </div>
         </div>
-        <ProgressBar value={answeredCount} max={qs.length} tone="lav" label={`${answeredCount} of ${qs.length} answered`} />
+        <ProgressBar value={answeredCount} max={qs.length} tone="secondary" label={`${answeredCount} of ${qs.length} answered`} />
 
         {reviewing ? (
           <Card>
@@ -204,7 +204,7 @@ export function AssessmentRunner({ initial, scope }: { initial: Assessment; scop
               {qs.map((x, i) => (
                 <li key={x.id}>
                   <button type="button" onClick={() => go(i)}
-                    className="flex w-full items-start gap-2.5 rounded-xl border border-line px-3 py-2 text-left text-sm transition-colors hover:border-lav-300 hover:bg-surface-2">
+                    className="flex w-full items-start gap-2.5 rounded-xl border border-line px-3 py-2 text-left text-sm transition-colors hover:border-secondary-300 hover:bg-surface-2">
                     <span className="font-bold text-muted">{i + 1}.</span>
                     <span className="line-clamp-2 flex-1">{plain(x.prompt)}</span>
                     {flags.has(x.id) && <Flag className="mt-0.5 size-3.5 shrink-0 text-butter-500" aria-label="Flagged" />}
@@ -224,7 +224,7 @@ export function AssessmentRunner({ initial, scope }: { initial: Assessment; scop
             <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
               <span className="font-bold text-muted">Question {index + 1} of {qs.length}</span>
               <DifficultyBadge difficulty={q.difficulty} />
-              <Badge tone="lav">{TYPE_LABEL[q.type]}</Badge>
+              <Badge tone="secondary">{TYPE_LABEL[q.type]}</Badge>
               {initial.mode !== "topic" && initial.mode !== "quick" && initial.mode !== "mastery" && <Badge>{q.topicTitle}</Badge>}
             </div>
             <div className="text-[1.05rem] font-semibold text-ink [&_.prose-sv]:text-ink"><Markdown source={q.prompt} /></div>
@@ -273,8 +273,8 @@ export function AssessmentRunner({ initial, scope }: { initial: Assessment; scop
                   <button type="button" onClick={() => go(i)} aria-current={i === index && !reviewing ? "step" : undefined}
                     aria-label={`Question ${i + 1}${done ? ", answered" : ""}${flags.has(x.id) ? ", flagged" : ""}`}
                     className={cn("relative grid aspect-square w-full place-items-center rounded-xl text-sm font-bold transition-[background-color,box-shadow,color] duration-150",
-                      done ? "bg-lav-100 text-lav-700 dark:bg-lav-700/30 dark:text-lav-100" : "bg-surface-2 text-muted hover:text-ink",
-                      i === index && !reviewing && "ring-2 ring-pink-300")}>
+                      done ? "bg-secondary-100 text-secondary-700 dark:bg-secondary-700/30 dark:text-secondary-100" : "bg-surface-2 text-muted hover:text-ink",
+                      i === index && !reviewing && "ring-2 ring-primary-300")}>
                     {i + 1}
                     {flags.has(x.id) && <span aria-hidden className="absolute right-1 top-1 size-1.5 rounded-full bg-butter-500" />}
                   </button>
@@ -325,14 +325,14 @@ const plain = (md: string) => md.replace(/[`*_#>]/g, "").slice(0, 140);
 /** One input per question format. Native controls keep keyboard and screen-reader behaviour for free. */
 export function QuestionInput({ q, value, onChange }: { q: AssessmentQuestion; value: Answer; onChange: (v: Answer) => void }) {
   const name = `q-${q.id}`;
-  const optionClass = "flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-surface px-4 py-3 transition-[border-color,background-color,transform] duration-150 hover:border-lav-300 active:scale-[0.99] has-[:checked]:border-pink-300 has-[:checked]:bg-pink-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring dark:has-[:checked]:bg-pink-700/15";
+  const optionClass = "flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-surface px-4 py-3 transition-[border-color,background-color,transform] duration-150 hover:border-secondary-300 active:scale-[0.99] has-[:checked]:border-primary-300 has-[:checked]:bg-primary-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring dark:has-[:checked]:bg-primary-700/15";
   switch (q.type) {
     case "single":
       return (
         <div role="radiogroup" aria-label="Answer options" className="grid gap-2">
           {q.options.map((o, i) => (
             <label key={i} className={optionClass}>
-              <input type="radio" name={name} className="mt-[0.3rem] size-4 shrink-0 accent-pink-500" checked={value === i} onChange={() => onChange(i)} />
+              <input type="radio" name={name} className="mt-[0.3rem] size-4 shrink-0 accent-primary-500" checked={value === i} onChange={() => onChange(i)} />
               <span className="min-w-0 flex-1 text-[0.95rem] leading-relaxed text-ink-soft"><InlineText text={o} /></span>
             </label>
           ))}
@@ -345,7 +345,7 @@ export function QuestionInput({ q, value, onChange }: { q: AssessmentQuestion; v
           <legend className="mb-2 text-sm text-muted">Select every correct option.</legend>
           {q.options.map((o, i) => (
             <label key={i} className={optionClass}>
-              <input type="checkbox" className="mt-[0.3rem] size-4 shrink-0 accent-pink-500" checked={chosen.includes(i)}
+              <input type="checkbox" className="mt-[0.3rem] size-4 shrink-0 accent-primary-500" checked={chosen.includes(i)}
                 onChange={(e) => onChange(e.target.checked ? [...chosen, i].sort((a, b) => a - b) : chosen.filter((x) => x !== i))} />
               <span className="min-w-0 flex-1 text-[0.95rem] leading-relaxed text-ink-soft"><InlineText text={o} /></span>
             </label>
@@ -412,7 +412,7 @@ function OrderInput({ q, value, onChange }: { q: AssessmentQuestion; value: numb
       <ol className="grid gap-2">
         {order.map((opt, i) => (
           <li key={opt} className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-3 py-2.5 transition-transform duration-150">
-            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-lav-100 text-sm font-bold text-lav-700 dark:bg-lav-700/30 dark:text-lav-100">{i + 1}</span>
+            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-secondary-100 text-sm font-bold text-secondary-700 dark:bg-secondary-700/30 dark:text-secondary-100">{i + 1}</span>
             <span className="min-w-0 flex-1 text-[0.95rem]">{q.options[opt]}</span>
             <span className="flex gap-1">
               <Button variant="secondary" size="sm" className="size-9 px-0" aria-label={`Move "${q.options[opt]}" up`} disabled={i === 0} onClick={() => move(i, i - 1)}><ChevronUp className="size-5" strokeWidth={2.5} /></Button>

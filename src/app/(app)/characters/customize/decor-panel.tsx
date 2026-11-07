@@ -32,7 +32,7 @@ export function DecorPanel({ avatarId, level, items, current, enable3d, reducedM
   return (
     <Card className="overflow-hidden p-0">
       <AvatarStage avatarId={avatarId} variant="room" decor={chosen} height={280} animated={enable3d} reducedMotion={reducedMotion} listen={false}
-        className="bg-gradient-to-b from-lav-50 to-pink-50 dark:from-lav-700/10 dark:to-pink-700/10" />
+        className="bg-gradient-to-b from-secondary-50 to-primary-50 dark:from-secondary-700/10 dark:to-primary-700/10" />
       <div className="p-5">
         <CardTitle className="mb-1">Study corner</CardTitle>
         <p className="mb-4 text-sm text-muted">Decorate the room your companion lives in. Items unlock as you level up.</p>
@@ -43,7 +43,7 @@ export function DecorPanel({ avatarId, level, items, current, enable3d, reducedM
             return (
               <button key={i.id} type="button" disabled={locked} aria-pressed={on} onClick={() => toggle(i.id)} title={i.description}
                 className={cn("relative rounded-2xl border px-3 py-2.5 text-left text-sm font-bold transition",
-                  on ? "border-pink-300 bg-pink-50 text-pink-700 dark:bg-pink-700/20 dark:text-pink-100" : "border-line hover:border-line-strong",
+                  on ? "border-primary-300 bg-primary-50 text-primary-700 dark:bg-primary-700/20 dark:text-primary-100" : "border-line hover:border-line-strong",
                   locked && "cursor-not-allowed opacity-50")}>
                 {i.name}
                 <span className="block text-xs font-normal text-muted">{locked ? `Level ${i.unlock_level}` : i.description}</span>

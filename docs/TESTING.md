@@ -29,8 +29,23 @@
 
 ## End-to-end tests
 
-- **public** (desktop + mobile): landing, Google/Apple-only login, friendly OAuth error messages, protected-route redirects,
+- **public** (desktop + mobile): landing, Google-only login, friendly OAuth error messages, protected-route redirects,
   callback error handling, privacy page, 404, no horizontal overflow at 375 px. Runs anywhere.
+- **fixtures** (`tests/e2e/fixtures.public.spec.ts`, runs in both public projects): the signed-in dashboard and theme picker
+  rendered with **sample data** through the real components and the real competition builder (`src/app/e2e`). Covers the
+  battle (gap = difference of scores, ranks), weekly vs. all-time, empty and solo states, theme switching and persistence,
+  the companion's random actions and visibility, responsive navigation (tab bar / rail / sidebar, collapse remembered),
+  the 21:9 right rail, and no horizontal overflow at 390, 430, 768, 1366, 1920, 2560 and 3440 px wide. Screenshots land in
+  `test-results/screens/`. The `/e2e/*` routes return 404 unless the server runs with `E2E_FIXTURES=1`, and the tests skip
+  themselves otherwise:
+
+```bash
+E2E_FIXTURES=1 npm run build
+E2E_FIXTURES=1 npx next start -p 3100
+E2E_BASE_URL=http://localhost:3100 npx playwright test --project=public --project=public-mobile
+```
+
+  Never set `E2E_FIXTURES` in production.
 - **two-users** (opt-in): onboarding → create group → invite → partner joins → third user rejected → independent solve XP
   awarded once → partner sees progress → non-member isolation. Needs a **local** Supabase stack:
 
@@ -49,4 +64,4 @@ process and is never part of the app.
 ## Manual checks before a release
 
 Follow the "Verify the live app" checklist in [DEPLOYMENT.md](./DEPLOYMENT.md#8-verify-the-live-app), plus:
-dark theme, reduced-motion toggle, animated companion toggle off/on, keyboard-only navigation through login → dashboard → a topic quiz.
+all three themes (Ocean, Rose, Midnight), reduced-motion toggle, animated companion toggle off/on, keyboard-only navigation through login → dashboard → a topic quiz.

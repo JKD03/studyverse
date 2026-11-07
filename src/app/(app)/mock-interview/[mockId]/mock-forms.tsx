@@ -68,7 +68,7 @@ export function RubricForm({ mode, mockId, rubric, problemCount = 0 }: { mode: "
           <div className="flex gap-1.5" role="radiogroup" aria-label={c.label}>
             {[1, 2, 3, 4].map((n) => (
               <button key={n} type="button" role="radio" aria-checked={scores[c.key] === n} onClick={() => setScores((s) => ({ ...s, [c.key]: n }))}
-                className={cn("h-9 flex-1 rounded-lg border text-sm font-bold", scores[c.key] === n ? "border-lav-300 bg-lav-100 text-lav-700 dark:bg-lav-700/25 dark:text-lav-100" : "border-line")}>{n}</button>
+                className={cn("h-9 flex-1 rounded-lg border text-sm font-bold", scores[c.key] === n ? "border-secondary-300 bg-secondary-100 text-secondary-700 dark:bg-secondary-700/25 dark:text-secondary-100" : "border-line")}>{n}</button>
             ))}
           </div>
         </fieldset>

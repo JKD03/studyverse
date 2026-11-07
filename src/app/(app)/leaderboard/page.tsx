@@ -7,6 +7,7 @@ import { db } from "@/lib/data/session";
 import { CharacterSvg } from "@/components/characters/character-svg";
 import { Badge, Card, CardTitle, PageHeader, cn } from "@/components/ui/primitives";
 import type { LeaderboardRow } from "@/lib/types";
+import { COMPETITIVE_EVENTS, isCompetitive } from "@/lib/competition";
 
 export const metadata = { title: "Leaderboard" };
 
@@ -78,6 +79,23 @@ export default async function LeaderboardPage() {
         </table>
       </Card>
 
+      <Card className="mt-5 scroll-mt-24" id="scoring">
+        <CardTitle>How battle points work</CardTitle>
+        <p className="mb-3 max-w-3xl text-sm text-ink-soft">
+          The dashboard battle counts only XP from <strong className="text-ink">solving problems, passing tests and mock interviews</strong>.
+          Harder problems are worth more, each problem scores once (its first solve) and each test bonus once, because every award is a unique
+          server-side event. Reading, focus time, roadmap milestones, challenges and achievement bonuses still earn XP for your level, but they
+          don&apos;t move the battle. Weeks run Monday 00:00 to Sunday 23:59 UTC for both of you; all-time totals never reset.
+        </p>
+        <ul className="flex flex-wrap gap-1.5">
+          {[...(rules ?? [])].filter((r: { event_type: string; enabled: boolean }) => r.enabled && isCompetitive(r.event_type))
+            .sort((a: { event_type: string }, b: { event_type: string }) => COMPETITIVE_EVENTS.indexOf(a.event_type as never) - COMPETITIVE_EVENTS.indexOf(b.event_type as never))
+            .map((r: { event_type: string; points: number; description: string }) => (
+              <li key={r.event_type}><Badge tone="primary"><span title={r.description}>{r.event_type.replace(/_/g, " ")}: {r.points}</span></Badge></li>
+            ))}
+        </ul>
+      </Card>
+
       <Card className="mt-5">
         <CardTitle>How XP works</CardTitle>
         <p className="mb-3 text-sm text-ink-soft">
@@ -89,7 +107,7 @@ export default async function LeaderboardPage() {
         </ul>
         <div className="flex flex-wrap gap-1.5">
           {(rules ?? []).filter((r: { enabled: boolean; points: number }) => r.enabled && r.points > 0).map((r: { event_type: string; points: number; description: string }) => (
-            <Badge key={r.event_type} tone="lav"><span title={r.description}>{r.event_type.replace(/_/g, " ")}: {r.points}</span></Badge>
+            <Badge key={r.event_type} tone="secondary"><span title={r.description}>{r.event_type.replace(/_/g, " ")}: {r.points}</span></Badge>
           ))}
         </div>
       </Card>

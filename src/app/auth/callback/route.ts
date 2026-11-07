@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
 
   const providerError = searchParams.get("error");
   if (providerError) {
-    // e.g. access_denied when the user cancels on the Google/Apple screen.
+    // e.g. access_denied when the user cancels on the Google screen.
     return fail(providerError === "access_denied" ? "cancelled" : "provider_error");
   }
 

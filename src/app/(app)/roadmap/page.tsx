@@ -11,7 +11,7 @@ import type { LearningState } from "@/lib/types";
 export const metadata = { title: "Roadmap" };
 
 const DOT: Record<LearningState, string> = {
-  not_started: "bg-line-strong", learning: "bg-sky-300", practicing: "bg-lav-300", completed: "bg-mint-300", mastered: "bg-butter-300",
+  not_started: "bg-line-strong", learning: "bg-sky-300", practicing: "bg-secondary-300", completed: "bg-mint-300", mastered: "bg-butter-300",
 };
 
 export default async function RoadmapPage() {
@@ -42,11 +42,11 @@ export default async function RoadmapPage() {
                 <Link href={`/tracks/${t.id}`} className="group flex items-center gap-3">
                   <span className="grid size-10 place-items-center rounded-2xl font-display text-title-3 font-semibold text-[#2d2433]" style={{ background: t.color }}>{t.code}</span>
                   <div>
-                    <h2 id={`track-${t.id}`} className="font-display text-title-3 font-semibold group-hover:text-pink-500">{t.title}</h2>
+                    <h2 id={`track-${t.id}`} className="font-display text-title-3 font-semibold group-hover:text-primary-500">{t.title}</h2>
                     <p className="text-xs text-muted">{topics.length} topics · ~{Math.round(t.estimated_hours)}h</p>
                   </div>
                 </Link>
-                <div className="w-48"><ProgressBar value={count} max={topics.length} tone="lav" size="sm" label={`${t.title} progress`} /><p className="mt-1 text-right text-xs text-muted">{count}/{topics.length} complete</p></div>
+                <div className="w-48"><ProgressBar value={count} max={topics.length} tone="secondary" size="sm" label={`${t.title} progress`} /><p className="mt-1 text-right text-xs text-muted">{count}/{topics.length} complete</p></div>
               </div>
               <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {topics.map((topic, i) => {

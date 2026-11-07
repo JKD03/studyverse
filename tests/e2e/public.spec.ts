@@ -9,11 +9,11 @@ test("landing page explains the product and links to sign-in", async ({ page }) 
   await expect(page.locator("svg[role=img]").filter({ hasNotText: "" })).not.toHaveCount(0);
 });
 
-test("login page offers Google and Apple only", async ({ page }) => {
+test("login page offers Google sign-in only", async ({ page }) => {
   await page.goto("/login");
   await expect(page.getByRole("heading", { name: "Your little study universe awaits." })).toBeVisible();
   await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Continue with Apple" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Apple/ })).toHaveCount(0);
   await expect(page.getByLabel(/password/i)).toHaveCount(0);
   await expect(page.getByRole("link", { name: "privacy notice" })).toBeVisible();
 });
