@@ -1,7 +1,9 @@
 -- Small, deterministic catalog used by the database integration tests.
 insert into public.avatars (id, name, collection, tagline, personality, sort_order) values
-  ('bunny', 'Bunny', 'animal', 'Soft and steady', 'Calm', 1),
-  ('cat', 'Cat', 'animal', 'Curious', 'Playful', 2);
+  ('bunny', 'Bunny', 'small', 'Soft and steady', 'Calm', 1),
+  ('cat', 'Cat', 'furry', 'Curious', 'Playful', 2)
+on conflict (id) do update set name = excluded.name, collection = excluded.collection, tagline = excluded.tagline,
+  personality = excluded.personality, sort_order = excluded.sort_order;
 
 insert into public.cosmetics (id, name, kind, description, unlock_level, value) values
   ('bow', 'Ribbon bow', 'accessory', 'A bow', 1, 'bow'),

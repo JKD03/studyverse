@@ -27,7 +27,7 @@ export function AppShell({ profile, notices, signOut, children }: { profile: She
       {/* Floating sidebar: a regular-weight glass layer that content never scrolls beneath. */}
       <aside className="glass sticky top-3 z-(--z-nav) m-3 mr-0 hidden h-[calc(100dvh-1.5rem)] flex-col rounded-[var(--radius-panel)] px-3 pb-3 pt-4 md:flex rail:px-2">
         <Link href="/dashboard" className="mb-4 flex items-center gap-2 rounded-xl px-2 rail:justify-center rail:px-0" title="Studyverse home">
-          <CharacterSvg id="hamster_white" size={30} title="Studyverse" />
+          <CharacterSvg id="bunny" size={30} title="Studyverse" />
           <span className="font-display text-title-3 font-semibold text-ink rail:sr-only">Studyverse</span>
         </Link>
         <div className="scroll-fade -mx-1 flex-1 overflow-y-auto px-1 [scrollbar-width:none]">
@@ -50,7 +50,7 @@ export function AppShell({ profile, notices, signOut, children }: { profile: She
       <div className="min-w-0">
         <header className="glass-strong sticky top-2 z-(--z-sticky) mx-2 mt-2 flex items-center gap-2 rounded-[1.4rem] py-1.5 pl-3 pr-1.5 md:mx-4 md:mt-3 md:pl-2 lg:mx-6 lg:pl-1.5">
           <Link href="/dashboard" className="flex items-center gap-1.5 rounded-xl md:hidden" aria-label="Studyverse home">
-            <CharacterSvg id="hamster_white" size={28} title="Studyverse" />
+            <CharacterSvg id="bunny" size={28} title="Studyverse" />
             <span className="font-display text-lg font-semibold">Studyverse</span>
           </Link>
           <SearchBox className="hidden max-w-xl flex-1 sm:block" />

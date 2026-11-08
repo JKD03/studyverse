@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { Bell, LogOut, Palette, PanelLeftClose, Search, Settings, Shirt, User } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { ArrowRight, Bell, BookOpen, Code2, LayoutGrid, LogOut, Palette, PanelLeftClose, PlayCircle, Search, Settings, Shirt, User } from "lucide-react";
 import { CharacterSvg } from "@/components/characters/character-svg";
 import { Menu, MenuContent, MenuGroup, MenuItem, MenuLinkItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { cn } from "@/components/ui/primitives";
@@ -12,10 +12,25 @@ export interface Notice { id: string; text: string; when?: string; href: string;
 
 const iconButton = "glass-chip glass-press relative grid size-10 place-items-center rounded-full text-ink-soft hover:text-ink data-[state=open]:text-ink";
 
-/** Searches topics, problems and pages. "/" focuses it from anywhere (except while typing). */
-export function SearchBox({ className }: { className?: string }) {
+type Hit = { kind: "topic" | "problem" | "video" | "page"; id: string; title: string; href: string; meta?: string };
+const KIND_ICON = { topic: BookOpen, problem: Code2, video: PlayCircle, page: LayoutGrid } as const;
+const KIND_LABEL = { topic: "Topic", problem: "Problem", video: "Video", page: "Page" } as const;
+
+/**
+ * Global search: results appear as you type (topics, problems, videos, pages); arrows move,
+ * Enter opens the highlighted result or the full results page, Escape closes. "/" focuses it.
+ */
+export function SearchBox({ className, defaultValue = "" }: { className?: string; defaultValue?: string }) {
   const input = useRef<HTMLInputElement>(null);
+  const box = useRef<HTMLFormElement>(null);
   const router = useRouter();
+  const listId = useId();
+  const [q, setQ] = useState(defaultValue);
+  const [hits, setHits] = useState<Hit[]>([]);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const [loading, setLoading] = useState(false);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
@@ -23,17 +38,74 @@ export function SearchBox({ className }: { className?: string }) {
       e.preventDefault();
       input.current?.focus();
     };
+    const onDown = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onDown); };
   }, []);
+
+  // Debounced live results; a newer query cancels the older request.
+  useEffect(() => {
+    const term = q.trim();
+    if (term.length < 2) return;
+    const ctrl = new AbortController();
+    const t = setTimeout(async () => {
+      setLoading(true);
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(term)}`, { signal: ctrl.signal });
+        if (res.ok) { setHits(((await res.json()) as { hits: Hit[] }).hits); setActive(-1); }
+      } catch { /* aborted or offline: keep the previous results */ }
+      finally { if (!ctrl.signal.aborted) setLoading(false); }
+    }, 160);
+    return () => { clearTimeout(t); ctrl.abort(); };
+  }, [q]);
+
+  const go = (href: string) => { setOpen(false); input.current?.blur(); router.push(href); };
+  const submit = () => {
+    const term = q.trim();
+    if (!term) return;
+    go(active >= 0 && hits[active] ? hits[active].href : `/search?q=${encodeURIComponent(term)}`);
+  };
+  const show = open && q.trim().length >= 2;
+
   return (
-    <form role="search" action="/search" className={cn("relative", className)}
-      onSubmit={(e) => { e.preventDefault(); const q = input.current?.value.trim(); if (q) router.push(`/search?q=${encodeURIComponent(q)}`); }}>
-      <label htmlFor="global-search" className="sr-only">Search topics, problems and pages</label>
+    <form ref={box} role="search" action="/search" className={cn("relative", className)} onSubmit={(e) => { e.preventDefault(); submit(); }}>
+      <label htmlFor={`${listId}-input`} className="sr-only">Search topics, problems, videos and pages</label>
       <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
-      <input ref={input} id="global-search" name="q" type="search" autoComplete="off" spellCheck={false} placeholder="Search topics, problems…"
+      <input ref={input} id={`${listId}-input`} name="q" type="search" autoComplete="off" spellCheck={false} placeholder="Search topics, problems…"
+        role="combobox" aria-expanded={show} aria-controls={listId} aria-autocomplete="list"
+        aria-activedescendant={show && active >= 0 ? `${listId}-${active}` : undefined}
+        value={q} onChange={(e) => { const v = e.target.value; setQ(v); setOpen(true); if (v.trim().length < 2) setHits([]); }} onFocus={() => setOpen(true)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); setActive((a) => Math.min(hits.length - 1, a + 1)); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(-1, a - 1)); }
+          else if (e.key === "Escape") { setOpen(false); setActive(-1); }
+        }}
         className="glass-chip h-10 w-full rounded-full pl-10 pr-10 text-callout text-ink placeholder:text-muted focus:outline-none focus-visible:shadow-[0_0_0_2px_var(--sv-ring)]" />
       <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-line-strong px-1.5 text-caption font-bold text-muted sm:block">/</kbd>
+      {show && (
+        <div className="glass-thick presence absolute inset-x-0 top-full z-(--z-popover) mt-2 overflow-hidden rounded-[var(--radius-menu)] p-1.5" data-state="open" style={{ ["--origin" as string]: "50% 0" }}>
+          <ul id={listId} role="listbox" aria-label="Search results" className="max-h-[min(60vh,420px)] overflow-y-auto">
+            {hits.length === 0 ? (
+              <li role="presentation" className="px-3 py-3 text-footnote text-muted">{loading ? "Searching…" : `No matches for “${q.trim()}”`}</li>
+            ) : hits.map((h, i) => {
+              const Icon = KIND_ICON[h.kind];
+              return (
+                <li key={`${h.kind}-${h.id}`} id={`${listId}-${i}`} role="option" aria-selected={i === active}
+                  onPointerEnter={() => setActive(i)} onClick={() => go(h.href)}
+                  className={cn("flex cursor-pointer items-center gap-2.5 rounded-[var(--radius-item)] px-2.5 py-2 text-callout", i === active ? "bg-primary-100 text-ink dark:bg-primary-500/20" : "text-ink-soft")}>
+                  <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-surface text-primary-500 shadow-[0_0_0_1px_var(--sv-border)]"><Icon className="size-4" aria-hidden /></span>
+                  <span className="min-w-0 flex-1 truncate font-semibold">{h.title}</span>
+                  <span className="shrink-0 text-caption capitalize text-muted">{h.kind === "problem" ? h.meta : KIND_LABEL[h.kind]}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <button type="submit" className="mt-1 flex w-full items-center justify-between rounded-[var(--radius-item)] px-2.5 py-2 text-footnote font-bold text-primary-500 hover:bg-ink/[0.05]">
+            See all results for {`“${q.trim()}”`}<ArrowRight className="size-4" aria-hidden />
+          </button>
+        </div>
+      )}
     </form>
   );
 }

@@ -65,8 +65,8 @@ export function sampleDashboard(state: FixtureState, now = new Date()): Dashboar
     ["rival", new Set(empty || solo ? [] : tracks.flatMap((t, i) => t.topicIds.slice(0, [8, 9, 5, 3, 6, 2, 3, 1][i])))],
   ]);
   const members = [
-    { id: "me", name: "Sample learner", avatarId: "hamster_white", accessory: null, level: empty ? 1 : 7, lifetimeXp: empty ? 0 : 1240, streak: empty ? 0 : 5, bestStreak: empty ? 0 : 12 },
-    ...(solo ? [] : [{ id: "rival", name: "Sample partner", avatarId: "gojo", accessory: null, level: empty ? 1 : 8, lifetimeXp: empty ? 0 : 1380, streak: empty ? 0 : 3, bestStreak: empty ? 0 : 9 }]),
+    { id: "me", name: "Sample learner", avatarId: "hamster", accessory: null, level: empty ? 1 : 7, lifetimeXp: empty ? 0 : 1240, streak: empty ? 0 : 5, bestStreak: empty ? 0 : 12 },
+    ...(solo ? [] : [{ id: "rival", name: "Sample partner", avatarId: "fox", accessory: null, level: empty ? 1 : 8, lifetimeXp: empty ? 0 : 1380, streak: empty ? 0 : 3, bestStreak: empty ? 0 : 9 }]),
   ];
   const competition = buildCompetition({
     members, meId: "me", now, rules: RULES,
@@ -112,7 +112,7 @@ export function sampleDashboard(state: FixtureState, now = new Date()): Dashboar
       { href: "/readiness", icon: Gauge, label: "Readiness" }, { href: "/roadmap", icon: BookOpen, label: "Read notes" },
     ],
     revision: empty ? { dueNow: 0, overdue: 0, topics: [] } : { dueNow: 5, overdue: 1, topics: [{ id: "heaps", title: "Heaps", count: 2 }, { id: "tries", title: "Tries", count: 2 }, { id: "caching", title: "Caching", count: 1 }] },
-    partner: solo ? null : { name: "Sample partner", avatarId: "gojo", accessory: null, level: 8, studying: empty ? null : { goal: "Graphs" },
+    partner: solo ? null : { name: "Sample partner", avatarId: "fox", accessory: null, level: 8, studying: empty ? null : { goal: "Graphs" },
       recent: empty ? [] : [{ key: "r1", text: "Solved a hard problem", when: "2 hours ago" }, { key: "r2", text: "Passed a topic test", when: "yesterday" }] },
     challenges: solo ? [] : [{ id: "c1", title: "Solve 20 problems together", progress: empty ? 0 : 13, target: 20, xpReward: 50 }],
     achievements: empty ? [] : [{ key: "a1", title: "Week warrior", icon: "flame", who: "You", when: "2 hours ago" }, { key: "a2", title: "Graph explorer", icon: "map", who: "Sample partner", when: "yesterday" }],

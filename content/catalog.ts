@@ -3,26 +3,26 @@
 export interface AvatarDef {
   id: string;
   name: string;
-  collection: "animal" | "popculture";
+  collection: "furry" | "small" | "critter";
   tagline: string;
   personality: string;
   palette: Record<string, string>;
   attribution?: string;
 }
 
-const FAN = "Original fan-inspired stylisation. Not affiliated with or endorsed by the rights holder; replace with licensed assets before any public or commercial distribution.";
-
+// The Frakassets Free Pets Pack (sprite sheets in public/pets/<id>.png), licensed CC BY 4.0:
+// the credit "Frakassets" must stay visible in the app (see PetCredit).
 export const avatars: AvatarDef[] = [
-  { id: "bunny", name: "Bunny", collection: "animal", tagline: "Soft ears, steady pace", personality: "Patient and consistent — wins by showing up every day.", palette: { body: "#fbe7ef", accent: "#f4a7c0", cheek: "#f7b6cb", eye: "#3b2f3a" } },
-  { id: "cat", name: "Cat", collection: "animal", tagline: "Curious and quick", personality: "Pounces on new patterns and naps between sprints.", palette: { body: "#f6d9b8", accent: "#e9a86f", cheek: "#f4b1a7", eye: "#2e2a2a" } },
-  { id: "elephant", name: "Little Elephant", collection: "animal", tagline: "Never forgets a pattern", personality: "Remembers every revision and loves spaced repetition.", palette: { body: "#cfd6e6", accent: "#a9b4cf", cheek: "#f2b8c6", eye: "#2c2f3a" } },
-  { id: "pig", name: "Pink Pig", collection: "animal", tagline: "Cheerful and unstoppable", personality: "Turns every hard problem into a happy little snack.", palette: { body: "#f9c9d6", accent: "#f29bb4", cheek: "#ef8fab", eye: "#3a2a30" } },
-  { id: "hamster_white", name: "White Hamster", collection: "animal", tagline: "Tiny paws, big focus", personality: "Runs the focus wheel one pomodoro at a time.", palette: { body: "#fbf6f0", accent: "#f3c9d3", cheek: "#f6b3c3", eye: "#2d2729" } },
-  { id: "hamster_brown", name: "Brown Hamster", collection: "animal", tagline: "Stores knowledge in its cheeks", personality: "Hoards notes, shares the good ones.", palette: { body: "#d9b38c", accent: "#f5e6d3", cheek: "#eba48f", eye: "#2b2320" } },
-  { id: "gojo", name: "Satoru Gojo", collection: "popculture", tagline: "Inspired by Jujutsu Kaisen", personality: "Unbothered confidence; treats limits as suggestions.", palette: { body: "#fbe3d0", hair: "#f4f6fb", accent: "#1f2433", eye: "#7fc8f8", cheek: "#f4b6b6" }, attribution: FAN },
-  { id: "yuji", name: "Yuji Itadori", collection: "popculture", tagline: "Inspired by Jujutsu Kaisen", personality: "Big heart, bigger stamina — never skips leg day or graph day.", palette: { body: "#f6d3b5", hair: "#f29fb0", accent: "#2b2f45", eye: "#5a3b2e", cheek: "#f1a9a0" }, attribution: FAN },
-  { id: "ichigo", name: "Ichigo Kurosaki", collection: "popculture", tagline: "Inspired by Bleach", personality: "Protective and stubborn; fights every bug to the end.", palette: { body: "#f6d3b5", hair: "#f59e42", accent: "#1d1d24", eye: "#6b4a2b", cheek: "#efa99a" }, attribution: FAN },
-  { id: "helly", name: "Helly R.", collection: "popculture", tagline: "Inspired by Severance", personality: "Questions every assumption — especially the requirements.", palette: { body: "#f7dcc8", hair: "#b8432f", accent: "#2f4a5a", eye: "#4a5b3a", cheek: "#efb0a0" }, attribution: FAN },
+  { id: "cat", name: "Cat", collection: "furry", tagline: "Curious and quick", personality: "Pounces on new patterns and naps between sprints.", palette: { body: "#f0913a", accent: "#ffe2b8" } },
+  { id: "puppy", name: "Puppy", collection: "furry", tagline: "Loyal study buddy", personality: "Fetches the next problem before you ask.", palette: { body: "#d9963f", accent: "#fbe7c6" } },
+  { id: "fox", name: "Fox", collection: "furry", tagline: "Spots the trick", personality: "Clever and quick to find the shortcut in a question.", palette: { body: "#d9582a", accent: "#ffe0cc" } },
+  { id: "bunny", name: "Bunny", collection: "small", tagline: "Soft ears, steady pace", personality: "Patient and consistent — wins by showing up every day.", palette: { body: "#f1eef6", accent: "#f7c3d4" } },
+  { id: "hamster", name: "Hamster", collection: "small", tagline: "Tiny paws, big focus", personality: "Runs the focus wheel one pomodoro at a time.", palette: { body: "#e8b268", accent: "#fbeed8" } },
+  { id: "hedgehog", name: "Hedgehog", collection: "small", tagline: "Sharp on edge cases", personality: "Small, prickly and never misses an off-by-one.", palette: { body: "#7d5a3c", accent: "#efd9bf" } },
+  { id: "piglet", name: "Piglet", collection: "small", tagline: "Cheerful and unstoppable", personality: "Turns every hard problem into a happy little snack.", palette: { body: "#f4a9bd", accent: "#fde0e8" } },
+  { id: "duckling", name: "Duckling", collection: "critter", tagline: "Ducks in a row", personality: "An early bird, first to the morning revision queue.", palette: { body: "#f6cf3a", accent: "#fff1b0" } },
+  { id: "frog", name: "Frog", collection: "critter", tagline: "Leaps between topics", personality: "Hops from arrays to graphs without fear.", palette: { body: "#5fb848", accent: "#e1f4d2" } },
+  { id: "turtle", name: "Turtle", collection: "critter", tagline: "Slow and steady", personality: "Never rushes, never drops a streak.", palette: { body: "#4f9d4a", accent: "#dcefc9" } },
 ];
 
 export interface CosmeticDef {

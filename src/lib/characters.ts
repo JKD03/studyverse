@@ -1,34 +1,38 @@
 /**
- * Character registry. Each character is drawn from data by the layered 2D SVG rigs in
- * src/components/avatars/sprites.tsx; behaviour lives in src/lib/avatars/behaviors.ts.
- * Swapping a character (for example, replacing a fan-inspired one) means editing this entry,
- * its rig in sprites.tsx and its behaviour config. See docs/CHARACTERS.md.
+ * Character registry: the ten pets of the Frakassets Free Pets Pack (CC BY 4.0, credit "Frakassets").
+ * Each one animates from its own sprite sheet in public/pets/<id>.png (idle, walk, happy and sleep,
+ * from the front and both sides; measured in src/lib/pet-sprites.ts) and has a voice in
+ * src/lib/avatars/behaviors.ts. Catalogue rows (name, tagline, personality) live in content/catalog.ts.
+ * See docs/CHARACTERS.md.
  */
 
-export type Species = "bunny" | "cat" | "elephant" | "pig" | "hamster" | "human";
-export type HairStyle = "gojo" | "yuji" | "ichigo" | "helly";
+export type Collection = "furry" | "small" | "critter";
 
 export interface CharacterDef {
   id: string;
   name: string;
-  collection: "animal" | "popculture";
-  species: Species;
-  hair?: HairStyle;
-  colors: { body: string; accent: string; cheek: string; eye: string; hair?: string; belly?: string };
-  credit?: string;
+  collection: Collection;
+  /** Main body colour and a lighter companion, for tints and backdrops. */
+  colors: { body: string; accent: string };
 }
 
+export const COLLECTIONS: { id: Collection; label: string }[] = [
+  { id: "furry", label: "Furry friends" },
+  { id: "small", label: "Small pets" },
+  { id: "critter", label: "Critters" },
+];
+
 export const CHARACTERS: CharacterDef[] = [
-  { id: "bunny", name: "Bunny", collection: "animal", species: "bunny", colors: { body: "#fbe7ef", accent: "#f4a7c0", cheek: "#f29bb4", eye: "#3b2f3a" } },
-  { id: "cat", name: "Cat", collection: "animal", species: "cat", colors: { body: "#f6d9b8", accent: "#e9a86f", cheek: "#f4b1a7", eye: "#2e2a2a" } },
-  { id: "elephant", name: "Little Elephant", collection: "animal", species: "elephant", colors: { body: "#cfd6e6", accent: "#b2bcd6", cheek: "#f2b8c6", eye: "#2c2f3a" } },
-  { id: "pig", name: "Pink Pig", collection: "animal", species: "pig", colors: { body: "#f9c9d6", accent: "#f29bb4", cheek: "#ef8fab", eye: "#3a2a30" } },
-  { id: "hamster_white", name: "White Hamster", collection: "animal", species: "hamster", colors: { body: "#fbf6f0", accent: "#f3c9d3", cheek: "#f6b3c3", eye: "#2d2729", belly: "#ffffff" } },
-  { id: "hamster_brown", name: "Brown Hamster", collection: "animal", species: "hamster", colors: { body: "#d9b38c", accent: "#efc9b0", cheek: "#eba48f", eye: "#2b2320", belly: "#f5e6d3" } },
-  { id: "gojo", name: "Satoru Gojo", collection: "popculture", species: "human", hair: "gojo", colors: { body: "#fbe3d0", hair: "#f1f4fb", accent: "#1f2433", eye: "#7fc8f8", cheek: "#f4b6b6" }, credit: "Inspired by Jujutsu Kaisen" },
-  { id: "yuji", name: "Yuji Itadori", collection: "popculture", species: "human", hair: "yuji", colors: { body: "#f6d3b5", hair: "#f29fb0", accent: "#2b2f45", eye: "#5a3b2e", cheek: "#f1a9a0" }, credit: "Inspired by Jujutsu Kaisen" },
-  { id: "ichigo", name: "Ichigo Kurosaki", collection: "popculture", species: "human", hair: "ichigo", colors: { body: "#f6d3b5", hair: "#f59e42", accent: "#1d1d24", eye: "#6b4a2b", cheek: "#efa99a" }, credit: "Inspired by Bleach" },
-  { id: "helly", name: "Helly R.", collection: "popculture", species: "human", hair: "helly", colors: { body: "#f7dcc8", hair: "#b8432f", accent: "#2f5a63", eye: "#4a5b3a", cheek: "#efb0a0" }, credit: "Inspired by Severance" },
+  { id: "cat", name: "Cat", collection: "furry", colors: { body: "#f0913a", accent: "#ffe2b8" } },
+  { id: "puppy", name: "Puppy", collection: "furry", colors: { body: "#d9963f", accent: "#fbe7c6" } },
+  { id: "fox", name: "Fox", collection: "furry", colors: { body: "#d9582a", accent: "#ffe0cc" } },
+  { id: "bunny", name: "Bunny", collection: "small", colors: { body: "#f1eef6", accent: "#f7c3d4" } },
+  { id: "hamster", name: "Hamster", collection: "small", colors: { body: "#e8b268", accent: "#fbeed8" } },
+  { id: "hedgehog", name: "Hedgehog", collection: "small", colors: { body: "#7d5a3c", accent: "#efd9bf" } },
+  { id: "piglet", name: "Piglet", collection: "small", colors: { body: "#f4a9bd", accent: "#fde0e8" } },
+  { id: "duckling", name: "Duckling", collection: "critter", colors: { body: "#f6cf3a", accent: "#fff1b0" } },
+  { id: "frog", name: "Frog", collection: "critter", colors: { body: "#5fb848", accent: "#e1f4d2" } },
+  { id: "turtle", name: "Turtle", collection: "critter", colors: { body: "#4f9d4a", accent: "#dcefc9" } },
 ];
 
 export const characterById = (id: string | null | undefined): CharacterDef =>

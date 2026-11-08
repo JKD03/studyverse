@@ -1,38 +1,29 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { BookOpen, Footprints, Hand, Moon, Palette, PartyPopper, Shirt, Sparkles, ToyBrick } from "lucide-react";
-import { AvatarController, type AvatarMode } from "@/lib/avatars/controller";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Palette, Shirt, Sparkles } from "lucide-react";
 import { behaviorFor } from "@/lib/avatars/behaviors";
 import { registerStage, useAvatarEvents } from "@/lib/avatars/events";
-import type { AvatarEvent, Pose } from "@/lib/avatars/types";
-import { characterById, type CharacterDef } from "@/lib/characters";
+import type { AvatarEvent, AvatarMode } from "@/lib/avatars/types";
+import { characterById } from "@/lib/characters";
 import { cn } from "@/components/ui/primitives";
-import { FloatingActionBar } from "@/components/ui/glass";
-import { Menu, MenuContent, MenuGroup, MenuItem, MenuLinkItem, MenuRadioItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
+import { Menu, MenuContent, MenuLinkItem, MenuTrigger } from "@/components/ui/menu";
 import { usePresence } from "@/components/ui/use-presence";
 import { Sparkburst } from "@/components/ui/sparkburst";
-import { Avatar2D, type Placement } from "./avatar-2d";
+import { PetSprite } from "@/components/characters/pet-sprite";
+import { MOVES, usePet } from "@/components/characters/pet-routine";
 import { Pedestal, RoomBack } from "./room-2d";
 
 const INACTIVE_MS = 3 * 60_000;
 
-/** Small animals are drawn smaller; scale them so every companion has similar presence. */
-const SIZE: Record<string, number> = { hamster: 1.25, pig: 1.05, cat: 1.05, elephant: 1.05, bunny: 1, human: 1 };
-
-/** What "Play" does for each species (and what it's called in the menu's hint). */
-function playFor(c: CharacterDef): { hint: string; clips: string[] } {
-  switch (c.species) {
-    case "hamster": return { hint: "Seeds", clips: ["walkSnack", "nibbleSeed", "storeSeed"] };
-    case "pig": return { hint: "Snack", clips: ["walkSnack", "nibbleSnack"] };
-    case "bunny": return { hint: "Carrot", clips: ["walkSnack", "carrotSnack"] };
-    case "cat": return { hint: "Toy", clips: ["pawTap", "catStretch"] };
-    case "elephant": return { hint: "Stomp", clips: ["walkCenter", "stomp"] };
-    default: return { hint: c.id === "yuji" ? "Shadowbox" : "Stretch", clips: c.id === "yuji" ? ["walkCenter", "shadowbox"] : ["walkCenter", "armStretch"] };
-  }
-}
-
-type Activity = "study" | "walk" | "play" | "rest" | "celebrate";
+/** Where it stands in the room (feet, in room units), and how big it's drawn there. */
+type Spot = "home" | "desk" | "rest" | "center" | "snack";
+const ROOM: Record<Spot, { x: number; y: number }> = {
+  home: { x: 430, y: 312 }, desk: { x: 232, y: 292 }, rest: { x: 590, y: 308 }, center: { x: 410, y: 326 }, snack: { x: 505, y: 322 },
+};
+const ROOM_SCALE = 0.8;
+const WANDER: Spot[] = ["home", "center", "snack", "home"];
+const between = (lo: number, hi: number) => lo + Math.random() * (hi - lo);
 
 export interface AvatarStageProps {
   avatarId: string;
@@ -49,84 +40,111 @@ export interface AvatarStageProps {
   listen?: boolean;
   /** Greet with a line when first shown. */
   greet?: boolean;
-  /** Floating action controls: a compact menu button, an always-visible bar, or none. */
-  actions?: "menu" | "bar" | false;
+  /** A compact menu button (with `links`), or none. */
+  actions?: "menu" | false;
   /** Show "Change character" and "Customise room" in the menu (the signed-in study corner). */
   links?: boolean;
   overlay?: ReactNode;
   className?: string;
-  /** Exposes the controller so callers can trigger previews. */
-  controllerRef?: React.RefObject<AvatarController | null>;
 }
 
+/**
+ * A pet on a pedestal or in its study corner, animated only with its own sprite sheets. It runs its
+ * own routine (a happy wiggle, a look around or a nap every 4–8s, the odd walk around the room,
+ * facing the way it goes), sits at the desk during focus sessions, naps on the cushion on breaks or
+ * after a long quiet spell, says hi when hovered or tapped, wiggles for XP, and celebrates only for
+ * real milestones.
+ */
 export function AvatarStage({
   avatarId, variant = "pedestal", mode = "idle", decor = [], height = 300, animated = true, reducedMotion = false,
-  accessory, listen = true, greet = false, actions = "menu", links = false, overlay, className, controllerRef,
+  accessory, listen = true, greet = false, actions = "menu", links = false, overlay, className,
 }: AvatarStageProps) {
   const c = characterById(avatarId);
+  const lines = behaviorFor(c.id).lines;
   const room = variant === "room";
   const [bubble, setBubble] = useState<{ text: string; key: number; open: boolean } | null>(null);
   const bubblePresence = usePresence(!!bubble?.open, 160);
   const [burst, setBurst] = useState(0);
-  // The activity picked from the menu, shown as checked until the companion settles back to idle.
-  const [activity, setActivity] = useState<Activity | null>(null);
   const [floats, setFloats] = useState<{ key: number; text: string }[]>([]);
   const [visible, setVisible] = useState(true);
   const [osReduced, setOsReduced] = useState(false);
+  const [inactive, setInactive] = useState(false);
+  const [spot, setSpot] = useState<{ at: Spot; from: Spot; seconds: number }>({ at: "home", from: "home", seconds: 0 });
   // Narrow (phone-shaped) rooms zoom in on the furniture instead of showing a tiny room.
   const [narrow, setNarrow] = useState(false);
   const container = useRef<HTMLDivElement>(null);
   const bubbleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reduced = reducedMotion || osReduced || !animated;
+  const effective: AvatarMode = mode === "idle" && inactive ? "rest" : mode;
+  const pet = usePet(c.id, { enabled: !reduced && visible, auto: effective === "idle" });
+  const { play, celebrate, xp, busy, walk, setSleeping } = pet;
 
-  const [ctrl] = useState(() => new AvatarController(behaviorFor(avatarId), { room, reducedMotion: reducedMotion || !animated }));
-
-  useEffect(() => {
-    ctrl.setCallbacks({
-      onSay: (text) => {
-        setBubble({ text, key: Date.now(), open: true });
-        if (bubbleTimer.current) clearTimeout(bubbleTimer.current);
-        bubbleTimer.current = setTimeout(() => setBubble((b) => (b ? { ...b, open: false } : b)), 3400);
-      },
-      onState: (state) => { if (state === "idle") setActivity(null); },
-    });
-  }, [ctrl]);
-
-  useEffect(() => {
-    if (controllerRef) controllerRef.current = ctrl;
-  }, [ctrl, controllerRef]);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- read the OS setting once mounted
-    setOsReduced(mq.matches);
+  const say = useCallback((text: string) => {
+    setBubble({ text, key: Date.now(), open: true });
+    if (bubbleTimer.current) clearTimeout(bubbleTimer.current);
+    bubbleTimer.current = setTimeout(() => setBubble((b) => (b ? { ...b, open: false } : b)), 3400);
   }, []);
 
-  // Controlled mode (study / idle / rest) from the page.
-  const firstMode = useRef(true);
   useEffect(() => {
-    if (firstMode.current && mode === "idle") { firstMode.current = false; return; }
-    firstMode.current = false;
-    ctrl.trigger({ type: mode === "study" ? "studyStart" : mode === "rest" ? "inactive" : "studyEnd" });
-  }, [mode, ctrl]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read the OS setting once mounted
+    setOsReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
+
+  /** Walks to a spot in the room; the pedestal has nowhere to go. */
+  const goTo = useCallback((at: Spot) => {
+    if (!room) return;
+    setSpot((s) => (s.at === at ? s : { at, from: s.at, seconds: Math.max(0.8, Math.hypot(ROOM[s.at].x - ROOM[at].x, ROOM[s.at].y - ROOM[at].y) / 70) }));
+  }, [room]);
+
+  // Focus session → the desk; break or a long quiet spell → nap on the cushion.
+  useEffect(() => {
+    const at: Spot = effective === "study" ? "desk" : effective === "rest" ? "rest" : "home";
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the page's mode drives where it walks to
+    goTo(at);
+    setSleeping(effective === "rest");
+  }, [effective, goTo, setSleeping]);
+
+  // Now and then, it potters around the room on its own.
+  useEffect(() => {
+    if (!room || reduced || !visible || effective !== "idle") return;
+    let t: ReturnType<typeof setTimeout>;
+    let i = 0;
+    const next = () => {
+      if (!busy()) goTo(WANDER[++i % WANDER.length]);
+      t = setTimeout(next, between(12, 20) * 1000);
+    };
+    t = setTimeout(next, between(9, 14) * 1000);
+    return () => clearTimeout(t);
+  }, [room, reduced, visible, effective, goTo, busy]);
+
+  // Walk (from the side it's heading) while moving between spots.
+  useEffect(() => {
+    if (!spot.seconds) return;
+    walk(ROOM[spot.at].x < ROOM[spot.from].x ? "West" : "East");
+    const t = setTimeout(() => walk(null), spot.seconds * 1000);
+    return () => clearTimeout(t);
+  }, [spot, walk]);
 
   useEffect(() => {
     if (!greet) return;
-    const t = setTimeout(() => ctrl.trigger({ type: "click" }), 700);
+    const t = setTimeout(() => { play(MOVES.greet); say(lines.welcome[0] ?? "Hi!"); }, 700);
     return () => clearTimeout(t);
-  }, [greet, ctrl]);
+  }, [greet, play, say, lines]);
 
   const onEvent = useCallback((e: AvatarEvent) => {
     if (!listen) return;
-    ctrl.trigger(e);
-    // Sparks only for real milestones the server confirmed, never for clicks or idle play.
-    if (e.type === "achievement" || e.type === "levelUp" || e.type === "streak" || e.type === "challenge") setBurst(Date.now());
-    if (e.type === "xp" && e.amount) {
+    // Celebrations and sparks only for real milestones the server confirmed.
+    if (e.type === "achievement" || e.type === "levelUp" || e.type === "streak" || e.type === "challenge") {
+      celebrate();
+      setBurst(Date.now());
+    }
+    if ((e.type === "xp" || e.type === "problemSolved") && e.amount) {
+      xp();
       const key = Date.now() + Math.random();
       setFloats((f) => [...f.slice(-2), { key, text: `+${e.amount} XP` }]);
       setTimeout(() => setFloats((f) => f.filter((x) => x.key !== key)), 1800);
     }
-  }, [ctrl, listen]);
+  }, [listen, celebrate, xp]);
   useAvatarEvents(onEvent);
   useEffect(() => (listen ? registerStage() : undefined), [listen]);
 
@@ -144,53 +162,42 @@ export function AvatarStage({
     return () => { io.disconnect(); ro.disconnect(); document.removeEventListener("visibilitychange", update); };
   }, []);
 
-  // Relax after a long period without input; never claims to know whether you're studying.
+  // Naps after a long period without input; never claims to know whether you're studying.
   useEffect(() => {
     if (!listen) return;
-    let resting = false;
-    let timer = setTimeout(() => { resting = true; ctrl.trigger({ type: "inactive" }); }, INACTIVE_MS);
+    let timer = setTimeout(() => setInactive(true), INACTIVE_MS);
     const activity = () => {
       clearTimeout(timer);
-      if (resting) { resting = false; ctrl.trigger({ type: "active" }); }
-      timer = setTimeout(() => { resting = true; ctrl.trigger({ type: "inactive" }); }, INACTIVE_MS);
+      setInactive(false);
+      timer = setTimeout(() => setInactive(true), INACTIVE_MS);
     };
     const events = ["pointerdown", "keydown", "wheel"] as const;
     events.forEach((e) => window.addEventListener(e, activity, { passive: true }));
     return () => { clearTimeout(timer); events.forEach((e) => window.removeEventListener(e, activity)); };
-  }, [ctrl, listen]);
+  }, [listen]);
 
   useEffect(() => () => { if (bubbleTimer.current) clearTimeout(bubbleTimer.current); }, []);
 
-  const size = SIZE[c.species] ?? 1;
-  const place = useMemo(() => (room
-    ? (p: Pose): Placement => ({ x: 400 + p.x * 180, y: 300 + p.z * 50, s: 0.76 * (1 + p.z * 0.22) * size })
-    : (p: Pose): Placement => ({ x: 150 + p.x * 170, y: 262 + p.z * 30, s: 1.02 * size })), [room, size]);
-
-  const b = behaviorFor(avatarId);
-  const play = playFor(c);
-  const studyClip = b.studyPool[0];
-  const activities: { id: Activity; label: string; hint?: string; icon: ReactNode; clips: string[] }[] = [
-    { id: "study", label: "Study", icon: <BookOpen />, clips: room ? ["walkDesk", studyClip] : [studyClip] },
-    { id: "walk", label: "Walk", icon: <Footprints />, clips: room ? ["walkCenter", "lookAround", "walkSnack", "walkHome"] : ["walkCenter", "lookAround", "walkHome"] },
-    { id: "play", label: "Play", hint: play.hint, icon: <ToyBrick />, clips: play.clips },
-    { id: "rest", label: "Rest", icon: <Moon />, clips: room ? ["walkRest", "napBall"] : ["napBall"] },
-    { id: "celebrate", label: "Celebrate", icon: <PartyPopper />, clips: [b.celebrate] },
-  ];
-  const run = (a: (typeof activities)[number]) => { setActivity(a.id); ctrl.perform(a.clips); };
-  const current: Activity | null = activity ?? (mode === "study" ? "study" : mode === "rest" ? "rest" : null);
   const stop = (e: React.SyntheticEvent) => e.stopPropagation();
+  const s = room ? ROOM_SCALE : 1.15;
+  const feet = room ? ROOM[spot.at] : { x: 150, y: 264 };
 
   return (
     <div ref={container} className={cn("relative select-none", className)} style={{ height }}>
-      <button type="button" aria-label={`${c.name}. Press to say hi.`}
-        onClick={() => ctrl.trigger({ type: "click" })}
-        onPointerEnter={() => listen && ctrl.trigger({ type: "hover" })}
-        className={cn("absolute inset-x-0 top-0 block w-full cursor-pointer overflow-hidden", actions === "bar" ? "bottom-14" : "bottom-0")}
+      <button type="button" aria-label={`${c.name}. Tap to say hi.`}
+        onClick={() => {
+          if (!reduced) play(MOVES.greet, true);
+          say(lines.click[Math.floor(Math.random() * lines.click.length)]);
+        }}
+        onPointerEnter={() => { if (!reduced && !pet.busy()) pet.greet(); }}
+        className="absolute inset-0 block w-full cursor-pointer overflow-hidden"
         style={{ borderRadius: "inherit" }}>
         <svg viewBox={room ? (narrow ? "110 24 580 340" : "0 0 800 360") : "0 0 300 300"} preserveAspectRatio={room ? "xMidYMid meet" : "xMidYMax meet"}
-          className="absolute inset-0 size-full" aria-hidden>
-          {room ? <RoomBack decor={decor} snack={c.species === "hamster" ? "seeds" : c.species === "bunny" ? "carrot" : "cookie"} /> : <Pedestal />}
-          <Avatar2D key={avatarId} c={c} ctrl={ctrl} place={place} active={visible} reduced={reduced} accessory={accessory} />
+          className="absolute inset-0 size-full" aria-hidden data-testid="stage-figure" data-action={pet.view.move?.id}>
+          {room ? <RoomBack decor={decor} snack={c.id === "hamster" || c.id === "duckling" ? "seeds" : c.id === "bunny" || c.id === "turtle" ? "carrot" : "cookie"} /> : <Pedestal />}
+          <g style={{ transform: `translate(${feet.x - 100 * s}px, ${feet.y - 190 * s}px) scale(${s})`, transition: `transform ${spot.seconds}s ease-in-out` }}>
+            <PetSprite id={c.id} anim={pet.view.anim} side={pet.view.side} cycles={pet.view.cycles} playKey={pet.view.key} still={reduced || !visible} accessory={accessory} />
+          </g>
         </svg>
       </button>
 
@@ -207,45 +214,24 @@ export function AvatarStage({
         </span>
       ))}
 
-      {actions === "menu" && (
+      {/* Characters act on their own; the only menu is for changing character or room. */}
+      {actions === "menu" && links && (
         <div className="absolute bottom-3 right-3 z-(--z-raised)">
-          <Menu label={`${c.name}'s activities`}>
+          <Menu label={`${c.name} options`}>
             <MenuTrigger>
               {(t) => (
-                <button {...t} onPointerDown={stop} aria-label={`${c.name}'s activities`}
+                <button {...t} onPointerDown={stop} aria-label={`${c.name} options`}
                   className="glass glass-press grid size-11 place-items-center rounded-full text-primary-500 data-[state=open]:bg-white/85 data-[state=open]:text-primary-700 dark:data-[state=open]:bg-white/20">
-                  <Sparkles className="size-[18px] transition-transform duration-(--dur-base) ease-out-strong in-data-[state=open]:rotate-45" aria-hidden />
+                  <Sparkles className="size-[18px]" aria-hidden />
                 </button>
               )}
             </MenuTrigger>
             <MenuContent side="top" align="end" className="w-56">
-              <MenuItem icon={<Hand />} onSelect={() => ctrl.trigger({ type: "click" })}>Say hi</MenuItem>
-              <MenuSeparator />
-              <MenuGroup label="Activities">
-                {activities.map((a) => (
-                  <MenuRadioItem key={a.id} checked={current === a.id} icon={a.icon} hint={a.hint} onSelect={() => run(a)}>{a.label}</MenuRadioItem>
-                ))}
-              </MenuGroup>
-              {links && (
-                <>
-                  <MenuSeparator />
-                  <MenuLinkItem href="/characters" icon={<Shirt />}>Change character</MenuLinkItem>
-                  <MenuLinkItem href="/characters/customize" icon={<Palette />}>Customise room</MenuLinkItem>
-                </>
-              )}
+              <MenuLinkItem href="/characters" icon={<Shirt />}>Change character</MenuLinkItem>
+              <MenuLinkItem href="/characters/customize" icon={<Palette />}>Customise room</MenuLinkItem>
             </MenuContent>
           </Menu>
         </div>
-      )}
-      {actions === "bar" && (
-        <FloatingActionBar label={`${c.name}'s activities`} className="absolute bottom-2 left-1/2 z-(--z-raised) max-w-[calc(100%-1rem)] -translate-x-1/2 overflow-x-auto [scrollbar-width:none]">
-          {activities.map((a) => (
-            <button key={a.id} type="button" onClick={() => run(a)} aria-pressed={current === a.id}
-              className="glass-press flex shrink-0 items-center gap-1 rounded-full px-2 py-1.5 text-xs font-bold text-ink-soft hover:text-ink aria-pressed:text-ink pointer-coarse:py-2.5 [&>svg]:size-4 [&>svg]:text-primary-500">
-              {a.icon}{a.label}
-            </button>
-          ))}
-        </FloatingActionBar>
       )}
       {overlay}
     </div>

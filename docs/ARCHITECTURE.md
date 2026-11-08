@@ -19,8 +19,8 @@ src/proxy.ts             Session refresh + optimistic auth redirects
 src/lib/                 Domain logic (xp, readiness, recommendations, leaders), data access layer, Supabase clients
 src/app/actions/         Server actions: validate with zod → call a Postgres RPC
 src/app/(app)/           Authenticated app (layout enforces onboarding)
-src/components/          UI primitives + Liquid Glass (ui/glass.tsx), characters, avatars (2D companions + study corner), markdown + code tabs
-src/lib/avatars/         Companion behaviour: configs, action clips, state machine, event bus (see docs/CHARACTERS.md)
+src/components/          UI primitives + Liquid Glass (ui/glass.tsx), characters, avatars (pixel pets + study corner), markdown + code tabs
+src/lib/avatars/         Companion voices and the event bus; sprite data in src/lib/pet-sprites.ts (see docs/CHARACTERS.md)
 tests/db/                Migrations + RLS + RPCs against real Postgres (PGlite)
 tests/e2e/               Playwright: public suite + two-user suite
 ```

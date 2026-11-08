@@ -1,24 +1,17 @@
 import { characterById, type Mood } from "@/lib/characters";
-import { SPECS, frame } from "@/lib/avatars/rig2d";
-import { REST_POSE, type Pose } from "@/lib/avatars/types";
-import { CharacterArt } from "@/components/avatars/sprites";
 import { cn } from "@/components/ui/primitives";
-import { LiveCharacter } from "./live-character";
+import { PetSprite, fitBox } from "./pet-sprite";
+import { LivePet } from "./live-pet";
 
-/** Still poses for portraits (lists, nav, leaderboard). The same art the animated companions use. */
-const MOOD_POSE: Record<Mood, Partial<Pose>> = {
-  idle: {},
-  happy: { smile: 1, headRoll: 0.08 },
-  focus: { book: 1, armL: 0.38, armR: 0.38, headPitch: 0.2, sit: 1 },
-  sleepy: { eyeOpen: 0, sleep: 0.6, headRoll: 0.1 },
-  cheer: { smile: 1, armL: 1.3, armR: 1.3, earL: -0.3, earR: -0.3 },
+/** Still portraits pick a frame from the pet's own sheets. */
+const STILL: Record<Mood, { anim: "idle" | "sleep" | "happy"; frame: number }> = {
+  idle: { anim: "idle", frame: 0 }, focus: { anim: "idle", frame: 0 }, sleepy: { anim: "sleep", frame: 0 },
+  happy: { anim: "happy", frame: 2 }, cheer: { anim: "happy", frame: 3 },
 };
 
-const noBind = () => undefined;
-
 /**
- * Original 2D character illustration. Pure SVG: no network requests, scales crisply.
- * `animated` swaps in a small live companion (client component) that idles on its own.
+ * A pet portrait (lists, nav, leaderboard) from the pet's own sprite sheets. Small sizes crop to the
+ * pet itself. `animated` swaps in a live pet that idles, wiggles, looks around and naps on its own.
  */
 export function CharacterSvg({
   id, size = 96, mood = "idle", accessory, tint, animated = false, className, title,
@@ -33,15 +26,15 @@ export function CharacterSvg({
   title?: string;
 }) {
   const c = characterById(id);
-  if (animated) return <LiveCharacter id={c.id} size={size} mood={mood} accessory={accessory} className={className} title={title} />;
-  const f = frame({ ...REST_POSE, ...MOOD_POSE[mood] }, SPECS[c.species], 0);
+  if (animated) return <LivePet id={c.id} size={size} mood={mood} accessory={accessory} className={className} title={title ?? c.name} />;
   const small = size < 56;
+  // Portraits frame the pet's front view: snug when small, with a little room when large.
+  const { cx, cy, side, viewBox: box } = fitBox(c.id, "portrait", small ? 1.1 : 1.4);
+  const still = STILL[mood];
   return (
-    <svg viewBox={small ? "8 2 184 192" : "0 0 200 200"} width={size} height={size} role="img" aria-label={title ?? c.name}
-      className={cn("shrink-0 overflow-visible", className)}>
-      {tint && <circle cx="100" cy="112" r="88" fill={tint} opacity="0.75" />}
-      {!small && <ellipse cx="100" cy="191" rx="44" ry="6" fill="#3a2a40" opacity="0.1" />}
-      <CharacterArt c={c} f={f} bind={noBind} accessory={accessory} />
+    <svg viewBox={box} width={size} height={size} role="img" aria-label={title ?? c.name} className={cn("shrink-0 overflow-visible", className)}>
+      {tint && <circle cx={cx} cy={cy} r={side * 0.46} fill={tint} opacity="0.75" />}
+      <PetSprite id={c.id} anim={still.anim} frame={still.frame} still accessory={accessory} />
     </svg>
   );
 }

@@ -85,16 +85,15 @@ test("theme switches instantly and persists across reloads", async ({ page }) =>
   await expect(page.locator("html")).toHaveAttribute("data-theme", "ocean");
 });
 
-test("the companion does a random action and opens its card", async ({ page }) => {
+test("tapping the companion shows what it's doing, and offers no way to choose its actions", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("/e2e/dashboard");
   await page.getByTestId("pet-button").click();
   const card = page.getByTestId("pet-card");
   await expect(card).toBeVisible();
-  const first = await page.getByTestId("pet-action").innerText();
-  expect(first).not.toBe("Hanging out");
-  await page.getByTestId("pet-random").click();
-  await expect(page.getByTestId("pet-action")).not.toHaveText(first);
+  await expect(page.getByTestId("pet-action")).not.toBeEmpty();
+  await expect(page.getByTestId("pet-random")).toHaveCount(0);
+  await expect(card.getByRole("button", { name: /random|study|walk|play|rest|celebrate/i })).toHaveCount(0);
   // Pressing inside never closes it; Escape does.
   await card.click({ position: { x: 10, y: 10 } });
   await expect(card).toBeVisible();
@@ -124,7 +123,7 @@ test("navigation adapts: tab bar on phones, rail on tablets, sidebar on desktop"
   await page.setViewportSize({ width: 1366, height: 768 });
   await expect(sidebar).toBeVisible();
   expect((await sidebar.boundingBox())!.width).toBeGreaterThan(200);
-  for (const href of ["/dashboard", "/roadmap", "/problems", "/assess", "/revision", "/videos", "/study-room", "/compare", "/leaderboard", "/challenges",
+  for (const href of ["/dashboard", "/roadmap", "/problems", "/assess", "/revision", "/videos", "/notebook", "/study-room", "/compare", "/leaderboard", "/challenges",
     "/mock-interview", "/readiness", "/analytics", "/achievements", "/history", "/characters", "/settings"]) {
     await expect(sidebar.locator(`nav[aria-label=Main] a[href="${href}"]`)).toHaveCount(1);
   }
@@ -165,3 +164,127 @@ for (const vp of VIEWPORTS) {
     await page.screenshot({ path: `test-results/screens/dashboard-${vp.name}.png` });
   });
 }
+
+test("the companion wanders and acts on its own, without being tapped", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/e2e/dashboard");
+  const pet = page.getByTestId("pet");
+  const start = await pet.evaluate((el) => getComputedStyle(el).transform);
+  // Within a few of its idle cycles it should have strolled somewhere else.
+  await expect.poll(async () => pet.evaluate((el) => getComputedStyle(el).transform), { timeout: 45_000, intervals: [1000] }).not.toBe(start);
+  await expect(page.getByTestId("pet-button")).toHaveAttribute("aria-label", /your companion: (?!Hanging out)/, { timeout: 30_000 });
+});
+
+test("gaining XP makes the companion celebrate with a floating +XP", async ({ page }) => {
+  await page.goto("/e2e/dashboard");
+  // Rewards arrive after the page is interactive; resend until the companion has hydrated and listens.
+  await expect.poll(async () => {
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent("studyverse:avatar", { detail: { type: "xp", amount: 25 } })));
+    return page.getByTestId("pet").innerText();
+  }, { timeout: 15_000, intervals: [500] }).toContain("+25 XP");
+  await expect(page.getByTestId("pet-button")).toHaveAttribute("aria-label", /Celebrating your XP/);
+});
+
+const CELEBRATIONS = /^celebrate$/;
+
+test("the companion plays its own actions, and its celebration only for milestones", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/e2e/dashboard");
+  const figure = page.getByTestId("pet-figure");
+  await expect(figure.locator("image")).toHaveAttribute("href", /^\/pets\/[a-z]+\.png$/);
+  // Left alone it does several different things (walks, looks around, wiggles, naps), never a celebration.
+  const seen = new Set<string>();
+  await expect.poll(async () => {
+    for (const attr of ["data-action", "data-activity"]) {
+      const v = await figure.getAttribute(attr);
+      if (v) seen.add(v);
+    }
+    return seen.size;
+  }, { timeout: 40_000, intervals: [250] }).toBeGreaterThanOrEqual(2);
+  expect([...seen].some((v) => CELEBRATIONS.test(v))).toBe(false);
+  // A milestone plays its celebration.
+  await expect.poll(async () => {
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent("studyverse:avatar", { detail: { type: "achievement" } })));
+    return (await figure.getAttribute("data-action")) ?? "";
+  }, { timeout: 15_000, intervals: [700] }).toMatch(CELEBRATIONS);
+});
+
+test("with reduced motion the companion stays still", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/e2e/dashboard");
+  const figure = page.getByTestId("pet-figure");
+  await expect(figure.locator("image")).toBeVisible();
+  const pet = page.getByTestId("pet");
+  const start = await pet.evaluate((el) => getComputedStyle(el).transform);
+  for (let i = 0; i < 12; i++) {
+    await page.waitForTimeout(500);
+    expect(await figure.getAttribute("data-action")).toBeNull();
+    expect(await figure.getAttribute("data-activity")).toBeNull();
+  }
+  expect(await pet.evaluate((el) => getComputedStyle(el).transform)).toBe(start);
+});
+
+test("header search shows live results and opens them", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/e2e/dashboard");
+  const box = page.getByRole("combobox", { name: /Search topics/ });
+  await box.fill("two pointers");
+  const results = page.getByRole("listbox", { name: "Search results" });
+  await expect(results.getByRole("option").first()).toBeVisible({ timeout: 10_000 });
+  await expect(results).toContainText(/Two pointers/i);
+  await box.press("ArrowDown");
+  await expect(results.getByRole("option").first()).toHaveAttribute("aria-selected", "true");
+  await box.press("Escape");
+  await expect(results).toBeHidden();
+});
+
+test("reader paints saved highlights and offers a toolbar for new ones", async ({ page, browserName }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto("/e2e/reader");
+  const list = page.getByTestId("highlight-list");
+  await expect(list).toContainText("sorted array");
+  await expect(list).toContainText("Only works when sorted");
+  await expect(list).not.toContainText("Not in the current text");
+  const painted = await page.evaluate(() => ("highlights" in CSS ? (CSS.highlights.get("sv-hl-yellow")?.size ?? 0) + (CSS.highlights.get("sv-hl-green")?.size ?? 0) : -1));
+  expect(painted, browserName).toBe(2);
+  // Select a phrase in the notes: the highlight toolbar appears with colours and "Add note".
+  await page.evaluate(() => {
+    const p = [...document.querySelectorAll("[data-testid=highlight-area] p")].find((x) => x.textContent?.includes("Two pointers walk"))!;
+    const t = p.firstChild as Text;
+    const r = document.createRange();
+    r.setStart(t, 0); r.setEnd(t, 12);
+    getSelection()!.removeAllRanges(); getSelection()!.addRange(r);
+    document.dispatchEvent(new PointerEvent("pointerup"));
+  });
+  const toolbar = page.getByTestId("highlight-toolbar");
+  await expect(toolbar).toBeVisible();
+  await expect(toolbar.getByRole("button", { name: "Highlight pink" })).toBeVisible();
+  await expect(toolbar.getByRole("button", { name: "Add note" })).toBeVisible();
+  await page.screenshot({ path: "test-results/screens/reader-toolbar.png" });
+});
+
+test("practice: hovering Log attempt offers one-click outcomes, and the problem opens its detailed page", async ({ page }) => {
+  await page.goto("/e2e/practice");
+  const row = page.getByTestId("quick-log-valid-palindrome");
+  const solo = row.getByRole("button", { name: /Solved solo/ });
+  const hints = row.getByRole("button", { name: /Solved with hints/ });
+  await expect(solo).toBeHidden();
+  const trigger = row.getByRole("button", { name: "Log attempt" });
+  // Hover on a mouse; a tap opens it on touch screens.
+  if (await page.evaluate(() => matchMedia("(pointer: coarse)").matches)) await trigger.click();
+  else await trigger.hover();
+  await expect(solo).toBeVisible();
+  await expect(hints).toBeVisible();
+  // The options stay on screen, phones included.
+  const box = (await solo.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await expect(row.getByRole("link", { name: "Log with details" })).toHaveAttribute("href", "/problems/valid-palindrome");
+  await expect(page.getByRole("link", { name: /^Valid Palindrome/ })).toHaveAttribute("href", "/problems/valid-palindrome");
+  // Other rows stay closed.
+  await expect(page.getByTestId("quick-log-3sum").getByRole("button", { name: /Solved solo/ })).toBeHidden();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: "test-results/screens/practice-quick-log.png" });
+});

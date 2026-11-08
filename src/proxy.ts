@@ -6,7 +6,7 @@ const PUBLIC_PATHS = ["/", "/login", "/privacy", "/setup", "/meet"];
 const isPublic = (path: string) =>
   PUBLIC_PATHS.includes(path) || path.startsWith("/auth/") || path.startsWith("/join/") ||
   // Browser-test fixtures with sample data; they 404 unless E2E_FIXTURES=1 (never set in production).
-  (process.env.E2E_FIXTURES === "1" && path.startsWith("/e2e/"));
+  (process.env.E2E_FIXTURES === "1" && (path.startsWith("/e2e/") || path === "/api/search"));
 
 /**
  * Refreshes the Supabase session on every navigation and performs optimistic

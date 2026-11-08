@@ -7,6 +7,7 @@ import { useToast } from "@/components/ui/toast";
 import { updatePreferences } from "@/app/actions/activity";
 import { DASHBOARD_WIDGETS, type CompetitionPeriod, type DashboardPrefs, type DashboardWidget, type PetPrefs } from "@/lib/theme";
 import { Toggle } from "./toggle";
+import { PetCredit } from "@/components/characters/pet-credit";
 
 const WIDGET_LABEL: Record<DashboardWidget, { label: string; hint: string }> = {
   heatmap: { label: "Activity heatmap", hint: "Daily solving and study activity for the past months" },
@@ -37,12 +38,13 @@ export function CompanionPrefs({ initial }: { initial: PetPrefs }) {
   return (
     <Card id="companion" className="scroll-mt-24">
       <CardTitle className="mb-1">Companion</CardTitle>
-      <p className="mb-2 text-footnote text-muted">Your character floats in the corner, reacts to real progress and does something new when you tap it.</p>
+      <p className="mb-2 text-footnote text-muted">Your pet lives in the corner: it walks about, looks around, naps, and gets happy when you earn XP. It decides what to do on its own.</p>
       <div className="divide-y divide-line">
         <Toggle label="Show companion" hint="Hide it any time; your character choice is kept" checked={pet.visible} onChange={(visible) => setPet({ ...pet, visible })} />
         <Toggle label="Speech bubbles" hint="Occasional short messages, never more than one every minute or so" checked={pet.speech} disabled={!pet.visible} onChange={(speech) => setPet({ ...pet, speech })} />
         <Toggle label="Idle animation" hint="Small movements while it waits. Off keeps it still until you tap it" checked={pet.idle} disabled={!pet.visible} onChange={(idle) => setPet({ ...pet, idle })} />
       </div>
+      <PetCredit className="mt-3" />
     </Card>
   );
 }

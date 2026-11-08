@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ExternalLink } from "lucide-react";
 import { getTopicContext } from "@/lib/data/topic";
-import { Badge, Card, DifficultyBadge, EmptyState, ProgressBar } from "@/components/ui/primitives";
-import { AttemptStatus } from "@/components/attempt-status";
+import { Badge, Card, EmptyState, ProgressBar } from "@/components/ui/primitives";
+import { nowMs } from "@/lib/clock";
+import { PracticeRow } from "./practice-row";
 
 const SET_LABEL: Record<string, string> = {
   foundation: "Foundation", core: "Core interview problems", pattern: "Pattern recognition", advanced: "Advanced",
@@ -18,6 +17,9 @@ export default async function PracticePage({ params }: PageProps<"/topics/[topic
   if (!t.links.length) {
     return <EmptyState title="No coding problems in this topic">This topic is practised through its checklist, assessment and mock interviews.</EmptyState>;
   }
+  // A review that's due counts when you log from here, exactly as on the problem's own page.
+  const dueBy = nowMs() + 12 * 3600_000;
+  const dueRevision = new Map(t.revisions.filter((r) => r.problem_id && new Date(r.due_at).getTime() <= dueBy).map((r) => [r.problem_id!, r.id]));
   const groups = SET_ORDER.map((set) => ({ set, links: t.links.filter((l) => l.problem_set === set) })).filter((g) => g.links.length);
 
   return (
@@ -26,7 +28,7 @@ export default async function PracticePage({ params }: PageProps<"/topics/[topic
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="font-bold">{t.coreSolved}/{t.coreTotal} core problems solved · {t.coreIndependent} independently</p>
-            <p className="text-sm text-muted">Problems open on LeetCode. Come back and log each attempt honestly — hints and peeking are tracked separately.</p>
+            <p className="text-sm text-muted">Solve on LeetCode, then hover “Log attempt” to log it in one click. Open a problem to log time, confidence and notes.</p>
           </div>
           <div className="w-56"><ProgressBar value={t.coreSolved} max={t.coreTotal} tone="mint" label="Core problems solved" /></div>
         </div>
@@ -39,18 +41,8 @@ export default async function PracticePage({ params }: PageProps<"/topics/[topic
               const p = t.cur.problemById.get(l.problem_id)!;
               const latest = t.latestByProblem.get(p.id);
               return (
-                <li key={p.id} className="flex flex-wrap items-center gap-3 py-3">
-                  <div className="min-w-0 flex-1">
-                    <Link href={`/problems/${p.id}`} className="font-bold hover:text-primary-500">{p.title}</Link>
-                    <p className="text-xs text-muted">{p.pattern} · ~{p.estimated_minutes} min</p>
-                  </div>
-                  <DifficultyBadge difficulty={p.difficulty} />
-                  <AttemptStatus latest={latest} independent={t.independent.has(p.id)} solved={t.solved.has(p.id)} />
-                  <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-bold text-secondary-500 hover:underline">
-                    LeetCode <ExternalLink className="size-3.5" />
-                  </a>
-                  <Link href={`/problems/${p.id}`} className="rounded-full bg-surface-2 px-3 py-1 text-sm font-bold hover:bg-primary-100">Log attempt</Link>
-                </li>
+                <PracticeRow key={p.id} p={p} latest={latest} solved={t.solved.has(p.id)} independent={t.independent.has(p.id)}
+                  revisionId={dueRevision.get(p.id) ?? null} />
               );
             })}
           </ul>

@@ -1,61 +1,46 @@
 # Characters
 
-Ten selectable characters, cosmetic only (they never affect scoring):
+Ten selectable pets, cosmetic only (they never affect scoring). They are the animals of the
+[Frakassets Free Pets Pack](https://frakassets.itch.io/free-pets-pack), grouped as in the pack:
 
-| Animal collection | Pop-culture collection (fan-inspired) |
-|---|---|
-| Bunny · Cat · Little Elephant · Pink Pig · White Hamster · Brown Hamster | Satoru Gojo · Yuji Itadori · Ichigo Kurosaki · Helly R. |
+| Furry friends | Small pets | Critters |
+|---|---|---|
+| Cat · Puppy · Fox | Bunny · Hamster · Hedgehog · Piglet | Duckling · Frog · Turtle |
 
-## What ships today
+## Licence and credit
 
-- **Layered 2D SVG characters** (`src/components/avatars/sprites.tsx`): original illustrations with a shared outline,
-  soft radial shading, glossy eyes and blush, drawn in a 200×200 box with feet on y=190. Every moving part (head, face,
-  eyes, mouths, ears, arms, legs, tail, trunk segments, cheeks, nose and props) is its own `<g>`, so it can be posed.
-- **One art source**: the static portraits (`CharacterSvg`, used in nav, lists and leaderboards) render the same rigs
-  with a still pose per mood, so thumbnails always match the animated companion.
-- **No external asset files**, no WebGL and no animation libraries. Three.js was removed.
+The sprites are **CC BY 4.0**: you may use and change them in any project, commercial or not, as long as you credit
+"Frakassets". The credit is shown by `PetCredit` (`src/components/characters/pet-credit.tsx`) in the character picker
+(`/characters`, onboarding, `/meet`) and in Settings → Companion, and in `public/pets/CREDITS.txt`. Keep it visible.
 
-The fan-inspired characters use generic traits (hair colour and shape, a blindfold, outfit colours, a stylised sword) in an
-original chibi style. They are **not** official artwork, and the selection screen labels them "Fan-inspired · not official artwork".
+## The art
 
-## How the companions behave
+- `public/pets/<id>.png` is one finished sheet per pet, built from the pack's **64px side-view ("scroller") sheets
+  with outline**: the contact shadow (at 20%), then `_lit`, then `_shine` over it, as the pack recommends.
+- Each sheet is 12 columns × 16 rows of 64×64 frames: one row per animation and side (Happy, Idle, Sleep, Walk ×
+  South/East/North/West). Rows have 6, 8 or 12 frames and play at **12 fps**, looping.
+- `src/lib/pet-sprites.ts` is generated from the pack's JSON and the pixels: for each pet, the row and frame count of
+  every animation it plays, the ground line (the pack's pivot), the area it covers (for framing portraits) and where
+  its head is in each frame (so accessories move with it). Regenerate it if the art changes; `npm test` checks the
+  sheets and rows.
+
+## How they move
+
+Everything a pet does is one of its own sheet rows. Nothing is drawn or tweened on top of the animal.
 
 | Piece | File | Job |
 |---|---|---|
-| Behaviour config | `src/lib/avatars/behaviors.ts` | Per-character personality, move style, speed, idle and study pools, celebration, reactions, speech lines, speech cooldown |
-| Action clips | `src/lib/avatars/actions.ts` | Procedural actions (`hop`, `catStretch`, `pawTap`, `trunkRead`, `nibbleSeed`, `typeLaptop`, `swordFlourish`…); sequences chain with `>` |
-| State machine | `src/lib/avatars/controller.ts` | idle → lookAround / walk / sit / play / interact / study / sleep / celebrate / levelUp → returnToIdle; frame-rate-independent smoothing |
-| 2D rig maths | `src/lib/avatars/rig2d.ts` | Pivots per species; turns a pose into SVG transforms and opacities (pure, unit-tested) |
-| Shared loop | `src/lib/avatars/ticker.ts` | One `requestAnimationFrame` loop for every companion; stops when none are visible |
-| Renderer | `src/components/avatars/avatar-2d.tsx` | Writes transforms straight to the SVG parts each frame (no React re-renders) |
-| Scene + stage | `room-2d.tsx`, `avatar-stage.tsx` | Illustrated study corner or glass pedestal, speech bubbles, +XP floats, action menu, pause when off-screen or hidden |
-| Events | `src/lib/avatars/events.ts` | `emitAvatarEvent()` from real app events only |
+| Sprite | `src/components/characters/pet-sprite.tsx` | Draws one row, stepping through its frames with a CSS animation (`.sv-sheet`, `steps(n)`), pixel-crisp; still frames for portraits; accessories follow the head per frame |
+| Routine | `src/components/characters/pet-routine.ts` | `usePet`: idles facing you; every 4–8s maybe a happy wiggle, a look left or right (its side idle), or a nap; `xp()`, `celebrate()` (milestones only), `greet()` (tap/hover), `walk(side)` |
+| Floating pet | `src/components/avatars/pet.tsx` | Lives along the bottom-right edge; walks up and down it (side walk row, facing the way it goes), reacts to XP and milestones, never takes orders |
+| Study corner | `src/components/avatars/avatar-stage.tsx` | Pedestal or room; walks between spots, sits at the desk in focus sessions, naps on the cushion on breaks |
+| Voices | `src/lib/avatars/behaviors.ts` | Personality line and speech bubbles per pet |
 
-Real events that move the companion: XP awarded, problem solved, challenge claimed, achievement unlocked, focus session start/end
-(the companion walks to the desk with a book or laptop, then celebrates or stretches), level-up (sparkles and a toast naming
-any cosmetic unlocked at that level), streak milestones. After three idle minutes it naps; nothing claims to know whether you
-are studying. Reduced motion (app setting, OS setting, or "Animated companion" off) keeps poses and reactions but drops idle
-wandering and runs at 10 fps.
+Reduced motion (or "Idle animation" off) holds every pet on its first idle frame.
 
-The study corner has a desk with a laptop, notebook and lamp, a window that switches to night after 7pm, a shelf, a plant,
-a rest cushion and a snack plate (seeds, a carrot or cookies depending on the character). Decor cosmetics add a mug, cactus,
-books, poster, fairy lights, rug, a bigger plant and two wallpapers.
+## Adding or swapping a pet
 
-To add an action: write a clip in `actions.ts` (and a new pose channel in `types.ts` plus its prop in `sprites.tsx` if it
-needs one), then reference it in a character's pools in `behaviors.ts`. `rig2d.test.ts` checks every clip on every character.
-
-## Finished vs placeholder
-
-All ten characters are finished, original vector illustrations, not placeholders. They are hand-coded SVG, so they are
-deliberately simple shapes compared with painted game art. If you want richer illustration, commission an illustrator to
-redraw each character **as layered SVG using the same part names and pivots** (see `SPECS` in `rig2d.ts`); the animation
-system then works unchanged.
-
-## Intellectual property
-
-Gojo and Yuji (Jujutsu Kaisen), Ichigo (Bleach) and Helly R. (Severance) are owned by their respective rights holders.
-Fan-inspired depictions in a private, non-commercial app for two people are a different risk profile from public or monetised
-distribution. **Before making Studyverse public or charging for it**, either obtain a licence for these characters or replace them
-with original characters: change the entry in `src/lib/characters.ts`, its rig in `sprites.tsx` and its behaviour config.
-
-Display names, taglines and personality text come from the `avatars` table (seeded from `content/catalog.ts`).
+1. Add its sheet as `public/pets/<id>.png` (same layout) and its entry to `src/lib/pet-sprites.ts`.
+2. Add it to `CHARACTERS` in `src/lib/characters.ts`, `BEHAVIORS` in `src/lib/avatars/behaviors.ts` and `avatars` in
+   `content/catalog.ts`, then run `npm run seed:generate`.
+3. A database migration adds the catalogue row for live databases (see `supabase/migrations/*_pixel_pets.sql`).

@@ -1,9 +1,11 @@
 import { BadgeCheck, ExternalLink, ListVideo, PlayCircle } from "lucide-react";
+import type { ReactNode } from "react";
 import { Badge } from "./ui/primitives";
 import { shortDate } from "@/lib/format";
 import type { Resource } from "@/lib/types";
 
-export function ResourceList({ resources, showTopic }: { resources: Resource[]; showTopic?: (r: Resource) => string | undefined }) {
+/** `actions` renders extra controls under a card (e.g. saving a video to the notebook). */
+export function ResourceList({ resources, showTopic, actions }: { resources: Resource[]; showTopic?: (r: Resource) => string | undefined; actions?: (r: Resource) => ReactNode }) {
   return (
     <ul className="grid gap-3 md:grid-cols-2">
       {resources.map((r) => (
@@ -33,6 +35,7 @@ export function ResourceList({ resources, showTopic }: { resources: Resource[]; 
               </span>
             </span>
           </a>
+          {actions?.(r)}
         </li>
       ))}
     </ul>

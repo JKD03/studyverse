@@ -3,39 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
-import {
-  Award, BarChart3, CalendarClock, Gauge, History, Home, LayoutGrid, Library, Map, Mic, PlayCircle, Settings,
-  Shirt, Swords, Trophy, Users, Coffee, ClipboardCheck,
-} from "lucide-react";
+import { LayoutGrid } from "lucide-react";
 import { cn } from "@/components/ui/primitives";
 
-export const NAV = [
-  { group: "Study", items: [
-    { href: "/dashboard", label: "Home", icon: Home },
-    { href: "/roadmap", label: "Roadmap", icon: Map },
-    { href: "/problems", label: "Problems", icon: Library },
-    { href: "/assess", label: "Assessments", icon: ClipboardCheck },
-    { href: "/revision", label: "Revision", icon: CalendarClock },
-    { href: "/videos", label: "Videos", icon: PlayCircle },
-  ] },
-  { group: "Together", items: [
-    { href: "/study-room", label: "Study room", icon: Coffee },
-    { href: "/compare", label: "Compare", icon: Users },
-    { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
-    { href: "/challenges", label: "Challenges", icon: Swords },
-  ] },
-  { group: "Progress", items: [
-    { href: "/mock-interview", label: "Mock interviews", icon: Mic },
-    { href: "/readiness", label: "Readiness", icon: Gauge },
-    { href: "/analytics", label: "Analytics", icon: BarChart3 },
-    { href: "/achievements", label: "Achievements", icon: Award },
-    { href: "/history", label: "History", icon: History },
-  ] },
-  { group: "You", items: [
-    { href: "/characters", label: "Characters", icon: Shirt },
-    { href: "/settings", label: "Settings", icon: Settings },
-  ] },
-];
+export { NAV } from "./nav-items";
+import { NAV } from "./nav-items";
 
 const MOBILE = ["/dashboard", "/roadmap", "/problems", "/leaderboard"];
 

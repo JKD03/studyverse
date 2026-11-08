@@ -488,6 +488,16 @@
    (the dashboard's right rail on 21:9 screens). */
 main:has([data-layout="wide"]) { max-width: min(100%, 2700px); }
 
+/* Reader highlights (CSS Custom Highlight API: painted without touching the DOM). */
+::highlight(sv-hl-yellow) { background-color: rgb(255 214 102 / 0.55); }
+::highlight(sv-hl-pink) { background-color: rgb(244 167 192 / 0.55); }
+::highlight(sv-hl-blue) { background-color: rgb(141 184 246 / 0.5); }
+::highlight(sv-hl-green) { background-color: rgb(167 226 198 / 0.6); }
+[data-theme="midnight"] ::highlight(sv-hl-yellow) { background-color: rgb(255 214 102 / 0.32); }
+[data-theme="midnight"] ::highlight(sv-hl-pink) { background-color: rgb(244 167 192 / 0.32); }
+[data-theme="midnight"] ::highlight(sv-hl-blue) { background-color: rgb(141 184 246 / 0.32); }
+[data-theme="midnight"] ::highlight(sv-hl-green) { background-color: rgb(167 226 198 / 0.3); }
+
 /* Reading view typography for curriculum notes. */
 .prose-sv {
   color: var(--sv-ink-soft);
@@ -609,3 +619,11 @@ main:has([data-layout="wide"]) { max-width: min(100%, 2700px); }
 @keyframes qslide {
   from { opacity: 0; transform: translateX(calc(var(--qdir, 1) * 14px)); }
 }
+
+/* ---------------------------------------------------------------------------
+   Pets (src/components/characters/pet-sprite.tsx): one sheet per pet, one row per
+   animation and side, 64px frames at 12 fps. --row picks the row, --end is the row's
+   width; steps() and the duration are set inline per row.
+   --------------------------------------------------------------------------- */
+.sv-sheet { animation-name: sv-sheet; }
+@keyframes sv-sheet { from { transform: translate(0px, var(--row)); } to { transform: translate(var(--end), var(--row)); } }

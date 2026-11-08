@@ -1,7 +1,7 @@
 # Studyverse
 
 A cosy, competitive SDE-2 interview-preparation world for two partners: a dependency-aware curriculum, honest progress tracking,
-spaced revision, mock interviews, evidence-based readiness and a friendly topic-by-topic rivalry — with ten companion characters.
+spaced revision, mock interviews, evidence-based readiness and a friendly topic-by-topic rivalry — with ten pixel-art companion pets.
 
 Built with Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Supabase (Postgres, Auth, Realtime) · React Three Fiber · Vercel.
 
@@ -39,7 +39,7 @@ Google OAuth → Vercel).
 - [docs/AUTH.md](docs/AUTH.md) — Google configuration and the sign-in flow
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — routes, schema, security model, XP/mastery/revision/streak/readiness rules
 - [docs/CONTENT.md](docs/CONTENT.md) — adding topics, problems and videos
-- [docs/CHARACTERS.md](docs/CHARACTERS.md) — 2D character rigs, behaviour configs and actions, IP notes
+- [docs/CHARACTERS.md](docs/CHARACTERS.md) — the pixel pets, their sprite sheets, routine and licence (CC BY 4.0, credit Frakassets)
 - [docs/ASSESSMENTS.md](docs/ASSESSMENTS.md) — question bank formats, test modes, scoring integrity, spaced repetition and recommendations
 - [docs/TESTING.md](docs/TESTING.md) — unit, database (PGlite) and E2E tests
 
@@ -85,6 +85,6 @@ No deployment has been made and no OAuth provider has been configured by this co
 - LeetCode results are logged manually; there is no automatic LeetCode sync (no supported public API). The data model leaves room for an integration later.
 - Assessment questions are fixed per topic, so retakes can be memorised; mastery therefore also requires independent solves and a later spaced review.
 - Mock interview and checklist evidence is self-reported (partner reviews make mocks stronger evidence).
-- Characters are original hand-coded SVG illustrations (see docs/CHARACTERS.md for commissioning richer art). The franchise-inspired characters are fan depictions — see [docs/CHARACTERS.md](docs/CHARACTERS.md) before any public or commercial use.
+- The pets are the Frakassets Free Pets Pack (CC BY 4.0): keep the "Frakassets" credit visible. See [docs/CHARACTERS.md](docs/CHARACTERS.md).
 - Groups are exactly two people in this version.
 - Weekly boundaries use Monday 00:00 UTC; daily quests and streaks use each user's time zone.

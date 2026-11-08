@@ -28,7 +28,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <div className="relative">
           <div className="flex items-end gap-2">
             <CharacterSvg id="bunny" size={150} mood="happy" accessory="headphones" animated />
-            <CharacterSvg id="hamster_brown" size={110} mood="focus" accessory="glasses" />
+            <CharacterSvg id="hedgehog" size={110} mood="focus" accessory="glasses" />
             <CharacterSvg id="cat" size={130} mood="idle" accessory="scarf" animated />
           </div>
           <p className="mt-8 max-w-md font-display text-title-1 leading-snug text-ink">

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { NAV } from "@/components/shell/nav";
+import { NAV } from "@/components/shell/nav-items";
 import { PageHeader } from "@/components/ui/primitives";
 import { signOut } from "@/app/actions/activity";
 

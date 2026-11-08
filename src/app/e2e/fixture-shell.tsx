@@ -15,7 +15,7 @@ export async function assertFixturesEnabled() {
 export function FixtureShell({ children, pet = DEFAULT_PET }: { children: ReactNode; pet?: PetPrefs }) {
   return (
     <AppShell signOut={signOut} notices={[{ id: "due", text: "5 revisions are due", href: "/revision", tone: "you" }]}
-      profile={{ name: "Sample learner", avatarId: "hamster_white", accessory: null, tint: null, level: 7, levelPct: 46, xp: 1240, reducedMotion: false, pet }}>
+      profile={{ name: "Sample learner", avatarId: "hamster", accessory: null, tint: null, level: 7, levelPct: 46, xp: 1240, reducedMotion: false, pet }}>
       <p role="note" className="mb-5 rounded-xl bg-butter-100 px-3 py-2 text-footnote font-bold text-butter-700">Test fixture: sample data, not a real account.</p>
       {children}
     </AppShell>

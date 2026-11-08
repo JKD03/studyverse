@@ -33,7 +33,7 @@ describe("profiles and onboarding", () => {
   });
 
   it("rejects invalid avatars, names and locked cosmetics", async () => {
-    await expectError(t.rpc(ana, "choose_avatar", { p_avatar_id: "dragon" }), "invalid_avatar");
+    await expectError(t.rpc(ana, "choose_avatar", { p_avatar_id: "unicorn" }), "invalid_avatar");
     await expectError(t.rpc(ana, "save_profile_basics", { p_display_name: " ", p_language: "cpp" }), "invalid_display_name");
     await expectError(t.rpc(ana, "update_cosmetics", { p_accessory: "crown", p_tint: null }), "cosmetic_locked");
     await expect(t.rpc(ana, "update_cosmetics", { p_accessory: "bow", p_tint: null })).resolves.toMatchObject({ accessory: "bow" });

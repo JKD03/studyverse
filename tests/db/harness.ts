@@ -26,14 +26,26 @@ const SUPABASE_STUB = `
 
 export type TestDb = Awaited<ReturnType<typeof createTestDb>>;
 
-export async function createTestDb(options: { seed?: "fixture" | "full" } = {}) {
+/**
+ * A fresh database with every migration applied, then the full seed or the small fixture. With
+ * `before`, only migrations named before it run and nothing is seeded; `migrateRest()` applies the
+ * remaining ones (for testing a migration against data shaped by the earlier schema).
+ */
+export async function createTestDb(options: { seed?: "fixture" | "full" | "none"; before?: string } = {}) {
   const db = new PGlite();
   await db.exec(SUPABASE_STUB);
   const migrationsDir = path.join(root, "supabase/migrations");
-  for (const file of readdirSync(migrationsDir).filter((f) => f.endsWith(".sql")).sort()) {
+  const files = readdirSync(migrationsDir).filter((f) => f.endsWith(".sql")).sort();
+  const pending = options.before ? files.filter((f) => f >= options.before!) : [];
+  for (const file of files.filter((f) => !pending.includes(f))) {
     await db.exec(readFileSync(path.join(migrationsDir, file), "utf8"));
   }
-  if (options.seed === "full") {
+  async function migrateRest() {
+    for (const file of pending.splice(0)) await db.exec(readFileSync(path.join(migrationsDir, file), "utf8"));
+  }
+  if (options.seed === "none" || options.before) {
+    // Nothing seeded: the caller sets up the data it needs.
+  } else if (options.seed === "full") {
     const seed = path.join(root, "supabase/seed.sql");
     if (!existsSync(seed)) throw new Error("Run `npm run seed:generate` first");
     await db.exec(readFileSync(seed, "utf8"));
@@ -75,7 +87,7 @@ export async function createTestDb(options: { seed?: "fixture" | "full" } = {}) 
     return rows[0].result;
   }
 
-  return { db, admin, as, rpc, createUser };
+  return { db, admin, as, rpc, createUser, migrateRest };
 }
 
 export const USERS = {

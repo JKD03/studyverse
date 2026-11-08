@@ -1,0 +1,5 @@
+Pet sprites: Free Pets Pack by Frakassets — https://frakassets.itch.io/free-pets-pack
+Licence: Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/
+
+Changes: each <id>.png combines the pack's 64px scroller sheets (contact shadow at 20% opacity,
+outline_lit, outline_shine) into one image per animal.
