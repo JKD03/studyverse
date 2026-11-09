@@ -8,12 +8,23 @@ import { csBank } from "./cs";
 import { sweBank } from "./swe";
 import { projectsBank } from "./projects";
 import { interviewBank } from "./interview";
+import { dsaBankC } from "./dsa-c";
+import { dsaBankD } from "./dsa-d";
+import { dsaBankE } from "./dsa-e";
+import { dsaBankF } from "./dsa-f";
+import { hldBankB } from "./hld-b";
+import { lldBankB } from "./lld-b";
+import { dbBankB } from "./db-b";
+import { csBankB } from "./cs-b";
+import { sweBankB, projectsBankB, interviewBankB } from "./swe-b";
 
 /**
  * Extra assessment questions per topic, appended after each topic's original quiz. Question IDs
  * are positional, so add new questions at the END of a topic's list, never in the middle.
  */
-const banks: Record<string, QuizQuestion[]>[] = [dsaBankA, dsaBankB, hldBank, lldBank, dbBank, csBank, sweBank, projectsBank, interviewBank];
+const banks: Record<string, QuizQuestion[]>[] = [dsaBankA, dsaBankB, hldBank, lldBank, dbBank, csBank, sweBank, projectsBank, interviewBank,
+  // Second wave, appended after every original bank so existing positional IDs never move.
+  dsaBankC, dsaBankD, dsaBankE, dsaBankF, hldBankB, lldBankB, dbBankB, csBankB, sweBankB, projectsBankB, interviewBankB];
 
 export function withBank(tracks: TrackDef[]): TrackDef[] {
   const extra = new Map<string, QuizQuestion[]>();

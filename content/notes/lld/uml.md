@@ -1,3 +1,16 @@
+## The basics
+
+**UML** (Unified Modeling Language) is a standard visual notation for describing software. It defines over a dozen diagram types, but in practice, and in LLD interviews, two do almost all the work:
+
+| Diagram | Shows | Use it to |
+|---|---|---|
+| **Class diagram** | the static structure: classes, their fields and methods, and how they relate | agree on the model before coding |
+| **Sequence diagram** | one scenario as messages between objects over time | walk through a flow and check every object has what it needs |
+
+Others worth recognising: **activity diagrams** (flowcharts of a process), **state machine diagrams** (states and transitions, e.g. an order or elevator), **use case diagrams** (actors and what they can do), **component/deployment diagrams** (closer to system design).
+
+You don't need perfect notation on a whiteboard. You need a diagram that is **clear, consistent and matches the code you write**. Use the standard symbols where they help communication, and label anything ambiguous.
+
 ## Class diagrams in five minutes
 
 Each class is a box with three compartments: name, attributes, operations. Visibility: `+` public, `-` private, `#` protected.
@@ -13,6 +26,24 @@ Each class is a box with three compartments: name, attributes, operations. Visib
 └───────────────────────┘
 ```
 
+Conventions:
+
+- Interfaces are marked `«interface»`; abstract classes and methods are written in *italics* (or marked `{abstract}`).
+- Static members are underlined.
+- Attributes: `- name: Type`; operations: `+ method(param: Type): ReturnType`.
+- Enums are boxes marked `«enumeration»` listing their values.
+
+```text
+┌──────────────────────┐        ┌───────────────────────────┐
+│ «interface»          │        │ «enumeration»             │
+│ PricingStrategy      │        │ VehicleType               │
+├──────────────────────┤        ├───────────────────────────┤
+│ + price(t): Money    │        │ MOTORBIKE                 │
+└──────────────────────┘        │ CAR                       │
+                                │ TRUCK                     │
+                                └───────────────────────────┘
+```
+
 ## Relationships
 
 | Relationship | Notation | Meaning | Example |
@@ -25,6 +56,50 @@ Each class is a box with three compartments: name, attributes, operations. Visib
 | Dependency | dashed arrow | uses temporarily | `ReportService ┄> Clock` |
 
 Add **multiplicity** at line ends: `1`, `0..1`, `*`, `1..*`.
+
+How each relationship shows up in code:
+
+| Relationship | Typical code |
+|---|---|
+| Association | a field referencing another object (`Car driver;`) |
+| Aggregation | a collection of objects the owner didn't create and doesn't destroy (`List<Player> players` passed in) |
+| Composition | the owner creates and fully controls the parts (`order.addLine(...)` creates `OrderLine`s internally) |
+| Inheritance | `extends` / `: public Base` / `class Car(Vehicle)` |
+| Realisation | `implements Sender` / pure virtual base / `Protocol` |
+| Dependency | a method parameter or a local variable (`generate(report, clock)`) |
+
+The diamond always sits on the **whole**: `House ◆— Room` means a house is composed of rooms.
+
+Multiplicity examples:
+
+```text
+ParkingLot 1 ◆──── 1..* Floor          a lot has one or more floors; floors die with the lot
+Floor      1 ◆──── *    Spot           a floor has any number of spots
+Ticket     * ────── 1   Vehicle        many tickets over time can reference one vehicle
+Spot       1 ────── 0..1 Vehicle       a spot holds at most one vehicle at a time
+```
+
+## A complete small example
+
+```text
+               «interface»
+             PricingStrategy
+            + price(ticket): Money
+                 △        △
+       ┄┄┄┄┄┄┄┄┄┄┘        └┄┄┄┄┄┄┄┄┄┄┄┄┄
+  HourlyPricing                  FlatPricing
+
+ParkingLot 1 ◆── 1..* Floor 1 ◆── * Spot
+ParkingLot ──> PricingStrategy           (association: the lot uses a strategy)
+EntryGate ┄┄> SpotAllocator              (dependency)
+Ticket ── Vehicle, Ticket ── Spot
+
+        Vehicle (abstract)
+        △      △       △
+      Car  Motorbike  Truck
+```
+
+Reading it out loud: "A parking lot is made of floors, which are made of spots. Pricing is a strategy interface with hourly and flat implementations, injected into the lot. Tickets link a vehicle to a spot. Vehicles form a small hierarchy." That one sentence is the summary an interviewer wants.
 
 ## Sequence diagrams
 
@@ -39,15 +114,90 @@ Driver      EntryGate      SpotAllocator      TicketService
   │◀── ticket ┤                                     │
 ```
 
+Elements:
+
+- **Lifelines**: one vertical line per participant (an object or an actor), left to right in rough order of involvement.
+- **Messages**: solid arrows for calls; dashed arrows for returns (often omitted for brevity).
+- **Activation bars**: thin rectangles showing when a participant is busy handling a call.
+- **Fragments**: boxes labelled `alt` (if/else), `opt` (optional), `loop` around a group of messages.
+
+```text
+Rider        TripService        Matcher         DriverApp
+  │ request ──▶│                   │                │
+  │            │ findCandidates ──▶│                │
+  │            │◀── [d1, d2, d3] ──│                │
+  │            │ ┌ loop [until accepted or none left] ───────────┐
+  │            │ │ offer(trip) ───────────────────────────────▶ │
+  │            │ │◀────────────── accept / decline / timeout ── │
+  │            │ └───────────────────────────────────────────────┘
+  │◀ assigned ─┤                   │                │
+```
+
+Drawing the sequence often reveals missing pieces: "how does the gate know which spots are free?" means the allocator needs to be asked, which means it needs a data structure of free spots per type.
+
+## State machine diagrams
+
+When an object's behaviour depends on its status (orders, elevators, tickets, vending machines), draw its states and the events that move between them. It doubles as the specification for the State pattern or an enum-based transition table.
+
+```text
+          pay()           ship()           deliver()
+CREATED ───────▶ PAID ───────▶ SHIPPED ───────▶ DELIVERED
+   │              │
+   │ cancel()     │ cancel() / refund
+   ▼              ▼
+CANCELLED ◀───────┘
+```
+
+Every arrow not drawn is an illegal transition the code must reject.
+
+## From requirements to a class diagram
+
+1. Underline the **nouns** in the requirements → candidate classes (lot, floor, spot, vehicle, ticket, payment).
+2. Underline the **verbs** → candidate methods (park, unpark, pay, find spot).
+3. Drop nouns that are just attributes (a "spot number" is a field, not a class).
+4. Decide relationships and multiplicities.
+5. Mark the **axes of change** as interfaces (pricing, spot allocation, payment method).
+6. Walk the main use case as a sequence diagram; fix anything that doesn't work.
+
 ## Whiteboard tips
 
 - Start with nouns from the requirements → candidate classes. Verbs → methods.
 - Draw only the classes that matter for the flow you'll code.
 - Mark interfaces and strategy points explicitly — that's where extensibility lives.
 - Keep the diagram and code in sync; if you rename in code, rename on the board.
+- Write key fields and methods, not every getter.
+- Use plain arrows with labels when you forget a symbol; clarity beats notation.
+
+## Text-based diagrams
+
+In design documents, diagrams as text (PlantUML, Mermaid) can be versioned with the code and reviewed in pull requests:
+
+```text
+classDiagram
+  class ParkingLot { -floors: List~Floor~ +park(v) Ticket }
+  ParkingLot "1" *-- "1..*" Floor
+  Vehicle <|-- Car
+  PricingStrategy <|.. HourlyPricing
+```
+
+(That's Mermaid syntax: `*--` composition, `o--` aggregation, `<|--` inheritance, `<|..` realisation.)
+
+## Common mistakes
+
+- Drawing every class and getter; the diagram stops being readable.
+- Putting the composition diamond on the wrong end.
+- Inheritance where composition belongs (`Car extends Engine`).
+- A diagram that no longer matches the code you wrote.
+
+## Interview tips
+
+- Spend about 5 minutes on the class diagram, then code; return to it if the design changes.
+- Narrate the main flow with a quick sequence sketch.
+- Point at the interfaces and say what new requirement each one absorbs.
 
 ## Recap
 
 - Boxes with fields and methods; know the six relationships.
 - Composition ◆ owns lifetime; aggregation ◇ doesn't.
-- Use a sequence diagram to walk through the main flow.
+- Use a sequence diagram to walk through the main flow, and a state diagram for lifecycles.
+- Clarity and consistency with the code matter more than perfect notation.

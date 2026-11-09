@@ -489,14 +489,27 @@
 main:has([data-layout="wide"]) { max-width: min(100%, 2700px); }
 
 /* Reader highlights (CSS Custom Highlight API: painted without touching the DOM). */
-::highlight(sv-hl-yellow) { background-color: rgb(255 214 102 / 0.55); }
-::highlight(sv-hl-pink) { background-color: rgb(244 167 192 / 0.55); }
-::highlight(sv-hl-blue) { background-color: rgb(141 184 246 / 0.5); }
-::highlight(sv-hl-green) { background-color: rgb(167 226 198 / 0.6); }
-[data-theme="midnight"] ::highlight(sv-hl-yellow) { background-color: rgb(255 214 102 / 0.32); }
-[data-theme="midnight"] ::highlight(sv-hl-pink) { background-color: rgb(244 167 192 / 0.32); }
-[data-theme="midnight"] ::highlight(sv-hl-blue) { background-color: rgb(141 184 246 / 0.32); }
-[data-theme="midnight"] ::highlight(sv-hl-green) { background-color: rgb(167 226 198 / 0.3); }
+::highlight(sv-hl-yellow), ::highlight(sv-nb-yellow) { background-color: rgb(255 214 102 / 0.55); }
+::highlight(sv-hl-pink), ::highlight(sv-nb-pink) { background-color: rgb(244 167 192 / 0.55); }
+::highlight(sv-hl-blue), ::highlight(sv-nb-blue) { background-color: rgb(141 184 246 / 0.5); }
+::highlight(sv-hl-green), ::highlight(sv-nb-green) { background-color: rgb(167 226 198 / 0.6); }
+[data-theme="midnight"] ::highlight(sv-hl-yellow), [data-theme="midnight"] ::highlight(sv-nb-yellow) { background-color: rgb(255 214 102 / 0.32); }
+[data-theme="midnight"] ::highlight(sv-hl-pink), [data-theme="midnight"] ::highlight(sv-nb-pink) { background-color: rgb(244 167 192 / 0.32); }
+[data-theme="midnight"] ::highlight(sv-hl-blue), [data-theme="midnight"] ::highlight(sv-nb-blue) { background-color: rgb(141 184 246 / 0.32); }
+[data-theme="midnight"] ::highlight(sv-hl-green), [data-theme="midnight"] ::highlight(sv-nb-green) { background-color: rgb(167 226 198 / 0.3); }
+
+/* A highlight replayed in the notebook: the notes' own typography, a little tighter. */
+.sv-quote .prose-sv { font-size: 0.95rem; line-height: 1.65; }
+.sv-quote .prose-sv > :first-child, .sv-quote .prose-sv figure:first-child { margin-top: 0; }
+.sv-quote .prose-sv > :last-child, .sv-quote .prose-sv figure:last-child { margin-bottom: 0; }
+.sv-quote .prose-sv h3, .sv-quote .prose-sv h4 { margin-top: 0.4rem; }
+@supports not selector(::highlight(a)) {
+  .sv-quote { border-radius: 0.375rem; padding-inline: 0.25rem; }
+  .sv-quote[data-highlight-color="yellow"] { background-color: rgb(255 214 102 / 0.4); }
+  .sv-quote[data-highlight-color="pink"] { background-color: rgb(244 167 192 / 0.4); }
+  .sv-quote[data-highlight-color="blue"] { background-color: rgb(141 184 246 / 0.35); }
+  .sv-quote[data-highlight-color="green"] { background-color: rgb(167 226 198 / 0.45); }
+}
 
 /* Reading view typography for curriculum notes. */
 .prose-sv {

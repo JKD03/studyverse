@@ -1,3 +1,28 @@
+## The basics
+
+Suppose you must connect several towns with roads (or houses with cable, or computers with network links), every possible link has a cost, and you want *every* town reachable from every other for the least total cost. You don't need every link, just enough to connect everything, and you never want a loop, because a loop always contains a link you could drop.
+
+A set of edges that connects all V vertices with no cycles is a **spanning tree**; it always has exactly **V − 1 edges**. A **minimum spanning tree (MST)** is a spanning tree with the smallest total weight.
+
+```text
+graph:                         MST (total 1 + 2 + 4 = 7):
+A ──1── B                      A ──1── B
+│ ╲     │                              │
+5   3   2                              2
+│     ╲ │                              │
+D ──4── C                      D ──4── C
+
+edges: A–B 1, B–C 2, A–C 3, C–D 4, A–D 5
+A–C (3) and A–D (5) are left out: each would close a loop
+```
+
+The Kruskal section below traces how this tree is found.
+
+Two facts to remember:
+
+- An MST exists only for a **connected**, **undirected** graph. For a disconnected one, you get a minimum spanning *forest*.
+- The MST may not be unique (when weights tie), but its total weight is.
+
 ## What an MST is
 
 Given a connected, undirected, weighted graph, a **minimum spanning tree** connects every vertex using V − 1 edges with the smallest possible total weight. Applications: laying cable or pipe, clustering, approximating harder problems.
@@ -5,6 +30,10 @@ Given a connected, undirected, weighted graph, a **minimum spanning tree** conne
 ## The cut property (why greedy works)
 
 For any partition of the vertices into two sides, the lightest edge crossing the partition belongs to some MST. Both classic algorithms are just different ways of repeatedly applying this.
+
+Why: take an MST that *doesn't* use that lightest crossing edge e. Adding e creates a cycle, and that cycle must cross the partition somewhere else, through some edge f that is at least as heavy. Swap f for e: still a spanning tree, no heavier. So some MST contains e.
+
+The mirror image is the **cycle property**: the heaviest edge on any cycle is not needed (when weights are distinct, it's in no MST).
 
 ## Kruskal: sort edges, union greedily
 
@@ -21,7 +50,43 @@ def kruskal(n, edges):              # edges = [(w, u, v)]
     return total if used == n - 1 else None   # None ⇒ disconnected
 ```
 
+```cpp
+long long kruskal(int n, vector<array<int,3>> edges) {      // {w, u, v}
+    sort(edges.begin(), edges.end());
+    DSU dsu(n);
+    long long total = 0; int used = 0;
+    for (auto& [w, u, v] : edges)
+        if (dsu.unite(u, v)) { total += w; if (++used == n - 1) break; }
+    return used == n - 1 ? total : -1;
+}
+```
+
+```java
+long kruskal(int n, int[][] edges) {                          // {w, u, v}
+    Arrays.sort(edges, (a, b) -> Integer.compare(a[0], b[0]));
+    DSU dsu = new DSU(n);
+    long total = 0; int used = 0;
+    for (int[] e : edges)
+        if (dsu.union(e[1], e[2])) { total += e[0]; if (++used == n - 1) break; }
+    return used == n - 1 ? total : -1;
+}
+```
+
 O(E log E) for sorting; DSU operations are nearly constant.
+
+Trace:
+
+```text
+vertices A B C D, edges sorted by weight:
+A–B 1, B–C 2, A–C 3, C–D 4, A–D 5
+
+A–B 1: different groups → take   {A,B} {C} {D}       total 1
+B–C 2: different groups → take   {A,B,C} {D}         total 3
+A–C 3: same group (cycle) → skip
+C–D 4: different groups → take   {A,B,C,D}           total 7  (3 edges = V − 1, stop)
+```
+
+Each accepted edge is the lightest edge crossing the cut between its endpoint's group and the rest, so the cut property says it's safe.
 
 ## Prim: grow one tree
 
@@ -44,6 +109,8 @@ def prim(n, adj):                   # adj[u] = [(w, v)]
                 heapq.heappush(pq, (wv, v))
     return total
 ```
+
+Prim looks like Dijkstra, with one difference: the heap key is the **single edge weight** connecting to the tree, not the total distance from the start.
 
 ```cpp
 // O(V^2) Prim for dense graphs (e.g. all pairs of points)
@@ -83,6 +150,8 @@ int primDense(int[][] pts) {
 }
 ```
 
+Min Cost to Connect All Points is the classic dense case: n points, all n(n−1)/2 pairs are edges. Kruskal would sort ~n²/2 edges (O(n² log n)); the O(n²) Prim above avoids building the edge list at all.
+
 ## Which one?
 
 | Situation | Choose |
@@ -90,6 +159,7 @@ int primDense(int[][] pts) {
 | Edge list given, sparse graph | Kruskal |
 | Dense / complete graph (points on a plane) | Prim O(V²) |
 | Adjacency list, medium density | Prim with heap O(E log V) |
+| Edges arrive over time, need connectivity too | Kruskal (its DSU answers that) |
 
 ## Interview twists
 
@@ -97,14 +167,51 @@ int primDense(int[][] pts) {
 - **Two-person traversal** (Remove Max Number of Edges): add shared edges to both DSUs first, then each person's own edges; edges that fail to union are removable.
 - **Virtual node**: "build a well or connect to a neighbour" becomes an MST with a super-source connected to every house by its well cost.
 
+```python
+def min_cost_to_supply_water(n, wells, pipes):     # houses 1..n
+    edges = [(w, 0, i + 1) for i, w in enumerate(wells)]   # 0 = the virtual "water source"
+    edges += [(w, a, b) for a, b, w in pipes]
+    return kruskal(n + 1, edges)
+```
+
+The virtual node turns a "choose per vertex" cost into an ordinary edge, so the plain algorithm handles it.
+
+- **Clustering into k groups**: run Kruskal but stop when k components remain; the next edge you would add is the maximum possible minimum spacing between clusters (single-linkage clustering).
+- **Minimax path** (minimise the largest edge on a path between u and v): the path between them in the MST is optimal. So "minimum effort"-style questions can also be solved with Kruskal by adding edges in order until u and v connect.
+
+## Complexity
+
+| Algorithm | Time | Space |
+|---|---|---|
+| Kruskal | O(E log E) | O(V + E) |
+| Prim (binary heap) | O(E log V) | O(V + E) |
+| Prim (array, dense) | O(V²) | O(V) |
+
+## Going deeper
+
+- **Borůvka's algorithm**: every component simultaneously picks its cheapest outgoing edge; repeat. O(E log V), and it parallelises well.
+- **Second-best MST**: for each non-tree edge (u, v), adding it creates a cycle; removing the heaviest tree edge on the u–v path gives a candidate. With LCA + binary lifting this is O(E log V).
+- **Directed version (arborescence)**: Chu–Liu/Edmonds' algorithm. Greedy edge choice doesn't work there.
+- **Steiner trees** (connect only a subset of vertices, possibly through others) are NP-hard; the MST gives a 2-approximation.
+- **Euclidean MST** of points in the plane can be found in O(n log n) using the Delaunay triangulation.
+
 ## Common mistakes
 
 - Forgetting to check that the result spans all vertices (disconnected input).
 - Applying MST ideas to directed graphs (that's a different problem — arborescences).
 - Confusing MST with shortest-path trees; they're generally different.
+- Using total distance from the start as Prim's key (that's Dijkstra).
+- Overflowing an `int` total on large weights.
+
+## Interview tips
+
+- Say "connect everything at minimum total cost → MST", and name the cut property if asked why greedy works.
+- Choose Kruskal or Prim by density and say why.
+- Look for a virtual node when vertices have their own "standalone" cost.
 
 ## Recap
 
 - Cut property ⇒ greedy is optimal.
 - Kruskal = sort + DSU; Prim = grow with a heap (or O(V²) for dense).
 - V − 1 edges or the graph wasn't connected.
+- Virtual nodes and early stopping (clustering) extend the basic algorithm.

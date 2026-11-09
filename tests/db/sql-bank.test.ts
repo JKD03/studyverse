@@ -50,9 +50,52 @@ describe("SQL question bank answers", () => {
     expect(top.map((x) => x.name)).toEqual(["Asha", "Chen", "Dev"]);
   });
 
+  // Second-wave questions (content/bank/db-b.ts).
+  it("second-wave answers", async () => {
+    const n = async (sql: string) => Number(Object.values((await one(sql))[0])[0]);
+    const count = async (sql: string) => (await one(sql)).length;
+    // relational fundamentals
+    expect(await count(`select * from employees where dept_id is null`)).toBe(1);
+    expect(await count(`select * from employees where dept_id = null`)).toBe(0);
+    // joins
+    expect(await count(`select e.name from employees e join departments d on e.dept_id = d.id where d.name = 'Sales'`)).toBe(2);
+    expect(await count(`select e.name, d.name from employees e full outer join departments d on e.dept_id = d.id`)).toBe(6);
+    expect(await count(`select e.name, m.name as manager from employees e join employees m on e.manager_id = m.id`)).toBe(3);
+    expect(await one(`select m.name from employees e join employees m on e.manager_id = m.id where e.name = 'Ben'`)).toEqual([{ name: "Asha" }]);
+    expect(await count(`select e.name, d.name from employees e left join departments d on e.dept_id = d.id and d.name = 'Eng'`)).toBe(5);
+    expect(await count(`select e.name, d.name from employees e left join departments d on e.dept_id = d.id where d.name = 'Eng'`)).toBe(2);
+    expect(await count(`select d.name from departments d where not exists (select 1 from employees e where e.dept_id = d.id)`)).toBe(1);
+    expect(await count(`select e.name from employees e join employees m on e.manager_id = m.id where e.salary > m.salary`)).toBe(0);
+    expect(await count(`select d.name from departments d where exists (select 1 from employees e where e.dept_id = d.id)`)).toBe(2);
+    // aggregations
+    expect(await n(`select count(distinct dept_id) from employees`)).toBe(2);
+    expect(await n(`select sum(salary) from employees`)).toBe(470);
+    expect(await n(`select avg(salary) from employees`)).toBe(94);
+    expect(await count(`select dept_id, count(*) from employees group by dept_id`)).toBe(3);
+    expect(await one(`select d.name, sum(e.salary)::int s from employees e join departments d on e.dept_id = d.id group by d.name order by d.name`))
+      .toEqual([{ name: "Eng", s: 220 }, { name: "Sales", s: 180 }]);
+    expect(await count(`select dept_id, count(*) from employees group by dept_id having count(*) >= 2`)).toBe(2);
+    expect(await n(`select count(*) filter (where salary >= 100) from employees`)).toBe(2);
+    expect(await n(`select min(salary) from employees where dept_id is null`)).toBe(70);
+    expect(await n(`select count(*) from (select salary from employees group by salary) s`)).toBe(4);
+    // CTEs and window functions
+    const pick = async (sql: string, name: string) => Number((await one<Record<string, unknown>>(sql)).find((r) => r.name === name)?.v);
+    expect(await pick(`select name, row_number() over (order by salary desc, id) v from employees`, "Dev")).toBe(4);
+    expect(await pick(`select name, dense_rank() over (order by salary desc) v from employees`, "Chen")).toBe(3);
+    expect(await pick(`select name, sum(salary) over (order by id) v from employees`, "Chen")).toBe(310);
+    expect(await pick(`select name, lead(salary) over (order by id) v from employees`, "Chen")).toBe(90);
+    expect(await pick(`select name, avg(salary) over (partition by dept_id) v from employees`, "Ben")).toBe(110);
+    expect(await n(`with recursive reports as (select id from employees where manager_id = 1 union all select e.id from employees e join reports r on e.manager_id = r.id) select count(*) from reports`)).toBe(3);
+    expect(await pick(`select name, ntile(2) over (order by id) v from employees`, "Chen")).toBe(1);
+    expect(await pick(`select name, salary - lag(salary) over (order by id) v from employees`, "Dev")).toBe(0);
+    expect(await pick(`select name, sum(salary) over (order by salary) v from employees`, "Chen")).toBe(250);
+  });
+
   it("optimistic locking", async () => {
     await db.exec(`create table docs (id int primary key, body text, version int); insert into docs values (1, 'a', 4);`);
     const r = await db.query(`update docs set body = 'b', version = 5 where id = 1 and version = 3`);
     expect(r.affectedRows).toBe(0);
+    const ok = await db.query(`update docs set body = 'b', version = 5 where id = 1 and version = 4`);
+    expect(ok.affectedRows).toBe(1);
   });
 });

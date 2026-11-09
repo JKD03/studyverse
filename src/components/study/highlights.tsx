@@ -6,6 +6,7 @@ import { Button, cn, inputClass } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
 import { addMark, deleteMark, updateMark } from "@/app/actions/marks";
 import { MARK_COLORS, locate, makeAnchor, type MarkColor, type StudyMark } from "@/lib/marks";
+import { rangeToMarkdown } from "@/lib/selection-markdown";
 
 /**
  * Highlights for topic notes, composed from two parts that share state:
@@ -77,7 +78,7 @@ function rangeFor(root: Node, start: number, end: number): Range | null {
 
 export function HighlightArea({ children }: { children: ReactNode }) {
   const { topicId, available, marks, setMarks, area, ranges, bump } = useHighlights();
-  const [tool, setTool] = useState<{ x: number; y: number; start: number; end: number } | null>(null);
+  const [tool, setTool] = useState<{ x: number; y: number; start: number; end: number; md: string } | null>(null);
   const [editing, setEditing] = useState<{ x: number; y: number; id: string } | null>(null);
   const [noteDraft, setNoteDraft] = useState<string | null>(null);
   const tempId = useRef(0);
@@ -110,8 +111,11 @@ export function HighlightArea({ children }: { children: ReactNode }) {
     let t: ReturnType<typeof setTimeout>;
     const mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(paint, 60); });
     mo.observe(root, { childList: true, subtree: true, characterData: true });
-    return () => { mo.disconnect(); clearTimeout(t); if (supportsPaint()) for (const c of MARK_COLORS) CSS.highlights.delete(`sv-hl-${c}`); };
+    return () => { mo.disconnect(); clearTimeout(t); };
   }, [area, paint]);
+  // Unpaint only when the reader goes away. (Clearing in the effect above wiped every highlight
+  // right after each add or edit: its cleanup runs after the layout effect has repainted.)
+  useEffect(() => () => { if (supportsPaint()) for (const c of MARK_COLORS) CSS.highlights.delete(`sv-hl-${c}`); }, []);
 
   // Selection inside the notes → the toolbar, just above the selected text.
   useEffect(() => {
@@ -125,7 +129,9 @@ export function HighlightArea({ children }: { children: ReactNode }) {
         const rect = r.getBoundingClientRect();
         setEditing(null);
         setNoteDraft(null);
-        setTool({ x: rect.left + rect.width / 2, y: rect.top, start: offsetOf(root, r.startContainer, r.startOffset), end: offsetOf(root, r.endContainer, r.endOffset) });
+        let md = "";
+        try { md = rangeToMarkdown(r, root); } catch { /* formatting is a nicety; the plain quote still saves */ }
+        setTool({ x: rect.left + rect.width / 2, y: rect.top, start: offsetOf(root, r.startContainer, r.startOffset), end: offsetOf(root, r.endContainer, r.endOffset), md });
       }, 0);
     };
     document.addEventListener("pointerup", onUp);
@@ -139,17 +145,18 @@ export function HighlightArea({ children }: { children: ReactNode }) {
     const root = area.current;
     if (!tool || !root) return;
     const anchor = makeAnchor(root.textContent ?? "", tool.start, tool.end);
+    const quoteMd = tool.md || null;
     setTool(null);
     setNoteDraft(null);
     window.getSelection()?.removeAllRanges();
     if (!anchor) return;
     const temp: StudyMark = {
       id: `tmp-${++tempId.current}`, topic_id: topicId, kind: "highlight", quote: anchor.quote, prefix: anchor.prefix, suffix: anchor.suffix,
-      start_offset: anchor.start, color, resource_id: null, timestamp_seconds: null, note, created_at: "",
+      start_offset: anchor.start, color, resource_id: null, timestamp_seconds: null, note, created_at: "", quote_md: quoteMd,
     };
     setMarks((m) => [...m, temp]);
     start(async () => {
-      const r = await addMark({ kind: "highlight", topicId, quote: anchor.quote, prefix: anchor.prefix, suffix: anchor.suffix, start: anchor.start, color, note });
+      const r = await addMark({ kind: "highlight", topicId, quote: anchor.quote, prefix: anchor.prefix, suffix: anchor.suffix, start: anchor.start, color, note, quoteMd });
       if (!r.ok) { setMarks((m) => m.filter((x) => x.id !== temp.id)); toast({ kind: "error", title: "Couldn't save the highlight", body: r.error }); return; }
       setMarks((m) => m.map((x) => (x.id === temp.id ? r.data : x)));
     });

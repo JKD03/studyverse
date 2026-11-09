@@ -3,6 +3,8 @@ import { Clock, PlayCircle, StickyNote } from "lucide-react";
 import { Card, cn } from "@/components/ui/primitives";
 import { atTime, formatTimestamp, type MarkColor, type StudyMark } from "@/lib/marks";
 import type { Resource } from "@/lib/types";
+import { Markdown } from "@/components/markdown";
+import { PaintedQuote } from "./painted-quote";
 
 const BAR: Record<MarkColor, string> = { yellow: "bg-[#ffd666]", pink: "bg-[#f4a7c0]", blue: "bg-[#8db8f6]", green: "bg-[#a7e2c6]" };
 
@@ -27,7 +29,9 @@ export function TopicNotebook({ topic, marks, notes, resources, compact = false 
               <li key={m.id} className="flex gap-2.5 rounded-xl bg-surface-2/70 p-3">
                 <span aria-hidden className={cn("w-1 shrink-0 rounded-full", BAR[m.color])} />
                 <div className="min-w-0">
-                  <blockquote className="text-callout text-ink">{m.quote}</blockquote>
+                  <PaintedQuote color={m.color}>
+                    {m.quote_md ? <Markdown source={m.quote_md} /> : <p className="text-callout text-ink">{m.quote}</p>}
+                  </PaintedQuote>
                   {m.note && <p className="mt-1.5 text-footnote text-ink-soft"><StickyNote className="mr-1 inline size-3.5 text-primary-500" aria-hidden />{m.note}</p>}
                 </div>
               </li>

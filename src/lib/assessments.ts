@@ -63,11 +63,14 @@ export interface Assessment {
   alreadySubmitted?: boolean;
 }
 
+/** Questions the server draws per topic-scoped mode (see start_assessment); fewer only if the topic's pool is smaller. */
+export const TOPIC_MODE_SIZE = { quick: 5, topic: 15, mastery: 20 } as const;
+
 export const MODES: Record<AssessmentMode, { label: string; blurb: string; counts: boolean }> = {
   quick: { label: "Quick quiz", blurb: "5 questions with hints. Practice only, doesn't change your score.", counts: false },
-  topic: { label: "Topic test", blurb: "10–15 mixed questions, easy to hard. Counts towards completion.", counts: true },
+  topic: { label: "Topic test", blurb: "15 mixed questions, easy to hard. Counts towards completion.", counts: true },
   timed: { label: "Timed challenge", blurb: "Pick the length and the clock. The server keeps time.", counts: true },
-  mastery: { label: "Mastery test", blurb: "Up to 20 questions including written answers. 80%+ earns the mastery bonus.", counts: true },
+  mastery: { label: "Mastery test", blurb: "20 questions including written answers. 80%+ earns the mastery bonus.", counts: true },
   track: { label: "Track assessment", blurb: "Questions from every topic in a track.", counts: true },
   mixed: { label: "Mixed interview test", blurb: "Across all tracks, like a real interview loop.", counts: true },
   revision: { label: "Revision quiz", blurb: "Questions you missed, back on a spaced schedule.", counts: true },

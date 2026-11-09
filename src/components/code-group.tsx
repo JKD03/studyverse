@@ -24,7 +24,7 @@ export function CodeGroup({ blocks, preferred }: { blocks: CodeBlock[]; preferre
 
   return (
     <figure className="my-5 overflow-hidden rounded-2xl border border-line bg-[#2a2330] text-[#f6eef4] shadow-soft">
-      <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-white/[0.03] px-2 py-1.5">
+      <div data-chrome="" className="flex items-center justify-between gap-2 border-b border-white/10 bg-white/[0.03] px-2 py-1.5">
         <div role={tabbed ? "tablist" : undefined} className="flex gap-1 overflow-x-auto">
           {blocks.map((b, i) => (
             tabbed ? (
@@ -42,7 +42,7 @@ export function CodeGroup({ blocks, preferred }: { blocks: CodeBlock[]; preferre
           {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
         </button>
       </div>
-      <pre className="overflow-x-auto p-4 text-[0.84rem] leading-relaxed"><code className="font-mono">{block.code}</code></pre>
+      <pre data-lang={block.lang} className="overflow-x-auto p-4 text-[0.84rem] leading-relaxed"><code className="font-mono">{block.code}</code></pre>
     </figure>
   );
 }

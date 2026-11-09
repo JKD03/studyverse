@@ -1,3 +1,19 @@
+## The basics
+
+In a **project deep dive**, the interviewer picks something you've built (from your resume, or asks you to choose) and spends 20–45 minutes digging into it: what it does, how it's built, why you made the choices you made, what went wrong, and what you'd change. Some companies run it as a dedicated round; in others it's the first part of a hiring-manager or system design conversation.
+
+It's the round where you have the most control, because you choose the material. It's also where vague preparation shows most: interviewers ask follow-up after follow-up until they find the edge of your understanding.
+
+What it tests:
+
+| Signal | What they're checking |
+|---|---|
+| Depth | do you understand how your system really works, down to the parts you didn't write? |
+| Ownership | what did *you* decide, build and fix, as opposed to the team? |
+| Judgement | were your trade-offs reasonable for the constraints at the time? |
+| Impact | did it matter, and can you show it with numbers? |
+| Growth | what did you learn, and what would you do differently now? |
+
 ## Structure your story
 
 Prepare a 3–5 minute overview you can expand for 20–30 minutes:
@@ -10,6 +26,32 @@ Prepare a 3–5 minute overview you can expand for 20–30 minutes:
 6. **Results** — measurable outcomes with baselines.
 7. **Lessons** — what you'd do differently now.
 
+### An example opening (about two minutes)
+
+```text
+"I built the notification platform at a mid-size e-commerce company, about 4 million users.
+Before it, each team called email and SMS providers directly: duplicated code, no preferences,
+and a provider outage once silently dropped order confirmations for six hours.
+
+I was one of three engineers; I owned the delivery pipeline and the retry/idempotency design.
+Architecture: an API that accepts notification requests with idempotency keys, per-channel queues,
+and workers that rate-limit to each provider's quota. [draws it]
+
+Two hard parts: making retries safe without duplicate SMS, and handling campaign bursts of
+a million messages without starving password-reset codes.
+
+Result: delivery success went from ~97% to 99.6%, duplicates dropped to near zero, and four teams
+deleted their own integrations. If I did it again, I'd add per-tenant fairness from day one."
+```
+
+It gives context, scale, ownership, architecture, hard parts, results and a lesson, and it invites the follow-ups you've prepared for.
+
+## Choosing which project to present
+
+Pick the project with the most **technical decisions you personally made and can defend**, not necessarily the most famous one. Good signs: real users or real load, a non-trivial design choice, at least one production problem you debugged, and numbers. A well-understood personal project (like the guided project in the Projects track) beats a big team project where your part was small and fuzzy.
+
+Prepare two: interviewers sometimes ask for a second, or one may not fit the role.
+
 ## Questions you will get
 
 - "Walk me through the architecture." → draw it; trace one request.
@@ -21,6 +63,33 @@ Prepare a 3–5 minute overview you can expand for 20–30 minutes:
 
 Write a short answer to each for your top two projects.
 
+More probes to prepare for:
+
+- "What exactly did you do, versus the rest of the team?"
+- "How did you test it? How did you know it worked?"
+- "How is the data modelled? Show me the main tables or documents."
+- "What happens if [the database / the queue / a provider] is down?"
+- "How did you deploy it? How did you roll back a bad release?"
+- "How did you measure that improvement?"
+- "What did you disagree with someone about, and how was it resolved?"
+- "If you had to delete one component, which would it be?"
+
+### Answering "why X over Y"
+
+Use the same shape as an ADR: the **context and constraints at the time**, the **options**, the **criteria**, the **decision**, and its **consequences**. "We chose PostgreSQL over DynamoDB because the data was relational, we needed multi-row transactions for orders, the scale was moderate, and the team knew SQL; the cost was that we'd need to shard eventually, which we judged was years away." Acknowledging the cost is what makes it sound like a decision rather than a habit.
+
+### Answering "how would it scale 10×?"
+
+Start from real numbers, find the first bottleneck, and fix that one, rather than listing every scaling technique you know:
+
+```text
+today: 300 req/s peak, DB CPU 45%, one primary + one replica
+10×:   3 000 req/s → the primary hits CPU limits first (writes are 20% of traffic)
+step 1: move read-heavy endpoints to replicas, add caching for product pages (most reads)
+step 2: write load ~600/s is fine for one primary after query tuning; shard only if writes grow further
+watch: connection counts (add a pooler), queue consumer lag
+```
+
 ## Quantify honestly
 
 | Weak | Strong |
@@ -30,16 +99,35 @@ Write a short answer to each for your top two projects.
 
 If you don't know an exact number, give an honest approximation and say how you measured it. Never invent metrics; interviewers probe.
 
+Kinds of numbers worth knowing for your project: scale (users, requests per second, data size), performance (latency percentiles before and after), reliability (error rates, incidents, uptime), business outcomes (conversion, support tickets, cost), and delivery (how long it took, team size).
+
+## Handling what you don't know
+
+You'll eventually hit a question about a part someone else built. Say so plainly, then reason about it: "I didn't build the search indexing, but as I understand it, changes are streamed from the database to Elasticsearch; if I had to guess at the lag, I'd check the consumer's offset metrics." Honesty plus reasoning scores well; bluffing is usually detected by the next follow-up.
+
 ## SDE-2 signals
 
 Ownership beyond your tickets, influencing design decisions, handling ambiguity, mentoring, and operating what you built (on-call, monitoring, incidents).
+
+Concretely, stories that show you: proposed a design and got buy-in; changed a decision after data proved you wrong; owned an incident end to end; improved a team process (CI, code review, on-call runbooks); helped a junior engineer ship something; or pushed back on a requirement with a better alternative.
 
 ## Practise with your partner
 
 Present for five minutes, then let your partner interrupt with "why?" and "what if?" for twenty. Note every question you fumbled and prepare a better answer.
 
+Also practise drawing the architecture from memory in under five minutes, and explaining it to someone non-technical in one minute; both are surprisingly hard the first time.
+
+## Common mistakes
+
+- "We" for everything, so the interviewer can't tell what you did.
+- Listing technologies instead of explaining decisions.
+- No numbers, or numbers you can't explain.
+- Defensiveness about past choices instead of discussing their trade-offs.
+- Choosing a project you only partly understand.
+
 ## Recap
 
 - Context → role → architecture → hard parts → trade-offs → results → lessons.
-- Prepare answers to the standard follow-ups.
+- Prepare answers to the standard follow-ups; answer "why" with constraints, options and costs.
 - Quantify with honest baselines; show ownership.
+- When you don't know, say so and reason out loud.

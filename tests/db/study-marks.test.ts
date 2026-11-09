@@ -24,6 +24,13 @@ describe("study marks (highlights and saved videos)", () => {
     expect(updated).toBe("edited");
   });
 
+  it("keeps a highlight's formatting as Markdown, within a size limit", async () => {
+    const [{ quote_md }] = await t.as<{ quote_md: string }>(ana, `insert into public.study_marks (topic_id, kind, quote, quote_md)
+      values ('arrays', 'highlight', 'sorted array', 'a **sorted array**') returning quote_md`);
+    expect(quote_md).toBe("a **sorted array**");
+    await expect(t.as(ana, `insert into public.study_marks (topic_id, kind, quote, quote_md) values ('arrays', 'highlight', 'x', repeat('x', 8001))`)).rejects.toThrow();
+  });
+
   it("keeps marks private, even from your partner", async () => {
     await t.as(ana, `insert into public.study_marks (topic_id, kind, quote) values ('arrays', 'highlight', 'secret')`);
     expect(await t.as(ben, `select * from public.study_marks`)).toHaveLength(0);

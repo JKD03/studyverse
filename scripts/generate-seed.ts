@@ -43,8 +43,8 @@ function upsert(table: string, cols: string[], rows: unknown[][], conflict = "id
 // ---------------------------------------------------------------------------
 // Validation
 // ---------------------------------------------------------------------------
-/** Every topic needs a real assessment pool, not a token quiz. */
-const MIN_QUESTIONS = Number(process.env.MIN_QUESTIONS ?? 10);
+/** Every topic needs a real assessment pool: enough for a full 20-question mastery test. */
+const MIN_QUESTIONS = Number(process.env.MIN_QUESTIONS ?? 20);
 
 function validateQuestion(q: QuizQuestion, where: string) {
   const type = q.type ?? "single";
@@ -123,7 +123,8 @@ function notesFor(trackId: string, topic: TopicDef): string {
   }
   const md = readFileSync(file, "utf8").trim();
   if (md.length < 800) fail(`notes for ${topic.id} look too short (${md.length} chars)`);
-  if (/lorem ipsum|TODO|TBD/i.test(md)) fail(`placeholder text in notes for ${topic.id}`);
+  // Word boundaries so identifiers like mapToDouble in code samples don't trip it.
+  if (/lorem ipsum|\bTODO\b|\bTBD\b/i.test(md)) fail(`placeholder text in notes for ${topic.id}`);
   return md;
 }
 

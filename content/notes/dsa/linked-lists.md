@@ -1,3 +1,48 @@
+## The basics
+
+A **linked list** is a chain of **nodes**. Each node holds a value and a reference (pointer) to the next node. The list itself is just a reference to the first node, the **head**; the last node points to `null`.
+
+```python
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+```
+
+```cpp
+struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int v) : val(v), next(nullptr) {}
+};
+```
+
+```java
+class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int val) { this.val = val; }
+}
+```
+
+Unlike an array, the nodes can live anywhere in memory. You can't jump to the 5th element; you have to follow `next` five times. In exchange, once you're holding a node, inserting or removing next to it only changes a couple of pointers, with no shifting.
+
+| | Array | Linked list |
+|---|---|---|
+| Access by index | O(1) | O(n) |
+| Insert/delete at the front | O(n) | O(1) |
+| Insert/delete next to a node you hold | O(n) | O(1) |
+| Memory | compact, cache-friendly | an extra pointer per node, scattered |
+
+Traversal is the basic loop you'll write in every problem:
+
+```python
+node = head
+while node:
+    print(node.val)
+    node = node.next
+```
+
 ## Intuition
 
 A linked list stores elements in nodes that point to the next node. You trade O(1) random access for O(1) insertion/removal **once you hold the node**. Most interview problems are about rewiring pointers carefully.
@@ -6,6 +51,25 @@ A linked list stores elements in nodes that point to the next node. You trade O(
 head → [1] → [2] → [3] → null          singly linked
 null ← [1] ⇄ [2] ⇄ [3] → null          doubly linked
 ```
+
+Variants you should recognise:
+
+- **Singly linked**: `next` only. Most interview problems.
+- **Doubly linked**: `prev` and `next`. Removing a node you hold is O(1). Used in LRU caches and browser history.
+- **Circular**: the tail points back to the head. Round-robin scheduling, Josephus problem.
+
+### Inserting and deleting
+
+```text
+insert X after node A:      A → B        becomes   A → X → B
+  X.next = A.next           (first, so B isn't lost)
+  A.next = X
+
+delete the node after A:    A → X → B    becomes   A → B
+  A.next = A.next.next
+```
+
+Order matters: if you set `A.next = X` first, you've lost your only reference to B.
 
 ## Technique 1: the dummy head
 
@@ -21,6 +85,20 @@ def merge_two(a, b):
             tail.next, b = b, b.next
         tail = tail.next
     tail.next = a or b
+    return dummy.next
+```
+
+Remove all nodes with value `val` shows why the dummy helps: the first several nodes may all need deleting.
+
+```python
+def remove_elements(head, val):
+    dummy = ListNode(0, head)
+    prev = dummy
+    while prev.next:
+        if prev.next.val == val:
+            prev.next = prev.next.next     # skip it; don't advance prev
+        else:
+            prev = prev.next
     return dummy.next
 ```
 
@@ -64,15 +142,74 @@ ListNode reverseList(ListNode head) {
 }
 ```
 
+Tracing the reversal on a three-node list:
+
+```text
+prev=null  head=1 → 2 → 3
+step 1:  null ← 1    2 → 3        prev=1 head=2
+step 2:  null ← 1 ← 2    3        prev=2 head=3
+step 3:  null ← 1 ← 2 ← 3         prev=3 head=null  → return 3
+```
+
+The recursive version: reverse the rest, then make the next node point back at you.
+
+```python
+def reverse_rec(head):
+    if not head or not head.next:
+        return head
+    new_head = reverse_rec(head.next)
+    head.next.next = head
+    head.next = None
+    return new_head
+```
+
+It's elegant but uses O(n) stack, which can overflow on long lists.
+
+**Reverse a sublist (positions left..right)**: walk a `prev` pointer to just before `left`, then repeatedly move the node after the current one to the front of the sublist. One pass, O(1) space.
+
 **Reverse in k-groups**: check that k nodes remain, reverse exactly those, attach the tail to the result of processing the rest.
 
 ## Technique 3: gap pointers
 
 To remove the nth node from the end, move `fast` n steps ahead, then advance both until `fast` reaches the end — `slow` is just before the target.
 
+```python
+def remove_nth_from_end(head, n):
+    dummy = ListNode(0, head)
+    slow = fast = dummy
+    for _ in range(n + 1):        # gap of n + 1 so slow stops *before* the target
+        fast = fast.next
+    while fast:
+        slow, fast = slow.next, fast.next
+    slow.next = slow.next.next
+    return dummy.next
+```
+
+**Intersection of two lists**: walk pointer A through list A then list B, and pointer B through B then A. Both travel `lenA + lenB` steps, so they arrive at the intersection node at the same time (or both reach `null` if there isn't one).
+
 ## Technique 4: combine primitives
 
 Reorder List = find middle (fast/slow) + reverse second half + weave. Palindrome check = find middle + reverse + compare. Sort List = split at middle + merge sort.
+
+```python
+def reorder_list(head):            # L0 → Ln → L1 → Ln−1 → …
+    slow = fast = head
+    while fast and fast.next:
+        slow, fast = slow.next, fast.next.next
+    second = reverse(slow.next)
+    slow.next = None               # cut the list in two
+    first = head
+    while second:
+        a, b = first.next, second.next
+        first.next, second.next = second, a
+        first, second = a, b
+```
+
+**Add Two Numbers** (digits stored in reverse) is a merge-style walk with a carry: sum the two digits plus carry, create a node for `sum % 10`, carry `sum // 10`, and don't forget a final carry node.
+
+**Merge k sorted lists**: push each list's head into a min-heap, pop the smallest, push its successor: O(N log k). Pairwise divide-and-conquer merging is also O(N log k).
+
+**Copy List with Random Pointer**: either a hash map from old node → new node (O(n) space), or interleave copies (`A → A' → B → B'`), set `A'.random = A.random.next`, then unweave (O(1) extra space).
 
 ## Design: LRU cache
 
@@ -85,6 +222,41 @@ put(k, v): update or insert at front; if over capacity, remove tail and its map 
 
 Sentinel head and tail nodes in the doubly linked list remove all boundary checks. In Python, `OrderedDict.move_to_end` gives the same behaviour; in Java, `LinkedHashMap` with access order.
 
+```python
+class Node:
+    def __init__(self, k=0, v=0):
+        self.k, self.v, self.prev, self.next = k, v, None, None
+
+class LRUCache:
+    def __init__(self, capacity):
+        self.cap, self.map = capacity, {}
+        self.head, self.tail = Node(), Node()        # sentinels
+        self.head.next, self.tail.prev = self.tail, self.head
+
+    def _remove(self, n):
+        n.prev.next, n.next.prev = n.next, n.prev
+
+    def _push_front(self, n):
+        n.next, n.prev = self.head.next, self.head
+        self.head.next.prev = n
+        self.head.next = n
+
+    def get(self, k):
+        if k not in self.map: return -1
+        n = self.map[k]
+        self._remove(n); self._push_front(n)
+        return n.v
+
+    def put(self, k, v):
+        if k in self.map: self._remove(self.map[k])
+        n = self.map[k] = Node(k, v)
+        self._push_front(n)
+        if len(self.map) > self.cap:
+            lru = self.tail.prev
+            self._remove(lru)
+            del self.map[lru.k]
+```
+
 ## Complexity
 
 | Operation | Singly | Doubly |
@@ -92,20 +264,34 @@ Sentinel head and tail nodes in the doubly linked list remove all boundary check
 | Access kth | O(k) | O(k) |
 | Insert/delete after a known node | O(1) | O(1) |
 | Delete a known node | O(n) (need predecessor) | O(1) |
+| Search by value | O(n) | O(n) |
+
+## Going deeper
+
+- **Why linked lists are slow in practice.** Each `next` is likely a cache miss. Python lists, Java `ArrayList` and C++ `vector` beat linked lists for most workloads even when Big-O says otherwise. Linked structures win when you hold node references and splice often (LRU, free lists, adjacency lists).
+- **Deleting a node given only that node** (not the head): copy the next node's value into it and delete the next node instead. It fails for the tail, and it's a trick, not a real deletion; say so.
+- **Skip lists** add express lanes on top of a sorted linked list, giving O(log n) expected search. Redis uses them for sorted sets.
+- **XOR linked lists** store `prev XOR next` in one field to save memory: a curiosity, not something to use.
 
 ## Common mistakes
 
 - Losing the rest of the list by overwriting `next` before saving it.
 - Forgetting to set the new tail's `next` to null (creating cycles).
 - Not handling lists of length 0, 1 or 2.
+- Dereferencing `node.next.next` without checking `node.next` first.
+- Returning `head` instead of `dummy.next` after the head may have changed.
 
 ## Interview tips
 
 - Draw the pointers on the whiteboard before coding; narrate each rewiring.
 - Ask whether you may modify the input list.
+- Reach for a dummy node any time the head might change.
+- Many hard list problems are 2–3 easy primitives in a row; name them.
 
 ## Recap
 
 - Dummy heads remove edge cases; reversal is three pointers.
+- Save `next` before rewiring.
+- Gap pointers find the kth from the end in one pass.
 - Big problems are compositions of middle-finding, reversing and merging.
 - LRU = hash map + doubly linked list.

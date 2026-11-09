@@ -48,4 +48,11 @@ describe("timestamps and export", () => {
     expect(md).toContain("Note: remember");
     expect(md).toContain("- [Arrays video](https://x) at 2:05");
   });
+
+  it("exports a highlight with its formatting when it was saved", () => {
+    const m: StudyMark = { id: "1", topic_id: "arrays", kind: "highlight", quote: "Use it for sums on sorted input", quote_md: "Use it for:\n\n- **sums**\n- `sorted` input",
+      prefix: "", suffix: "", start_offset: 0, color: "pink", resource_id: null, timestamp_seconds: null, note: null, created_at: "" };
+    const md = notebookMarkdown([{ id: "arrays", title: "Arrays" }], [m], () => undefined);
+    expect(md).toContain("> Use it for:\n>\n> - **sums**\n> - `sorted` input");
+  });
 });

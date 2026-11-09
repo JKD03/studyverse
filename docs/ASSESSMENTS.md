@@ -8,7 +8,7 @@ Every topic's questions come from two places, compiled into `supabase/seed.sql` 
 - `content/bank/<track>.ts`, appended after it (see `content/bank/index.ts`).
 
 Question IDs are positional (`<topic>:q<n>`), so **only ever append** to a topic's list. `npm run seed:check` fails if any
-topic has fewer than 10 questions or if a question is malformed.
+topic has fewer than 20 questions (enough for a full mastery test) or if a question is malformed.
 
 | Format | Authoring helper | Graded how |
 |---|---|---|
@@ -31,9 +31,9 @@ auto-graded question in the generated seed with its stored key and checks it gra
 | Mode | Questions | Counts towards topic score | XP |
 |---|---|---|---|
 | Quick quiz | 5, hints shown | No (practice) | None |
-| Topic test | 10–15, at most 1 written | Yes | Pass and perfect bonuses, once per topic |
+| Topic test | 15 (10–20 allowed), at most 1 written | Yes | Pass and perfect bonuses, once per topic |
 | Timed challenge | 5–30, chosen limit | Yes, if topic-scoped | As topic test |
-| Mastery test | Up to 20, at most 2 written | Yes | `mastery_test` at 80%+, once per topic |
+| Mastery test | 20, at most 2 written | Yes | `mastery_test` at 80%+, once per topic |
 | Track assessment | 10–40 spread across the track | No | `track_test` at 70%+, once per track |
 | Mixed interview test | 10–30 across all tracks | No | `mixed_test` at 70%+, once per ISO week |
 | Revision quiz | Up to 20 due questions | No | `question_review` per due question answered correctly, once per review step |

@@ -1,3 +1,33 @@
+## The basics
+
+A **shortest path** problem asks for the cheapest route between vertices of a graph, where each edge has a **weight** (distance, time, cost, risk). Sat-navs, network routing protocols, flight search and game AI all solve versions of it.
+
+Three versions come up:
+
+| Version | Question | Typical algorithm |
+|---|---|---|
+| Single-source | cheapest path from s to every vertex | BFS, Dijkstra, Bellman–Ford |
+| Single-pair | cheapest path from s to t | the same, stopping early (or A\*) |
+| All-pairs | cheapest path between every pair | Floyd–Warshall, or run single-source from every vertex |
+
+Every algorithm here is built on one operation, **relaxation**: if going to v through u is cheaper than the best route to v known so far, update it.
+
+```text
+relax(u, v, w):
+    if dist[u] + w < dist[v]:
+        dist[v] = dist[u] + w
+        parent[v] = u           # remember how we got here, to rebuild the path
+```
+
+The algorithms differ only in *which* edges they relax and in what order.
+
+Why "fewest edges" isn't enough: with weights, a path with more edges can be cheaper.
+
+```text
+A —1— B —1— C          A → B → C costs 2
+ \__________5__/        A → C costs 5, despite being one edge
+```
+
 ## Choosing the algorithm
 
 | Graph | Algorithm | Complexity |
@@ -12,6 +42,8 @@
 ## Dijkstra
 
 Greedy: repeatedly settle the unsettled node with the smallest tentative distance. With non-negative weights, that distance can never improve later.
+
+Why it can't improve: any other route to that node must leave the settled region through some unsettled node whose tentative distance is already at least as large, and the remaining edges can only add non-negative cost. (A negative edge breaks exactly this argument.)
 
 ```python
 import heapq
@@ -63,6 +95,26 @@ long[] dijkstra(int n, List<List<int[]>> adj, int src) {
 }
 ```
 
+Trace on a small graph from A:
+
+```text
+edges: A→B 4, A→C 1, C→B 2, B→D 1, C→D 5
+
+pop (0, A): dist B=4, C=1           heap: (1,C) (4,B)
+pop (1, C): B = min(4, 1+2) = 3, D = 6    heap: (3,B) (4,B) (6,D)
+pop (3, B): D = min(6, 3+1) = 4     heap: (4,B) (4,D) (6,D)
+pop (4, B): stale (4 > 3), skip
+pop (4, D): settled
+pop (6, D): stale, skip
+final: A 0, C 1, B 3, D 4
+```
+
+The "stale entry" check replaces a decrease-key operation: rather than updating an entry in the heap, push a new one and ignore the old one when it surfaces.
+
+**Single target**: you can stop as soon as the target is popped; its distance is final at that point.
+
+**Network Delay Time** is plain Dijkstra: the answer is the maximum finite distance, or −1 if some node is unreachable.
+
 ### Dijkstra with a different cost
 
 Dijkstra works for any path cost that never decreases as the path grows:
@@ -72,9 +124,55 @@ Dijkstra works for any path cost that never decreases as the path grows:
 - **Maximum probability**: maximise the product (use a max-heap; probabilities ≤ 1 never increase).
 - **Count shortest paths**: on a strictly shorter distance reset `ways[v] = ways[u]`; on a tie add `ways[u]`.
 
+### Dijkstra on an expanded state
+
+When the cost depends on more than the vertex, put the extra information in the state: `(vertex, fuel_left)`, `(cell, keys_held)`, `(city, stops_used)`. Each state is a node in a bigger graph, and Dijkstra runs on that.
+
+## 0-1 BFS
+
+When every edge costs 0 or 1, a deque replaces the heap: push 0-cost neighbours to the front and 1-cost neighbours to the back. The deque stays sorted by distance, so it's Dijkstra in O(V + E).
+
+```python
+from collections import deque
+
+def zero_one_bfs(n, adj, src):          # adj[u] = [(v, w)] with w in {0, 1}
+    dist = [float("inf")] * n
+    dist[src] = 0
+    dq = deque([src])
+    while dq:
+        u = dq.popleft()
+        for v, w in adj[u]:
+            if dist[u] + w < dist[v]:
+                dist[v] = dist[u] + w
+                (dq.appendleft if w == 0 else dq.append)(v)
+    return dist
+```
+
+## Shortest paths in a DAG
+
+Process vertices in topological order and relax each vertex's outgoing edges once. Every predecessor is final before you use it, so it's correct even with **negative** weights, in O(V + E). Negate the weights to get the *longest* path (the critical path in project scheduling).
+
 ## Bellman–Ford
 
 Relax every edge V − 1 times. If an edge still relaxes on round V, there's a negative cycle. For "cheapest path with at most k stops", run exactly k + 1 rounds and relax from a **copy** of the previous round so a single round can't chain multiple edges.
+
+```python
+def cheapest_price(n, flights, src, dst, k):     # at most k stops = k + 1 edges
+    dist = [float("inf")] * n
+    dist[src] = 0
+    for _ in range(k + 1):
+        prev = dist[:]                           # this round uses only last round's values
+        for u, v, w in flights:
+            if prev[u] + w < dist[v]:
+                dist[v] = prev[u] + w
+    return dist[dst] if dist[dst] != float("inf") else -1
+```
+
+Why V − 1 rounds: a shortest path without cycles has at most V − 1 edges, and after round i every shortest path with at most i edges has been found.
+
+**Negative cycles**: if a negative cycle is reachable, "shortest" is undefined: you could loop forever and keep getting cheaper. Currency arbitrage detection is exactly this (edge weight = −log(exchange rate)).
+
+**SPFA** (queue-based Bellman–Ford, relaxing only from vertices whose distance changed) is often faster in practice but has the same worst case.
 
 ## Floyd–Warshall
 
@@ -87,14 +185,47 @@ for k in range(n):
 
 `k` must be the outer loop: after iteration k, paths may use intermediate nodes 0..k.
 
+Initialise `d[i][i] = 0`, `d[i][j] = w` for each edge, and infinity otherwise. After it finishes, a negative `d[i][i]` means i is on a negative cycle. Find the City With the Smallest Number of Neighbors at a Threshold Distance is a direct application. The same triple loop with booleans (`reach[i][j] |= reach[i][k] and reach[k][j]`) computes reachability (transitive closure), as in Course Schedule IV.
+
+## Rebuilding the path
+
+Store `parent[v] = u` whenever you relax `u → v`. To print the path to t, follow parents back to the source and reverse. For Floyd–Warshall, store `next[i][j]` (the first hop) and update it alongside `d`.
+
+## Complexity summary
+
+| Algorithm | Time | Space | Negative weights? |
+|---|---|---|---|
+| BFS | O(V + E) | O(V) | no weights |
+| 0-1 BFS | O(V + E) | O(V) | no |
+| DAG relaxation | O(V + E) | O(V) | yes |
+| Dijkstra (binary heap) | O((V + E) log V) | O(V + E) | no |
+| Bellman–Ford | O(V · E) | O(V) | yes, detects cycles |
+| Floyd–Warshall | O(V³) | O(V²) | yes, detects cycles |
+
+## Going deeper
+
+- **A\*** adds a heuristic `h(v)` estimating the remaining cost and orders the heap by `dist + h`. If h never overestimates, A\* is still optimal and explores far less. Grid games use Manhattan or Euclidean distance as h.
+- **Johnson's algorithm** reweights edges with one Bellman–Ford run so they become non-negative, then runs Dijkstra from every vertex: all pairs in O(V E log V), better than Floyd–Warshall on sparse graphs.
+- **Bidirectional Dijkstra** searches from both ends; road-routing engines add precomputation (contraction hierarchies) to answer continental queries in milliseconds.
+- **Dial's algorithm** uses an array of buckets indexed by distance when weights are small integers: O(V + E + max_distance).
+
 ## Common mistakes
 
 - Using Dijkstra with negative edges.
 - Not skipping stale heap entries (correct but slow), or using a visited set incorrectly with re-pushes.
 - Overflow: initialise with `LLONG_MAX` and guard additions, or use a large-but-safe INF.
+- In "at most k stops", relaxing from the current round's array instead of a copy, which lets one round use several edges.
+- Putting the `k` loop inside in Floyd–Warshall.
+
+## Interview tips
+
+- Ask about weights first: none, 0/1, non-negative, negative?
+- Say why Dijkstra's greedy choice is safe (no negative edges).
+- If the cost isn't a simple sum, check it's monotone before using Dijkstra.
 
 ## Recap
 
 - Match the algorithm to the weights and constraints.
+- Everything is relaxation in a clever order.
 - Dijkstra = greedy + heap + stale-entry skip; works for monotone path costs.
-- Bellman–Ford handles negatives and edge-count limits.
+- Bellman–Ford handles negatives and edge-count limits; Floyd–Warshall does all pairs for small V.

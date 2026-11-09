@@ -9,6 +9,8 @@ export interface StudyMark {
   topic_id: string;
   kind: "highlight" | "video";
   quote: string | null;
+  /** The selection as Markdown, so the notebook shows it formatted. Null for older highlights. */
+  quote_md?: string | null;
   prefix: string | null;
   suffix: string | null;
   start_offset: number | null;
@@ -80,6 +82,12 @@ export function parseTimestamp(input: string): number | null {
   return v.split(":").map(Number).reduce((acc, n) => acc * 60 + n, 0);
 }
 
+/** A highlight as a Markdown blockquote, keeping its formatting when it was saved with it. */
+function blockquote(m: StudyMark) {
+  if (m.quote_md) return m.quote_md.split("\n").map((l) => `> ${l}`.trimEnd()).join("\n");
+  return `> ${m.quote?.replace(/\n+/g, " ")}`;
+}
+
 /** The notebook as Markdown: highlights in reading order, then saved videos. */
 export function notebookMarkdown(topics: { id: string; title: string }[], marks: StudyMark[], videoTitle: (id: string) => { title: string; url: string } | undefined) {
   const out: string[] = ["# Study notebook", ""];
@@ -90,7 +98,7 @@ export function notebookMarkdown(topics: { id: string; title: string }[], marks:
     const hl = mine.filter((m) => m.kind === "highlight").sort((a, b) => (a.start_offset ?? 0) - (b.start_offset ?? 0));
     if (hl.length) {
       out.push("### Highlights", "");
-      for (const m of hl) out.push(`> ${m.quote?.replace(/\n+/g, " ")}`, ...(m.note ? ["", `Note: ${m.note}`] : []), "");
+      for (const m of hl) out.push(blockquote(m), ...(m.note ? ["", `Note: ${m.note}`] : []), "");
     }
     const vids = mine.filter((m) => m.kind === "video");
     if (vids.length) {

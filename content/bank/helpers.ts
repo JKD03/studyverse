@@ -33,3 +33,25 @@ export const ord = (d: Diff, q: string, steps: string[], why: string, extra: Ext
 /** Open answer (design, explanation, behavioural, code/SQL to write): self-reviewed against the rubric. */
 export const open = (d: Diff, q: string, rubric: string[], model: string, extra: Extra = {}): QuizQuestion =>
   ({ type: "open", difficulty: D[d], q, rubric, model, why: model, minutes: 10, ...extra });
+
+/** Accepted spellings for a Big-O answer: with or without O(…), spaces, `*`, or `log(n)` parentheses. */
+export function bigOForms(...exprs: string[]): string[] {
+  const out = new Set<string>();
+  for (const e of exprs) {
+    const bases = [e, e.replace(/\s+/g, ""), e.replace(/ \* /g, " "), e.replace(/log (\w)/g, "log$1"), e.replace(/log (\w)/g, "log($1)")];
+    for (const b of bases) for (const f of [b, `O(${b})`, `Θ(${b})`]) out.add(f);
+  }
+  return [...out];
+}
+
+/**
+ * Complexity from code: show a snippet and ask for the tightest bound as a short answer.
+ * `exprs` are the accepted bodies, e.g. "n log n" or "V + E"; common spellings are generated.
+ */
+export const cx = (d: Diff, q: string, code: string, exprs: string[], why: string, extra: Extra = {}): QuizQuestion =>
+  txt(d, `${q} Give the tightest Big-O (write powers as n^2 and logs as log n).`, bigOForms(...exprs), why,
+    { context: code.startsWith("```") ? code : "```python\n" + code.trim() + "\n```", kind: "complexity", minutes: 2, ...extra });
+
+/** Trace the code and type the number it returns or prints. */
+export const trace = (d: Diff, q: string, code: string, value: number, why: string, extra: Extra & { tolerance?: number } = {}): QuizQuestion =>
+  num(d, q, value, why, { context: code.startsWith("```") ? code : "```python\n" + code.trim() + "\n```", ...extra });

@@ -1,3 +1,11 @@
+## The basics
+
+A **trie** (pronounced "try", from re*trie*val), also called a **prefix tree**, is a tree for storing strings where each edge is one character. A word is spelled out by the path from the root to a node marked "end of word".
+
+Why not just a hash set of words? A hash set answers "is `apple` a word?" in O(L), but "is there any word starting with `app`?" means checking every word. A trie answers both in O(L), because all words sharing a prefix share the same path.
+
+Real uses: autocomplete in search boxes, spell checkers, IP routing tables (longest prefix match), and word games.
+
 ## Intuition
 
 A trie stores strings character by character along paths from the root. Words that share a prefix share nodes, so "does any word start with `app`?" costs O(length of the prefix), regardless of how many words are stored.
@@ -9,6 +17,12 @@ insert: app, apple, apt, bat
  │       └─ t*
  └─ b ─ a ─ t*                 * = end of word
 ```
+
+Each node holds:
+
+1. **Children**: a map (or array of 26) from character to child node.
+2. **An end-of-word flag** (or a count of words ending here, or the word itself).
+3. Optionally, **extra data**: how many words pass through this node (prefix counts), the top suggestions, an index.
 
 ## Implementation
 
@@ -82,6 +96,33 @@ class Trie {
 
 Arrays of 26 are fastest for lowercase letters; hash maps handle larger alphabets.
 
+Using `"$"` as the end marker in the Python version works because it can't collide with a lowercase letter; with arbitrary characters, use a small node class with an `end` field instead.
+
+### Counting words with a prefix
+
+Store `count` on every node you pass through during insert. "How many words start with `ap`?" is then the count at the end of the `ap` path: O(L), no traversal of the subtree.
+
+```python
+class CountTrie:
+    def __init__(self):
+        self.root = {"#": 0}
+    def insert(self, word):
+        node = self.root
+        for ch in word:
+            node = node.setdefault(ch, {"#": 0})
+            node["#"] += 1                 # words passing through here
+    def count_prefix(self, p):
+        node = self.root
+        for ch in p:
+            if ch not in node: return 0
+            node = node[ch]
+        return node["#"]
+```
+
+### Deleting a word
+
+Walk down to the word's last node and clear its end flag. Then, on the way back up, delete nodes that are no longer an end of any word *and* have no children. With prefix counts, decrement them along the path and drop any child whose count reaches 0.
+
 ## Applications
 
 - **Wildcard search** (`.` matches any letter): DFS into every child at a `.`.
@@ -90,18 +131,126 @@ Arrays of 26 are fastest for lowercase letters; hash maps handle larger alphabet
 - **Word Search II**: put all words in a trie; DFS the grid while descending the trie. Prune branches whose subtree has no remaining words. This replaces one DFS per word with a single shared search.
 - **Binary trie for XOR**: insert numbers bit by bit from the top. For each number, greedily walk to the opposite bit to maximise XOR — O(32) per query.
 
+### Wildcard search in full
+
+```python
+class WordDictionary:
+    def __init__(self):
+        self.root = {}
+    def add_word(self, w):
+        node = self.root
+        for c in w:
+            node = node.setdefault(c, {})
+        node["$"] = True
+    def search(self, w):
+        def dfs(node, i):
+            if i == len(w):
+                return "$" in node
+            c = w[i]
+            if c == ".":
+                return any(dfs(child, i + 1) for k, child in node.items() if k != "$")
+            return c in node and dfs(node[c], i + 1)
+        return dfs(self.root, 0)
+```
+
+The worst case is O(26^dots × L), but in practice the trie's shape keeps it small.
+
+### Word Search II, the key idea
+
+```python
+def find_words(board, words):
+    root = {}
+    for w in words:
+        node = root
+        for c in w:
+            node = node.setdefault(c, {})
+        node["$"] = w                          # store the word itself at its end
+    R, C, out = len(board), len(board[0]), []
+    def dfs(r, c, parent):
+        ch = board[r][c]
+        node = parent[ch]
+        if "$" in node:
+            out.append(node.pop("$"))          # found; pop so it isn't reported twice
+        board[r][c] = "#"
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < R and 0 <= nc < C and board[nr][nc] in node:
+                dfs(nr, nc, node)
+        board[r][c] = ch
+        if not node:
+            parent.pop(ch)                     # prune: nothing left below this node
+    for r in range(R):
+        for c in range(C):
+            if board[r][c] in root:
+                dfs(r, c, root)
+    return out
+```
+
+The pruning line (`parent.pop(ch)`) is what makes it fast on large boards: once every word under a branch has been found, the branch disappears.
+
+### Maximum XOR of two numbers
+
+```python
+def find_maximum_xor(nums):
+    root, best = {}, 0
+    for x in nums:
+        node = root
+        for b in range(31, -1, -1):            # insert x's bits, high to low
+            node = node.setdefault((x >> b) & 1, {})
+    for x in nums:
+        node, cur = root, 0
+        for b in range(31, -1, -1):
+            bit = (x >> b) & 1
+            want = 1 - bit                     # opposite bit gives a 1 in the XOR
+            if want in node:
+                cur |= 1 << b
+                node = node[want]
+            else:
+                node = node[bit]
+        best = max(best, cur)
+    return best
+```
+
+Greedy works because a 1 in a higher bit outweighs all lower bits combined.
+
+## Trie vs alternatives
+
+| Need | Best tool |
+|---|---|
+| Exact membership only | hash set |
+| Prefix queries, autocomplete | trie |
+| Sorted iteration with prefix ranges | sorted list + binary search (`bisect` on `prefix` and `prefix + '{'`) |
+| Many patterns searched in one text | Aho–Corasick (a trie with failure links) |
+| Substring queries on one big text | suffix array / suffix automaton |
+
 ## Complexity
 
 Insert/search: O(L) per word. Space: O(total characters × alphabet) in the worst case — tries trade memory for speed.
+
+## Going deeper
+
+- **Compressed tries (radix trees / Patricia tries)** merge chains of single-child nodes into one edge labelled with a string. They save a lot of memory and are used in routers and in some databases.
+- **Aho–Corasick** adds "failure links" (like KMP's failure function) to a trie of patterns, so a single pass over the text finds every occurrence of every pattern: O(text + patterns + matches).
+- **Suffix tries/trees** store every suffix of one string, so any substring query is a prefix query. Suffix arrays are the memory-efficient practical version.
+- **Ternary search trees** store one character per node with less/equal/greater children: less memory than 26-arrays, still prefix-friendly.
 
 ## Common mistakes
 
 - Forgetting the end-of-word marker (then `app` "exists" because `apple` does).
 - Not removing found words in Word Search II, producing duplicates.
 - Allocating a 26-array per node when the alphabet is Unicode.
+- Leaking memory in C++ (allocate nodes from a pool or use `unique_ptr`).
+- Confusing `search` (whole word) with `startsWith` (prefix).
+
+## Interview tips
+
+- Draw the trie for three or four words; it makes the structure obvious.
+- Say what each node stores and why (end flag, counts, top suggestions).
+- For Word Search II, mention the pruning; it's the difference between passing and timing out.
 
 ## Recap
 
 - Shared prefixes → shared paths; operations cost O(L).
 - Tries shine for prefix queries, autocomplete and multi-word grid search.
+- Store counts or suggestions on nodes for richer prefix queries.
 - Binary tries solve max-XOR greedily.

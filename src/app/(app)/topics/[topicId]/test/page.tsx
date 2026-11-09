@@ -6,7 +6,7 @@ import { db } from "@/lib/data/session";
 import { Badge, Card, EmptyState } from "@/components/ui/primitives";
 import { StartButton, TimedStart } from "@/components/assess/start-controls";
 import { shortDate } from "@/lib/format";
-import { MODES, TYPE_LABEL, formatDuration, type AssessmentMode, type QuestionType } from "@/lib/assessments";
+import { MODES, TOPIC_MODE_SIZE, TYPE_LABEL, formatDuration, type AssessmentMode, type QuestionType } from "@/lib/assessments";
 
 interface PoolRow { qtype: QuestionType; difficulty: "easy" | "medium" | "hard"; minutes: number }
 
@@ -42,11 +42,12 @@ export default async function TestPage({ params }: PageProps<"/topics/[topicId]/
 
   const byType = Object.entries(pool.reduce<Record<string, number>>((m, q) => ({ ...m, [q.qtype]: (m[q.qtype] ?? 0) + 1 }), {}));
   const byDiff = (["easy", "medium", "hard"] as const).map((d) => [d, pool.filter((q) => q.difficulty === d).length] as const);
-  const topicN = Math.min(12, pool.length);
-  const masteryN = Math.min(20, pool.length);
+  const quickN = Math.min(TOPIC_MODE_SIZE.quick, pool.length);
+  const topicN = Math.min(TOPIC_MODE_SIZE.topic, pool.length);
+  const masteryN = Math.min(TOPIC_MODE_SIZE.mastery, pool.length);
 
   const modes: { mode: AssessmentMode; n: number; minutes: number; note: string }[] = [
-    { mode: "quick", n: Math.min(5, pool.length), minutes: estimate(pool, 5, 0), note: "Hints available" },
+    { mode: "quick", n: quickN, minutes: estimate(pool, quickN, 0), note: "Hints available" },
     { mode: "topic", n: topicN, minutes: estimate(pool, topicN, 1), note: `${pass}%+ counts towards completion` },
     { mode: "mastery", n: masteryN, minutes: estimate(pool, masteryN, 2), note: `${master}%+ with reviews counts towards mastery` },
   ];
@@ -74,7 +75,10 @@ export default async function TestPage({ params }: PageProps<"/topics/[topicId]/
             <Card key={m.mode} className="flex flex-col">
               <p className="font-display text-title-3 font-semibold">{MODES[m.mode].label}</p>
               <p className="mt-1 flex-1 text-sm text-ink-soft">{MODES[m.mode].blurb}</p>
-              <p className="mt-3 text-xs font-bold text-muted">{m.n} questions · about {formatDuration(m.minutes)}</p>
+              <p className="mt-3 text-xs font-bold text-muted">
+                {m.n} questions · about {formatDuration(m.minutes)}
+                {m.n < TOPIC_MODE_SIZE[m.mode as keyof typeof TOPIC_MODE_SIZE] && <span className="font-normal"> (only {pool.length} in this topic&apos;s bank)</span>}
+              </p>
               <p className="text-xs text-muted">{m.note}</p>
               <StartButton mode={m.mode} topicId={topicId} variant={m.mode === "topic" ? "primary" : "secondary"} className="mt-4">
                 {m.mode === "quick" ? "Practise" : "Start"}

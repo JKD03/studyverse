@@ -12,6 +12,7 @@ const highlight = z.object({
   kind: z.literal("highlight"), topicId,
   quote: z.string().trim().min(1).max(2000), prefix: z.string().max(64), suffix: z.string().max(64),
   start: z.number().int().min(0), color: z.enum(MARK_COLORS), note: z.string().max(4000).nullable(),
+  quoteMd: z.string().max(8000).nullable().optional(),
 });
 const video = z.object({
   kind: z.literal("video"), topicId, resourceId: z.string().min(1).max(200),
@@ -34,10 +35,15 @@ export async function addMark(input: z.input<typeof newMark>): Promise<ActionRes
   if (!(await getUserId())) return { ok: false, error: friendlyError("not_authenticated") };
   const m = parsed.data;
   const row: Record<string, unknown> = m.kind === "highlight"
-    ? { topic_id: m.topicId, kind: m.kind, quote: m.quote, prefix: m.prefix, suffix: m.suffix, start_offset: m.start, color: m.color, note: m.note?.trim() || null }
+    ? { topic_id: m.topicId, kind: m.kind, quote: m.quote, prefix: m.prefix, suffix: m.suffix, start_offset: m.start, color: m.color, note: m.note?.trim() || null, quote_md: m.quoteMd?.trim() || null }
     : { topic_id: m.topicId, kind: m.kind, resource_id: m.resourceId, timestamp_seconds: m.timestamp, note: m.note?.trim() || null };
   const supabase = await db();
-  const { data, error } = await supabase.from("study_marks").insert(row).select("*").single();
+  let { data, error } = await supabase.from("study_marks").insert(row).select("*").single();
+  // Database without the highlight-format migration yet: keep the highlight, minus its formatting.
+  if (error && "quote_md" in row && /quote_md/.test(error.message ?? "")) {
+    delete row.quote_md;
+    ({ data, error } = await supabase.from("study_marks").insert(row).select("*").single());
+  }
   if (error) return { ok: false, error: explain(error) };
   refresh(m.topicId);
   return { ok: true, data: data as StudyMark };

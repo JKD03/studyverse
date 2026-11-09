@@ -1,4 +1,5 @@
 import { dsaProblems } from "./dsa-problems";
+import { dsaProblemsMore } from "./dsa-problems-more";
 import { dsaTrack, dsaTrackResources } from "./dsa";
 import { hldTrack, hldTrackResources } from "./hld";
 import { lldTrack, lldTrackResources, lldProblems } from "./lld";
@@ -21,7 +22,7 @@ export const trackResources: Record<string, Resource[]> = {
   swe: sweTrackResources,
 };
 
-export const problems: ProblemDef[] = [...dsaProblems, ...lldProblems, ...dbProblems, ...csProblems];
+export const problems: ProblemDef[] = [...dsaProblems, ...dsaProblemsMore, ...lldProblems, ...dbProblems, ...csProblems];
 
 export * from "./catalog";
 export * from "./types";
