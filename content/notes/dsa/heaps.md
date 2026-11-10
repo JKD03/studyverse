@@ -228,6 +228,40 @@ push/pop O(log n), peek O(1), heapify O(n). Searching for an arbitrary value or 
 - **Fibonacci and pairing heaps** have better amortised decrease-key, improving Dijkstra's theoretical bound to O(E + V log V); in practice binary heaps usually win.
 - **Quickselect vs heap**: for a one-off kth element, quickselect is O(n) average; a heap is better for streams or when k is small.
 
+## In depth: why buildHeap is O(n)
+
+Inserting n elements one by one costs O(n log n). Building bottom-up with sift-down is faster:
+
+```python
+def build_heap(a):
+    n = len(a)
+    for i in range(n // 2 - 1, -1, -1):   # last internal node down to the root
+        sift_down(a, i, n)
+
+def sift_down(a, i, n):
+    while True:
+        smallest, l, r = i, 2 * i + 1, 2 * i + 2
+        if l < n and a[l] < a[smallest]: smallest = l
+        if r < n and a[r] < a[smallest]: smallest = r
+        if smallest == i: return
+        a[i], a[smallest] = a[smallest], a[i]
+        i = smallest
+```
+
+The key is that sift-down's cost depends on a node's **height**, and most nodes are near the bottom. A heap with n nodes has at most ⌈n / 2^(h+1)⌉ nodes of height h, so the total work is
+
+Σₕ (n / 2^(h+1)) · h = (n/2) · Σₕ h / 2^h ≤ (n/2) · 2 = n.
+
+The series Σ h/2^h converges to 2, so buildHeap is O(n). Sift-up building, by contrast, does the most work on the many deep nodes and stays O(n log n).
+
+### Other heap facts worth knowing
+
+- **Heapsort**: build a max-heap, then repeatedly swap the root to the end and sift down. O(n log n) worst case, O(1) extra space, not stable, and slower than quicksort in practice because of poor cache locality.
+- **Decrease-key** needs to know where an element lives; keep a position map or use lazy deletion (push the new priority and skip stale entries when popped), which is what most Dijkstra implementations do.
+- **d-ary heaps** (each node has d children) make decrease-key cheaper and pops slightly costlier; d = 4 is common in practice.
+- **Fibonacci and pairing heaps** offer O(1) amortised decrease-key, giving Dijkstra O(E + V log V), but their constants are large.
+- Finding the k-th smallest of n elements is O(n) on average with quickselect and O(n + k log n) with buildHeap + k pops.
+
 ## Common mistakes
 
 - Using a max-heap when a size-k min-heap is needed (and vice versa).

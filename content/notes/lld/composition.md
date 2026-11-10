@@ -203,6 +203,57 @@ Rules a substitutable subtype must follow: accept at least everything the parent
 - **Composition in functional style**: passing functions as parameters (`sorted(items, key=…)`) is the lightest-weight form of the Strategy pattern.
 - **Object graphs** built by DI should be mostly acyclic; a cycle (A needs B, B needs A) usually means a missing abstraction or a responsibility in the wrong class.
 
+## In depth: composing systems from small parts
+
+### Composition patterns you'll use constantly
+
+- **Strategy**: inject the varying algorithm (`PricingStrategy`, `RetryPolicy`).
+- **Decorator**: wrap an object to add behaviour (`LoggingRepository(CachingRepository(SqlRepository()))`).
+- **Adapter**: wrap a third-party API in your own interface so it can be swapped and faked.
+- **Composite**: treat individual objects and groups uniformly (a `Folder` of `File`s and `Folder`s both implementing `size()`).
+
+### Dependency injection without a framework
+
+Construct the object graph in one place, the **composition root** (usually `main` or app startup), and pass dependencies into constructors everywhere else:
+
+```python
+from typing import Protocol
+
+class Clock(Protocol):
+    def now(self) -> float: ...
+
+class Notifier(Protocol):
+    def send(self, user_id: str, text: str) -> None: ...
+
+class ReminderService:
+    def __init__(self, clock: Clock, notifier: Notifier):
+        self._clock, self._notifier = clock, notifier
+
+    def remind_if_due(self, user_id, due_at):
+        if self._clock.now() >= due_at:
+            self._notifier.send(user_id, "Your task is due")
+
+# composition root
+# service = ReminderService(SystemClock(), EmailNotifier(smtp_client))
+# in tests: ReminderService(FakeClock(1000), RecordingNotifier())
+```
+
+Frameworks (Spring, Guice, Dagger, .NET's container) automate wiring and lifetimes, but the design principle is the same.
+
+### Lifetimes
+
+- **Transient**: a new instance per use (cheap, stateless helpers).
+- **Scoped**: one per request or unit of work (database session, request context).
+- **Singleton**: one per application (connection pools, configuration). A singleton that depends on a scoped object is a bug (it captures one request's object forever).
+
+### Interfaces: how big?
+
+Define interfaces where there's a real seam: an external system (payments, email, storage), a policy likely to vary, or a boundary you want to test in isolation. Interfaces with exactly one implementation and no test double are often noise; add them when the second implementation arrives.
+
+### Composition over inheritance, concretely
+
+A `Bird` hierarchy with `fly()` breaks for penguins. Model capabilities as components instead: a bird *has* a movement behaviour (`Flying`, `Swimming`, `Walking`), which can be combined and swapped at runtime. Game engines push this to the extreme with entity-component systems.
+
 ## Common mistakes
 
 - Inheriting to reuse a couple of helper methods ("utility base classes").

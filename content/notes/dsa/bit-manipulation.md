@@ -189,6 +189,53 @@ That's why bitmask DP (n ≤ 20) and "Maximum Product of Word Lengths" (each wor
 - **Bloom filters and hash sketches** use bit arrays to store set membership approximately in very little memory.
 - **Hardware**: `popcount`, `ctz` (count trailing zeros) and `clz` (count leading zeros) are single instructions on modern CPUs, which is why `__builtin_ctz` is the fastest way to find the lowest set bit's index.
 
+## In depth: bit tricks and why they work
+
+### Brian Kernighan's trick
+
+`x & (x − 1)` clears the lowest set bit. Subtracting 1 flips the lowest 1 to 0 and every 0 below it to 1, so AND-ing with the original wipes exactly that bit:
+
+    x       = 1011 0100
+    x - 1   = 1011 0011
+    x & x-1 = 1011 0000
+
+Counting set bits with it takes one iteration per *set* bit rather than one per bit position:
+
+```python
+def popcount(x):
+    count = 0
+    while x:
+        x &= x - 1
+        count += 1
+    return count
+```
+
+The same expression tests for a power of two: `x > 0 and x & (x - 1) == 0`.
+
+### Isolating the lowest set bit
+
+`x & -x` keeps only the lowest set bit. In two's complement, `-x = ~x + 1`: inverting flips every bit, and adding 1 ripples back up to the lowest set bit, so only that bit survives the AND. Fenwick trees step through indices with `i += i & -i` and `i -= i & -i`.
+
+### Two's complement in one paragraph
+
+An n-bit signed integer represents −x as 2ⁿ − x. That makes addition work the same for signed and unsigned values, gives one zero, and explains asymmetric ranges: 32-bit ints run from −2³¹ to 2³¹ − 1, so `abs(INT_MIN)` overflows. Python integers are unbounded, so emulating 32-bit behaviour needs masking with `0xFFFFFFFF` and converting values ≥ 2³¹ back to negatives.
+
+### A toolbox
+
+| Goal | Expression |
+| --- | --- |
+| Test bit k | `(x >> k) & 1` |
+| Set / clear / toggle bit k | `x \| 1 << k`, `x & ~(1 << k)`, `x ^ 1 << k` |
+| Lowest set bit | `x & -x` |
+| Clear lowest set bit | `x & (x - 1)` |
+| All submasks of m | `s = m; while s: …; s = (s - 1) & m` |
+| Swap without temp | `a ^= b; b ^= a; a ^= b` (clever, rarely worth it) |
+| Gray code of i | `i ^ (i >> 1)` |
+
+### XOR as a cancelling tool
+
+XOR is associative and commutative, `a ^ a = 0` and `a ^ 0 = a`. So XOR-ing a list cancels every value that appears an even number of times: Single Number, Missing Number (XOR indices and values) and finding two unique numbers (split on any set bit of their XOR). Prefix XORs answer "XOR of a subarray" in O(1), just like prefix sums.
+
 ## Common mistakes
 
 - Operator precedence: `x & 1 == 0` parses as `x & (1 == 0)` in C-family languages. Parenthesise.

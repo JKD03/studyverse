@@ -173,6 +173,59 @@ If the answer space is sorted pairs or the kth smallest of some implicit table (
 - **Parametric search.** In theory, any optimisation problem with a monotonic decision version can be solved this way; the decision version is often much easier to reason about.
 - **Watch the check's cost.** If `feasible` is O(n log n) and R is 10¹⁸, you do about 60 checks; fine. If `feasible` is O(n²), the total may not pass.
 
+## In depth: designing the feasibility check
+
+### The shape of the problem
+
+You're asked for the minimum (or maximum) value x such that something is achievable. If "achievable with x" implies "achievable with any larger x" (or smaller, for maximisation), the predicate is monotonic and you can binary search x. The whole difficulty is writing `feasible(x)` efficiently, usually greedily in O(n).
+
+```python
+def min_largest_split(nums, k):
+    def pieces_needed(limit):
+        pieces, cur = 1, 0
+        for x in nums:
+            if cur + x > limit:      # start a new piece greedily
+                pieces += 1
+                cur = 0
+            cur += x
+        return pieces
+
+    lo, hi = max(nums), sum(nums)    # tight, guaranteed bounds
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if pieces_needed(mid) <= k:
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
+```
+
+### Why the greedy check is optimal
+
+For "minimise the largest piece", packing each piece as full as possible never uses more pieces than any other split with the same limit: an exchange argument shows that moving an element from a later piece into an earlier one (when it fits) can't increase the count. Most feasibility checks rely on a similar "fill greedily" argument; say it out loud in interviews.
+
+### Choosing bounds
+
+- Lower bound: the smallest value that could possibly work (largest single item, 1, 0).
+- Upper bound: a value that *certainly* works (sum of everything, max element, max coordinate distance).
+- Tight bounds reduce iterations but aren't required for correctness; correct bounds are.
+
+### Counting checks
+
+Some problems ask for the k-th smallest value of an implicit sorted set: the k-th smallest pair distance, the k-th number in a multiplication table, the k-th smallest prime fraction. Binary search the value v and count how many elements are ≤ v (often with two pointers or a formula). The smallest v with count ≥ k is the answer, and it's guaranteed to be an actual element.
+
+### Real-valued answers
+
+Minimise Max Distance to Gas Station searches over real distances. Run a fixed number of iterations (e.g. 100) and return `hi`.
+
+### Complexity
+
+O(log(range) × cost of check). With range up to 10⁹ that's about 30 checks, so an O(n) check is fine and an O(n²) check usually isn't.
+
+### Problem ladder
+
+Core: Koko Eating Bananas, Capacity to Ship Packages Within D Days, Minimum Number of Days to Make m Bouquets, Find the Smallest Divisor Given a Threshold, Magnetic Force Between Two Balls, Minimum Time to Complete Trips. Advanced: Split Array Largest Sum, Find K-th Smallest Pair Distance, Kth Smallest Number in Multiplication Table, Minimize Max Distance to Gas Station, Maximum Running Time of N Computers, Swim in Rising Water.
+
 ## Common mistakes
 
 - Wrong lower bound (e.g., capacity 0 when a single package can't be split).

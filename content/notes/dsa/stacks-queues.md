@@ -211,6 +211,48 @@ Push/pop/peek are O(1) (amortised for dynamic arrays and the two-stack queue).
 - **Lock-free queues** for multi-threaded code use atomic compare-and-swap on head and tail indices.
 - **Deque as both**: a deque can serve as a stack and a queue at once, which is why Java recommends `ArrayDeque` for both.
 
+## In depth: ring buffers and deques
+
+A **ring buffer** (circular buffer) stores a fixed-capacity queue in an array, with indices that wrap around using modulo. It never moves elements, never allocates after creation, and is cache-friendly, which is why it's used in audio pipelines, network card queues, logging and the LMAX Disruptor.
+
+```python
+class RingBuffer:
+    def __init__(self, capacity):
+        self.buf = [None] * capacity
+        self.head = 0          # index of the oldest element
+        self.size = 0
+
+    def push(self, x):
+        if self.size == len(self.buf):
+            raise OverflowError("full")
+        self.buf[(self.head + self.size) % len(self.buf)] = x
+        self.size += 1
+
+    def pop(self):
+        if self.size == 0:
+            raise IndexError("empty")
+        x = self.buf[self.head]
+        self.buf[self.head] = None
+        self.head = (self.head + 1) % len(self.buf)
+        self.size -= 1
+        return x
+```
+
+Design choices:
+
+- **Full vs empty**: tracking `size` (as above) is clearest. Alternatively keep `head` and `tail` and leave one slot unused, so `head == tail` means empty and `(tail + 1) % n == head` means full.
+- **Overwrite policy**: logging and metrics buffers often overwrite the oldest entry when full instead of rejecting.
+- **Power-of-two capacity** lets you replace `% n` with `& (n − 1)`.
+- A **single-producer, single-consumer** ring buffer can be lock-free: the producer only writes `tail`, the consumer only writes `head`, and memory barriers order the reads and writes.
+
+### Deques
+
+Python's `collections.deque` is a doubly linked list of fixed-size blocks, giving O(1) appends and pops at both ends but O(n) indexing in the middle. Java's `ArrayDeque` is a growable ring buffer. Both are the right tool for BFS queues, sliding-window maxima and work-stealing schedulers. Never use `list.pop(0)` as a queue in Python: it shifts every element.
+
+### Amortised analysis of a queue from two stacks
+
+Push onto `in`; to pop, if `out` is empty, move everything from `in` to `out`, then pop `out`. One pop can cost O(n), but each element moves from `in` to `out` exactly once, so any sequence of m operations costs O(m) in total: **amortised O(1)** per operation. The same accounting argument explains dynamic array appends and monotonic stacks.
+
 ## Common mistakes
 
 - Popping from an empty stack — check first.

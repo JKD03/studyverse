@@ -145,6 +145,40 @@ The famous example is the Mars Pathfinder lander (1997), which kept resetting be
 - **Containers and cgroups**: Kubernetes CPU limits are enforced by the scheduler with quotas per period; a container hitting its limit is **throttled**, which shows up as latency spikes even when the machine is idle.
 - **Tail latency**: a request that becomes runnable just after its thread was descheduled may wait a whole quantum; reducing thread oversubscription often lowers p99 latency more than faster code does.
 
+## In depth: real schedulers
+
+### Classic algorithms in one table
+
+| Algorithm | Preemptive | Strength | Weakness |
+| --- | --- | --- | --- |
+| FCFS | no | simple | convoy effect |
+| SJF / SRTF | no / yes | optimal average wait | needs burst estimates, starves long jobs |
+| Round robin | yes | fair, good response | context-switch overhead if quantum is small |
+| Priority | either | importance-aware | starvation (fix with aging) |
+| Multilevel feedback queue | yes | favours interactive jobs adaptively | tuning |
+
+SJF needs burst lengths, so real systems estimate them with an exponential average: `τₙ₊₁ = α·tₙ + (1 − α)·τₙ`.
+
+### Linux CFS and EEVDF
+
+CFS gives each runnable task a **virtual runtime** that advances more slowly for higher-weight (lower `nice`) tasks, keeps tasks in a red-black tree ordered by vruntime, and always runs the leftmost (least served) task. Since Linux 6.6, EEVDF replaces it, adding deadlines so latency-sensitive tasks get scheduled sooner while keeping fairness. Real-time classes (`SCHED_FIFO`, `SCHED_RR`) run before normal tasks.
+
+### Context switches
+
+Saving and restoring registers takes microseconds, but the hidden costs are larger: cold CPU caches and TLB flushes (for process switches). High context-switch rates (`vmstat`'s `cs` column) usually mean too many threads contending.
+
+### Multicore scheduling
+
+Per-CPU run queues avoid a global lock; load balancing migrates tasks between cores; **CPU affinity** pins tasks for cache locality; NUMA awareness keeps tasks near their memory. Containers are limited with cgroups CPU quotas, and hitting the quota causes **throttling**: latency spikes even at low average CPU usage.
+
+### Priority inversion
+
+A high-priority task waits on a lock held by a low-priority task, which is preempted by a medium-priority task, so the high-priority task waits indefinitely (the Mars Pathfinder bug). **Priority inheritance** temporarily raises the lock holder's priority.
+
+### Reading load
+
+`load average` counts runnable tasks *plus* tasks in uninterruptible sleep (usually disk I/O) averaged over 1, 5 and 15 minutes. A load of 8 on an 8-core machine is full but fine; 40 means work is waiting.
+
 ## Common mistakes
 
 - Mixing up waiting, turnaround and response time in calculations.

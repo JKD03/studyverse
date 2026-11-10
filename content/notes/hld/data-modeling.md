@@ -139,6 +139,47 @@ conversations_by_user
 - **Change data capture (CDC)** streams the database's write-ahead log (via Debezium or similar) into Kafka, so caches, search indexes and warehouses stay in sync without dual writes from the application.
 - **Multi-tenancy**: a `tenant_id` on every row (shared tables), schema per tenant, or database per tenant; it's a trade-off between isolation, cost and operational effort.
 
+## In depth: picking storage by access pattern
+
+### Start from queries
+
+List every read and write with its frequency and latency budget, e.g.:
+
+- "Get the 20 latest messages in a conversation" (10 000/s, p99 < 50 ms).
+- "Post a message" (2 000/s).
+- "Search messages by keyword" (50/s, p99 < 1 s).
+
+Each line points at a store: a wide-column table partitioned by `conversation_id` and clustered by time for the first two, a search index fed asynchronously for the third.
+
+### The main families
+
+| Store | Strengths | Weak at | Examples |
+| --- | --- | --- | --- |
+| Relational | joins, transactions, constraints, ad-hoc queries | horizontal write scaling | Postgres, MySQL |
+| Key-value | O(1) lookups at huge scale | queries beyond the key | DynamoDB, Redis |
+| Wide-column | high write throughput, time-ordered partitions | joins, ad-hoc queries | Cassandra, Bigtable |
+| Document | flexible nested records read as a unit | cross-document transactions (historically) | MongoDB |
+| Search | full-text, ranking, facets | being the source of truth | Elasticsearch, OpenSearch |
+| Graph | multi-hop traversals | bulk analytics | Neo4j |
+| Time-series | append-heavy metrics, downsampling | random updates | TimescaleDB, Prometheus |
+| Object storage | cheap durable blobs | low-latency small reads | S3, GCS |
+| Columnar warehouse | analytics scans | point updates | BigQuery, Snowflake |
+
+### Keys decide scalability
+
+- A partition key must spread **load**, not just data. `user_id` spreads well; `country` or `date` creates hot partitions.
+- Add a bucket suffix for hot keys (`post_id#0..15`) and merge on read.
+- In DynamoDB-style stores, a **single-table design** uses composite keys (`PK = USER#42`, `SK = ORDER#2025-01-01#991`) so one query returns an entity and its children in order.
+- Time-sortable IDs (Snowflake, ULID, UUIDv7) keep B-tree inserts at the right edge of the index and let you sort by ID instead of a separate timestamp.
+
+### Consistency across stores
+
+When the same data lives in several stores (DB + cache + search index), write to one source of truth and propagate changes asynchronously: a transactional outbox or change data capture (Debezium reading the DB's log) into a queue that updates the others. Never dual-write from the app without a recovery plan; one of the writes will eventually fail.
+
+### Schema evolution
+
+Add columns as nullable or with constant defaults, backfill in batches, then add constraints. Rename by adding a new column and migrating, never in place, while old code is still running.
+
 ## Common mistakes
 
 - Choosing a database by popularity instead of access patterns.

@@ -125,6 +125,34 @@ Other follow-ups that pay off:
 
 Start after you've studied the HLD fundamentals and a few case studies. One design mock per week is plenty early on; rotate prompts so you see every case-study family at least twice, and rotate interviewers so you face different styles.
 
+## In depth: practising system design
+
+### Mock format
+
+45–60 minutes with an interviewer who plays a product manager at first (answering requirement questions) and then pushes on depth and failure. Use a whiteboard tool (Excalidraw) and keep the diagram updated as the design evolves.
+
+### Rubric
+
+- **Requirements and scope**: functional and non-functional, explicit non-goals.
+- **Estimation**: numbers that inform decisions.
+- **High-level design**: complete request path, sensible components.
+- **Data**: model, storage choice and partitioning tied to access patterns.
+- **Deep dives**: correctness and scale of the hardest parts.
+- **Trade-offs and failure handling**: named, justified.
+- **Communication**: structured, checks in, adapts to the interviewer.
+
+### Common feedback and fixes
+
+- *Too long on requirements* → time-box to 5–8 minutes.
+- *Generic boxes* → say what each component stores and why.
+- *No numbers* → estimate QPS and storage even roughly.
+- *Ignored failures* → for each component ask "what if this dies or is slow?".
+- *Buzzword technology choices* → tie every choice to a requirement and name an alternative.
+
+### Building depth
+
+After each mock, read how a real company solved a similar problem (engineering blogs from Discord, Uber, Netflix, Slack, Stripe), and redo the design with what you learned. Keep a personal library of building blocks you can explain deeply: caching strategies, sharding schemes, queues, consensus, rate limiting, ID generation, search indexing.
+
 ## Recap
 
 - Interviewer drives deep dives and pushback; candidate drives the structure.

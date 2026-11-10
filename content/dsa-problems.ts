@@ -52,7 +52,7 @@ export const dsaProblems: ProblemDef[] = [
     ["h-index", "H-Index", "M", "sort then scan", 15, "core", "After sorting descending, h is the last index i with citations[i] ≥ i+1."],
     ["reverse-pairs", "Reverse Pairs", "H", "merge-sort counting", 40, "advanced", "During merge, count pairs across halves before merging them."],
     ["count-of-smaller-numbers-after-self", "Count of Smaller Numbers After Self", "H", "merge sort with indices", 45, "extension", "Merge sort (index, value) pairs; count right-side elements that jump left."],
-    ["maximum-gap", "Maximum Gap", "H", "bucket / pigeonhole", 40, "extension", "With n−1 buckets of width (max−min)/(n−1), the gap is between buckets."],
+    ["maximum-gap", "Maximum Gap", "M", "bucket / pigeonhole", 40, "extension", "With n−1 buckets of width (max−min)/(n−1), the gap is between buckets."],
   ]),
   ...problemsFor("two-pointers", [
     ["valid-palindrome", "Valid Palindrome", "E", "converging pointers", 10, "foundation", "Skip non-alphanumerics from both ends; compare lowercase."],

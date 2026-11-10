@@ -8,7 +8,7 @@ import { getAttempts } from "@/lib/data/progress";
 import { Badge, Card, CardTitle, DifficultyBadge, buttonClass } from "@/components/ui/primitives";
 import { AttemptStatus } from "@/components/attempt-status";
 import { NotesPanel } from "@/components/notes-panel";
-import { shortDate } from "@/lib/format";
+import { platformLabel, shortDate } from "@/lib/format";
 import { AttemptForm } from "./attempt-form";
 import { HintReveal } from "./hint-reveal";
 import type { RevisionItem, UserNote } from "@/lib/types";
@@ -59,7 +59,7 @@ export default async function ProblemPage({ params, searchParams }: PageProps<"/
           </div>
         </div>
         <a href={problem.url} target="_blank" rel="noopener noreferrer" className={buttonClass("primary", "lg")}>
-          Open on LeetCode <ExternalLink className="size-4" />
+          Open on {platformLabel(problem.platform)} <ExternalLink className="size-4" />
         </a>
       </header>
 
@@ -78,7 +78,7 @@ export default async function ProblemPage({ params, searchParams }: PageProps<"/
           </Card>
           <Card>
             <CardTitle>Your attempt history</CardTitle>
-            {attempts.length === 0 ? <p className="text-sm text-muted">No attempts yet. Read the problem on LeetCode, try it, then log how it went.</p> : (
+            {attempts.length === 0 ? <p className="text-sm text-muted">No attempts yet. Read the problem on {platformLabel(problem.platform)}, try it, then log how it went.</p> : (
               <ul className="divide-y divide-line">
                 {attempts.map((a) => (
                   <li key={a.id} className="py-3 text-sm">

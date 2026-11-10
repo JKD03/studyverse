@@ -175,6 +175,56 @@ Every concurrent operation needs a way to stop: a timeout on each network call, 
 - **Structured concurrency** (Python `TaskGroup`, Java `StructuredTaskScope`, Kotlin scopes) ties child tasks to a parent's lifetime, so failures and cancellations propagate and no task leaks.
 - **Reactive streams** (RxJava, Reactor) model asynchronous data flows with back-pressure.
 
+## In depth: choosing a concurrency model
+
+### Workload first
+
+- **CPU-bound**: parallelism across cores (processes in Python, threads elsewhere). More threads than cores just adds switching.
+- **I/O-bound**: concurrency without many threads: async I/O, event loops, or cheap green threads, because work is mostly waiting.
+- **Mixed**: an async front end with a bounded worker pool for CPU-heavy steps.
+
+### Amdahl and Gustafson
+
+Amdahl: with a fraction p parallelisable, speedup on n cores is `1 / ((1 − p) + p / n)`, capped at `1 / (1 − p)`. Even 5% serial work limits you to 20×. Gustafson notes that bigger problems often have larger parallel parts, so scaled speedup can grow with n. Contention, synchronisation and memory bandwidth reduce real speedups further.
+
+### Async I/O in Python
+
+```python
+import asyncio
+
+async def fetch(session_id, delay):
+    await asyncio.sleep(delay)             # stands in for a network call
+    return f"{session_id} done"
+
+async def main():
+    sem = asyncio.Semaphore(10)            # bound concurrency
+    async def guarded(i):
+        async with sem:
+            return await asyncio.wait_for(fetch(i, 0.1), timeout=2)
+    results = await asyncio.gather(*(guarded(i) for i in range(100)), return_exceptions=True)
+    return results
+
+# asyncio.run(main())
+```
+
+Never call blocking functions inside a coroutine; use `asyncio.to_thread` or an executor. Bound concurrency with semaphores so you don't open 10 000 connections at once.
+
+### Structured concurrency and cancellation
+
+Child tasks should not outlive their parent scope (Python `TaskGroup`, Kotlin coroutine scopes, Java's structured concurrency): if one fails, siblings are cancelled and the error propagates. Cancellation must be cooperative and clean up resources.
+
+### Message passing vs shared memory
+
+Go channels and actors (Erlang, Akka) pass ownership of data between tasks, avoiding most locks; shared memory with locks is faster for some workloads but easier to get wrong. Either way, bound your queues to get backpressure.
+
+### Performance pitfalls
+
+False sharing (independent variables on one cache line), lock convoys, thundering herds on wakeups, and oversubscription. Profile with lock contention tools and per-thread CPU views before adding more threads.
+
+### Practice
+
+LeetCode concurrency problems: Print in Order, Print FooBar Alternately, Print Zero Even Odd, Building H2O, Fizz Buzz Multithreaded, The Dining Philosophers, Design Bounded Blocking Queue, Web Crawler Multithreaded.
+
 ## Recap
 
 - Pick the model by workload: CPU → threads/processes; I/O → async or green threads.

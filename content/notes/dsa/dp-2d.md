@@ -227,6 +227,55 @@ O(m · n) time for an m × n table; O(min(m, n)) space when one row suffices. Kn
 - **Myers' diff algorithm** (used by `git diff`) finds a shortest edit script in O((m + n) · D), fast when the files are similar (D = number of differences).
 - **LCS of two permutations** reduces to LIS and runs in O(n log n).
 
+## In depth: grid, string and knapsack tables
+
+### Grid DP
+
+`dp[r][c]` depends on its top and left neighbours (Unique Paths, Minimum Path Sum). When a problem's constraint looks *forward* (Dungeon Game: health must never drop to 0), fill from the bottom-right instead, so each cell knows what it needs for the rest of the journey. Cherry Pickup sends two walkers at once with state `(step, r1, r2)`, because one greedy pass followed by another isn't optimal.
+
+### Two-string DP
+
+For strings a and b, `dp[i][j]` describes the prefixes `a[:i]` and `b[:j]`:
+
+- **LCS**: match → `dp[i − 1][j − 1] + 1`, else `max(dp[i − 1][j], dp[i][j − 1])`.
+- **Edit distance**: match → diagonal, else `1 + min(delete, insert, replace)`.
+- **Distinct Subsequences**: match → use it or skip `a[i]`: `dp[i − 1][j − 1] + dp[i − 1][j]`.
+- **Regular expression / wildcard matching**: `*` either matches nothing (`dp[i][j − 2]` or `dp[i][j − 1]`) or absorbs one more character (`dp[i − 1][j]`).
+- **Interleaving String**: `dp[i][j]` = can `a[:i]` and `b[:j]` interleave into `c[:i + j]`.
+
+```python
+def edit_distance(a, b):
+    prev = list(range(len(b) + 1))            # row for the empty prefix of a
+    for i in range(1, len(a) + 1):
+        cur = [i] + [0] * len(b)
+        for j in range(1, len(b) + 1):
+            if a[i - 1] == b[j - 1]:
+                cur[j] = prev[j - 1]
+            else:
+                cur[j] = 1 + min(prev[j], cur[j - 1], prev[j - 1])
+        prev = cur
+    return prev[-1]
+```
+
+Keeping two rows cuts memory from O(m·n) to O(n), but you lose the table needed to reconstruct the actual alignment. If you need the solution itself, keep the table (or use Hirschberg's algorithm for linear space).
+
+### Knapsack family
+
+- **0/1 knapsack**: each item once; iterate capacity **downwards** in a 1D array so an item isn't reused.
+- **Unbounded knapsack**: iterate capacity **upwards**.
+- **Subset sum / Partition Equal Subset Sum / Target Sum**: boolean or counting knapsack. Target Sum reduces to "subsets summing to (total + target) / 2".
+- **Two-dimensional capacity** (Ones and Zeroes): two capacity loops, both downward.
+
+Knapsack is O(n·W), which is **pseudo-polynomial**: polynomial in the *value* of W, exponential in its number of bits.
+
+### Palindromes
+
+`dp[i][j]` = is `s[i..j]` a palindrome, filled by increasing length. It feeds Longest Palindromic Subsequence (`= LCS(s, reverse(s))`), Palindrome Partitioning II (minimum cuts) and Count Palindromic Substrings.
+
+### Problem ladder
+
+Core: Unique Paths, Unique Paths II, Minimum Path Sum, Longest Common Subsequence, Edit Distance, Maximal Square, Longest Palindromic Subsequence, Target Sum, Interleaving String, Ones and Zeroes, Triangle. Advanced: Distinct Subsequences, Regular Expression Matching, Wildcard Matching, Dungeon Game, Cherry Pickup, Palindrome Partitioning II, Minimum Insertion Steps to Make a String Palindrome, Shortest Common Supersequence.
+
 ## Common mistakes
 
 - Off-by-one between string index `i − 1` and table index `i`.

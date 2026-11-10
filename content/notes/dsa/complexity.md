@@ -255,6 +255,49 @@ Library calls are not free. Know what they really cost:
 - **Constants matter in practice.** Merge sort and heap sort are both O(n log n) but behave differently in the cache. A hash map's O(1) hides hashing and cache misses, so for a small fixed alphabet an array of 26 counters beats it.
 - **Expected vs worst case for randomised algorithms.** Randomised quick sort and quickselect are O(n log n) and O(n) *expected* on every input. The worst case still exists but is vanishingly unlikely.
 
+## In depth: proving and measuring complexity
+
+### Amortised analysis, three ways
+
+Some operations are occasionally expensive but cheap on average over any sequence. Three standard arguments:
+
+- **Aggregate**: total cost of n operations ÷ n. A dynamic array that doubles when full copies 1 + 2 + 4 + … + n < 2n elements over n appends, so each append is O(1) amortised.
+- **Accounting (banker's)**: charge each cheap operation a little extra "credit" that pays for future expensive ones. Charge each append 3 units: 1 to write it, 2 saved to copy itself and one older element at the next resize.
+- **Potential**: define Φ(state) ≥ 0; amortised cost = actual cost + ΔΦ. For the array, Φ = 2·size − capacity.
+
+Amortised O(1) is a guarantee over *sequences*, not a single call. A real-time system that can't tolerate an occasional O(n) pause needs incremental resizing.
+
+### Average, expected and worst case
+
+- **Worst case**: an upper bound for every input of size n (merge sort: O(n log n)).
+- **Average case**: averaged over a distribution of *inputs* (quicksort with a fixed pivot on random permutations).
+- **Expected**: averaged over the algorithm's *own random choices*, for every input (randomised quicksort, hash tables with random hash functions). This is the stronger, input-independent promise.
+
+### Reading constraints like an interviewer
+
+| n up to | Feasible complexity | Typical technique |
+| --- | --- | --- |
+| 10–12 | O(n!) | permutations |
+| 20–25 | O(2ⁿ · n) | bitmask DP, subsets |
+| 100–500 | O(n³) | Floyd–Warshall, interval DP |
+| 5 000 | O(n²) | 2D DP |
+| 10⁵–10⁶ | O(n log n) | sorting, heaps, binary search |
+| 10⁸+ | O(n) or O(log n) | linear scan, maths |
+
+A judge runs roughly 10⁸ simple operations per second in C++ and several times fewer in Python.
+
+### Space is complexity too
+
+Count auxiliary space separately from the input. Recursion uses O(depth) stack; slicing in Python (`a[1:]`) copies and turns an O(n) recursion into O(n²) time and space. String concatenation in a loop (`s += c`) can also be quadratic; build a list and `join`.
+
+### Beyond Big-O
+
+Big-O hides constants and memory behaviour. An O(n log n) algorithm with sequential memory access often beats an O(n) one that chases pointers through a hash table. When two solutions have the same complexity, measure.
+
+### Problem ladder
+
+Practise reasoning about cost on: Running Sum of 1d Array, Contains Duplicate, Two Sum (O(n²) → O(n)), Pow(x, n) (O(log n)), Sqrt(x), Count Primes (sieve, O(n log log n)), Design Dynamic Array style problems, and Kth Largest Element (O(n log k) vs quickselect O(n) expected).
+
 ## Common mistakes
 
 - Treating `s += c` in a loop as O(1) in Java/Python — immutable strings make it O(n) each time.

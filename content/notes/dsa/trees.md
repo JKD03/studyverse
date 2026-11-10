@@ -239,6 +239,50 @@ O(n) time for traversals; O(h) stack space, where h is O(log n) when balanced an
 - **Tree DP**: many problems ("House Robber III", "Binary Tree Cameras") return a small tuple per node, e.g. (best if this node is used, best if it isn't).
 - **N-ary trees and tries** generalise children from two to many; the same recursion applies with a loop over children.
 
+## In depth: traversals without a stack
+
+### Morris in-order traversal
+
+Recursive and stack-based traversals use O(h) extra memory. **Morris traversal** uses O(1) by temporarily threading each node's in-order predecessor back to it:
+
+1. If the current node has no left child, visit it and go right.
+2. Otherwise find its predecessor (rightmost node of the left subtree).
+   - If the predecessor's right pointer is empty, point it at the current node (create a thread) and go left.
+   - If it already points at the current node, the left subtree is done: remove the thread, visit the node, go right.
+
+```python
+def morris_inorder(root):
+    out, cur = [], root
+    while cur:
+        if not cur.left:
+            out.append(cur.val)
+            cur = cur.right
+            continue
+        pred = cur.left
+        while pred.right and pred.right is not cur:
+            pred = pred.right
+        if pred.right is None:
+            pred.right = cur          # thread back
+            cur = cur.left
+        else:
+            pred.right = None         # restore the tree
+            out.append(cur.val)
+            cur = cur.right
+    return out
+```
+
+Each edge is walked at most a few times, so it's still O(n) time. The tree is modified during the walk and restored by the end, so it isn't safe while other threads read the tree.
+
+### Reconstructing trees
+
+- Pre-order + in-order, or post-order + in-order, determine a tree uniquely when values are distinct. The root comes from pre/post-order; its position in the in-order sequence splits left from right.
+- Pre-order + post-order alone are **not** enough: a node with one child could have it on either side.
+- With null markers, a single pre-order (or level-order) sequence is enough; that's how LeetCode serialises trees.
+
+### Height, diameter and the "return one thing, record another" trick
+
+Many hard tree problems compute one value to return to the parent and update a different global answer at each node: diameter (return height, record left + right), maximum path sum (return the best downward path, record the best bent path), longest univalue path, and binary tree cameras (return a state). Recognising this shape turns most "hard" tree problems into a single post-order DFS.
+
 ## Common mistakes
 
 - Confusing depth (from root) with height (from leaves).

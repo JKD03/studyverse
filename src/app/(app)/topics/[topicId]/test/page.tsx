@@ -8,7 +8,7 @@ import { StartButton, TimedStart } from "@/components/assess/start-controls";
 import { shortDate } from "@/lib/format";
 import { MODES, TOPIC_MODE_SIZE, TYPE_LABEL, formatDuration, type AssessmentMode, type QuestionType } from "@/lib/assessments";
 
-interface PoolRow { qtype: QuestionType; difficulty: "easy" | "medium" | "hard"; minutes: number }
+interface PoolRow { qtype: QuestionType; difficulty: "easy" | "medium" | "hard"; minutes: number; pool: "quick" | "topic" | "mastery" | null }
 
 /** Estimated minutes for n questions drawn from the pool (open answers capped like the server does). */
 function estimate(pool: PoolRow[], n: number, openCap: number) {
@@ -27,7 +27,7 @@ export default async function TestPage({ params }: PageProps<"/topics/[topicId]/
   if (!t) notFound();
   const supabase = await db();
   const [{ data: questions }, { data: attempts }, { data: dueQs }] = await Promise.all([
-    supabase.from("quiz_questions").select("qtype, difficulty, minutes").eq("topic_id", topicId),
+    supabase.from("quiz_questions").select("qtype, difficulty, minutes, pool").eq("topic_id", topicId),
     supabase.from("assessments").select("id, mode, status, score_pct, correct, graded, started_at, expires_at")
       .eq("topic_id", topicId).eq("user_id", t.ctx.me.id).order("started_at", { ascending: false }).limit(8),
     supabase.from("question_reviews").select("question_id").eq("user_id", t.ctx.me.id).eq("topic_id", topicId).lte("due_at", new Date(nowMs()).toISOString()),
@@ -42,14 +42,19 @@ export default async function TestPage({ params }: PageProps<"/topics/[topicId]/
 
   const byType = Object.entries(pool.reduce<Record<string, number>>((m, q) => ({ ...m, [q.qtype]: (m[q.qtype] ?? 0) + 1 }), {}));
   const byDiff = (["easy", "medium", "hard"] as const).map((d) => [d, pool.filter((q) => q.difficulty === d).length] as const);
-  const quickN = Math.min(TOPIC_MODE_SIZE.quick, pool.length);
-  const topicN = Math.min(TOPIC_MODE_SIZE.topic, pool.length);
-  const masteryN = Math.min(TOPIC_MODE_SIZE.mastery, pool.length);
+  // Each mode draws from its own pool, so the three tests never share a question.
+  const poolOf = (mode: "quick" | "topic" | "mastery") => pool.filter((q) => q.pool === mode);
+  const sized = (mode: "quick" | "topic" | "mastery", openCap: number) => {
+    const p = poolOf(mode);
+    const n = Math.min(TOPIC_MODE_SIZE[mode], p.length);
+    return { n, minutes: estimate(p, n, openCap), size: p.length };
+  };
+  const quick = sized("quick", 0), topic = sized("topic", 1), mastery = sized("mastery", 2);
 
-  const modes: { mode: AssessmentMode; n: number; minutes: number; note: string }[] = [
-    { mode: "quick", n: quickN, minutes: estimate(pool, quickN, 0), note: "Hints available" },
-    { mode: "topic", n: topicN, minutes: estimate(pool, topicN, 1), note: `${pass}%+ counts towards completion` },
-    { mode: "mastery", n: masteryN, minutes: estimate(pool, masteryN, 2), note: `${master}%+ with reviews counts towards mastery` },
+  const modes: { mode: AssessmentMode; n: number; minutes: number; note: string; size: number }[] = [
+    { mode: "quick", n: quick.n, size: quick.size, minutes: quick.minutes, note: `Hints available · drawn from ${quick.size} warm-up questions` },
+    { mode: "topic", n: topic.n, size: topic.size, minutes: topic.minutes, note: `${pass}%+ counts towards completion · ${topic.size}-question pool` },
+    { mode: "mastery", n: mastery.n, size: mastery.size, minutes: mastery.minutes, note: `${master}%+ with reviews counts towards mastery · ${mastery.size} hardest questions` },
   ];
 
   return (
@@ -77,7 +82,7 @@ export default async function TestPage({ params }: PageProps<"/topics/[topicId]/
               <p className="mt-1 flex-1 text-sm text-ink-soft">{MODES[m.mode].blurb}</p>
               <p className="mt-3 text-xs font-bold text-muted">
                 {m.n} questions · about {formatDuration(m.minutes)}
-                {m.n < TOPIC_MODE_SIZE[m.mode as keyof typeof TOPIC_MODE_SIZE] && <span className="font-normal"> (only {pool.length} in this topic&apos;s bank)</span>}
+                {m.n < TOPIC_MODE_SIZE[m.mode as keyof typeof TOPIC_MODE_SIZE] && <span className="font-normal"> (only {m.size} in this pool)</span>}
               </p>
               <p className="text-xs text-muted">{m.note}</p>
               <StartButton mode={m.mode} topicId={topicId} variant={m.mode === "topic" ? "primary" : "secondary"} className="mt-4">

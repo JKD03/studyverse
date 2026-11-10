@@ -226,6 +226,63 @@ Because time is a `tick()`, tests are deterministic: create the system, press bu
 
 Fairness vs. efficiency, starvation of far floors, peak-hour zoning, thread-safety of the request queue, and how a real system handles sensor events asynchronously.
 
+## In depth: an elevator system walkthrough
+
+### Requirements to confirm
+
+Number of elevators and floors; hall calls (up/down buttons per floor) vs car calls (floor buttons inside); capacity; door timing; emergency stop and fire mode; displays. Usually a simulation driven by ticks, not real hardware.
+
+### Components
+
+- `Elevator`: current floor, direction, state (idle, moving, doors open, maintenance), and two sorted sets of stops (up, down).
+- `Dispatcher`: assigns hall calls to elevators via a pluggable strategy.
+- `Request`: floor, direction (for hall calls), time.
+- `Controller`: advances the simulation and feeds requests.
+
+### Scheduling one elevator (LOOK)
+
+```python
+import bisect
+
+class Elevator:
+    def __init__(self, floor=0):
+        self.floor, self.direction = floor, 0       # -1 down, 0 idle, 1 up
+        self.up, self.down = [], []                 # sorted stop lists
+
+    def add_stop(self, f):
+        target = self.up if f > self.floor or (f == self.floor and self.direction >= 0) else self.down
+        if f not in target:
+            bisect.insort(target, f)
+
+    def step(self):
+        """Move one floor; return the floor if the elevator stops there."""
+        if self.direction >= 0 and self.up:
+            self.direction = 1
+        elif self.down:
+            self.direction = -1
+        elif self.up:
+            self.direction = 1
+        else:
+            self.direction = 0
+            return None
+        self.floor += self.direction
+        stops = self.up if self.direction == 1 else self.down
+        if self.floor in stops:
+            stops.remove(self.floor)
+            return self.floor
+        return None
+```
+
+Serve all stops in the current direction, then reverse only if requests remain (LOOK), which avoids starvation of distant floors that pure nearest-first scheduling causes.
+
+### Dispatch strategies
+
+Nearest car already moving toward the caller in the right direction; otherwise nearest idle car; avoid full cars; at peak times, park idle cars at the lobby (up-peak) or spread them out. Make the strategy pluggable so it can change per time of day.
+
+### States and safety
+
+Model elevator states explicitly (state pattern): doors can't open while moving; maintenance cars ignore calls; fire mode recalls all cars to the ground floor and ignores hall calls; emergency stop overrides everything. Inject a clock or tick so behaviour is testable deterministically.
+
 ## Common mistakes
 
 - One giant `Elevator.step()` with nested `if state == …` branches.

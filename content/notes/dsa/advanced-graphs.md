@@ -288,6 +288,54 @@ Max-flow min-cut is the one most worth knowing exists: the maximum amount you ca
 
 Tarjan, Hierholzer, Kosaraju and 0-1 BFS are all O(V + E). Composite-state BFS is O(states × moves per state).
 
+## In depth: flows, matchings and Euler paths
+
+### Eulerian paths (Hierholzer)
+
+An undirected graph has an Eulerian circuit iff every vertex has even degree (and edges are connected); an Eulerian path iff exactly zero or two vertices have odd degree. For directed graphs, compare in- and out-degrees. Hierholzer's algorithm walks until stuck, appending vertices to the route in post-order, then reverses it: O(E).
+
+```python
+from collections import defaultdict
+
+def find_itinerary(tickets):
+    graph = defaultdict(list)
+    for a, b in sorted(tickets, reverse=True):
+        graph[a].append(b)            # pop() then yields the smallest destination
+    route = []
+    def visit(u):
+        while graph[u]:
+            visit(graph[u].pop())
+        route.append(u)
+    visit("JFK")
+    return route[::-1]
+```
+
+Cracking the Safe builds a De Bruijn sequence the same way: nodes are (n − 1)-digit strings and edges append one digit.
+
+### Maximum flow
+
+Push flow from source to sink along **augmenting paths** in the residual graph (which includes reverse edges that let you undo earlier choices). Ford–Fulkerson finds any path; **Edmonds–Karp** uses BFS for O(V·E²); **Dinic's** uses BFS level graphs and blocking flows, which is much faster in practice. The **max-flow min-cut theorem**: the maximum flow equals the capacity of the smallest set of edges whose removal disconnects source from sink.
+
+### Bipartite matching
+
+Model workers and jobs as two sides with unit-capacity edges from a super-source and to a super-sink; the max flow is the maximum matching. Kuhn's augmenting-path algorithm is simpler (O(V·E)); Hopcroft–Karp is O(E·√V). **König's theorem**: in a bipartite graph, minimum vertex cover = maximum matching. Weighted assignment uses the Hungarian algorithm (O(n³)).
+
+### 2-SAT
+
+Each clause (a ∨ b) becomes implications ¬a → b and ¬b → a. The formula is satisfiable iff no variable shares an SCC with its negation; assign values from the reverse topological order of SCCs. O(n + m).
+
+### Other algorithms worth recognising
+
+- **Tarjan/Kosaraju** for SCCs and condensation DAGs.
+- **Lowest common ancestor** with binary lifting: precompute `up[k][v]` = 2ᵏ-th ancestor, answer queries in O(log n) (Kth Ancestor of a Tree Node).
+- **Euler tour + segment tree** turns subtree queries into range queries.
+- **Minimum cost flow** for assignment with costs.
+- **Travelling salesman** is NP-hard; exact solutions use bitmask DP for n ≤ 20.
+
+### Problem ladder
+
+Core: Reconstruct Itinerary, Critical Connections in a Network, Is Graph Bipartite?, Possible Bipartition, Kth Ancestor of a Tree Node, Find Eventual Safe States. Advanced: Cracking the Safe, Valid Arrangement of Pairs, Maximum Students Taking Exam (matching), Maximum Number of Accepted Invitations, Minimum Number of Days to Disconnect Island, Shortest Path Visiting All Nodes, Find the Shortest Superstring, Count Subtrees With Max Distance Between Cities.
+
 ## Common mistakes
 
 - Skipping the parent vertex instead of the parent edge when parallel edges exist.

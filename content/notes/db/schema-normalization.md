@@ -146,6 +146,56 @@ More:
 - **Entity–attribute–value** (EAV) tables (`attributes(entity_id, name, value)`) look flexible but make queries and constraints painful; JSON columns usually serve that need better.
 - **Normalisation and performance**: joins on indexed keys are cheap in modern databases; most "joins are slow" problems are missing indexes, not normalisation.
 
+## In depth: normal forms with one running example
+
+### Start: a flat order sheet
+
+`orders(order_id, customer_name, customer_email, customer_city, product_ids "1,4,9", product_names, quantities, order_date)`
+
+- **1NF** violation: lists inside a cell. Split into one row per order line: `order_lines(order_id, product_id, product_name, quantity)`.
+- **2NF** violation: with key `(order_id, product_id)`, `product_name` depends only on `product_id`. Move it to `products(product_id, name, price)`.
+- **3NF** violation: in `orders(order_id, customer_email, customer_city)`, city depends on the customer, not the order. Move customer details to `customers(customer_id, email, city)` and reference `customer_id`.
+- **BCNF**: every determinant must be a candidate key; rarely different from 3NF in practice, but worth checking when a table has overlapping composite keys.
+
+### Final schema
+
+```sql
+CREATE TABLE customers (
+  id bigserial PRIMARY KEY,
+  email text NOT NULL UNIQUE,
+  city text
+);
+CREATE TABLE products (
+  id bigserial PRIMARY KEY,
+  name text NOT NULL,
+  price_cents integer NOT NULL CHECK (price_cents >= 0)
+);
+CREATE TABLE orders (
+  id bigserial PRIMARY KEY,
+  customer_id bigint NOT NULL REFERENCES customers(id),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE order_lines (
+  order_id bigint REFERENCES orders(id) ON DELETE CASCADE,
+  product_id bigint REFERENCES products(id),
+  quantity integer NOT NULL CHECK (quantity > 0),
+  unit_price_cents integer NOT NULL,         -- price at purchase time: a fact, not redundancy
+  PRIMARY KEY (order_id, product_id)
+);
+CREATE INDEX ON orders (customer_id, created_at DESC);
+```
+
+### When to denormalise on purpose
+
+Store derived values when reads vastly outnumber writes and you can keep them correct: a `comment_count` updated in the same transaction, a materialised view refreshed on a schedule, a search index fed by CDC. Historical facts (price at purchase, shipping address used) aren't denormalisation at all; they must be copied.
+
+### Modelling patterns
+
+- Many-to-many: junction table with a composite primary key plus attributes of the relationship (role, joined_at).
+- Hierarchies: adjacency list (`parent_id`) with recursive CTEs; materialised path or closure tables for fast subtree queries.
+- Polymorphic relations: prefer separate foreign-key columns or separate tables over `(target_type, target_id)`, which can't be enforced.
+- Soft deletes complicate uniqueness: use partial unique indexes (`WHERE deleted_at IS NULL`).
+
 ## Common mistakes
 
 - Comma-separated lists in a column.

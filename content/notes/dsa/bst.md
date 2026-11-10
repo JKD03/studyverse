@@ -266,6 +266,47 @@ swap 2 and 5:    1 5 3 4 2 6     descents: 5>3 and 4>2 → first = 5, second = 2
 - **Skip lists** give the same ordered operations with randomised linked lists; Redis sorted sets use them.
 - **Augmented trees** store extra data per node (subtree size, subtree sum, max end of an interval) to answer richer queries in O(log n), e.g. interval trees.
 
+## In depth: balanced trees and order statistics
+
+### Why balance matters
+
+Every BST operation costs O(h). Inserting sorted keys into a plain BST produces a chain with h = n. Self-balancing trees keep h = O(log n) by rotating after updates:
+
+- **AVL**: every node's subtrees differ in height by at most 1. Very strictly balanced, so lookups are fast; more rotations on writes.
+- **Red-black**: colours plus rules (no red node has a red child; every root-to-leaf path has the same number of black nodes) guarantee h ≤ 2 log₂(n + 1). Fewer rotations; used by Java's `TreeMap`, C++'s `std::map` and the Linux scheduler.
+- **Treaps and skip lists** use randomness for expected O(log n).
+- **B-trees** have hundreds of keys per node, so a tree over a billion keys is only 3–4 levels deep: ideal for disks and databases.
+
+A rotation is a local rearrangement of three pointers that preserves in-order sequence:
+
+```python
+def rotate_right(y):
+    x = y.left
+    y.left = x.right       # x's right subtree moves under y
+    x.right = y
+    return x               # x is the new subtree root
+```
+
+### Order statistics
+
+Store each node's subtree size. Then the k-th smallest element is found by comparing k with the left subtree's size, and "rank of x" sums the sizes of left subtrees you pass. Both take O(h). This answers Kth Smallest Element in a BST in O(h) per query after updates, and powers Count of Smaller Numbers After Self (or use a Fenwick tree).
+
+### Using BST order
+
+- **Validate**: pass down (low, high) bounds; checking only children misses violations deeper in the tree.
+- **Successor**: if the node has a right subtree, go right then all the way left; otherwise it's the nearest ancestor you reached by going left.
+- **Range queries**: prune subtrees outside [lo, hi] (Range Sum of BST).
+- **Iterator**: keep a stack of the left spine; `next()` pops, then pushes the left spine of the popped node's right child. Amortised O(1), O(h) memory.
+- **Recover a BST** with two swapped nodes: in-order traversal finds the first and last places where `prev > cur`; Morris traversal makes it O(1) space.
+
+### In practice
+
+Python has no built-in balanced BST; use `sortedcontainers.SortedList` (a list of sorted lists, very fast in practice) or `bisect` on a list for small sizes. In Java, `TreeMap.floorKey`, `ceilingKey`, `headMap` and `tailMap` answer most "nearest key" questions directly.
+
+### Problem ladder
+
+Foundation: Search in a BST, Insert into a BST, Minimum Absolute Difference in BST, Convert Sorted Array to BST. Core: Validate BST, Kth Smallest Element in a BST, Lowest Common Ancestor of a BST, Delete Node in a BST, BST Iterator, Two Sum IV, Trim a BST, Inorder Successor. Advanced: Recover Binary Search Tree, Serialize and Deserialize BST, Count of Smaller Numbers After Self, Contains Duplicate III (ordered set), Largest BST Subtree, My Calendar I.
+
 ## Common mistakes
 
 - Validating only parent–child pairs.

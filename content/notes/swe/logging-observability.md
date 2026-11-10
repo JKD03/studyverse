@@ -163,6 +163,51 @@ A good layout, top to bottom: user-facing health (requests, errors, latency perc
 - **Cost control**: sample debug logs, set retention tiers, drop noisy fields; observability bills can rival compute bills.
 - **Synthetic monitoring** runs scripted requests against production from outside to catch outages even when there's no traffic.
 
+## In depth: instrumenting a service properly
+
+### Structured, correlated logs
+
+Log JSON with consistent fields (`timestamp`, `level`, `service`, `trace_id`, `request_id`, `user_id` where allowed, `event`, `duration_ms`, `error`). Log events, not essays: `{"event": "payment_failed", "provider": "stripe", "code": "card_declined"}` is searchable and countable.
+
+```python
+import json, logging, time, uuid
+
+class JsonFormatter(logging.Formatter):
+    def format(self, record):
+        base = {"ts": time.time(), "level": record.levelname, "event": record.getMessage()}
+        base.update(getattr(record, "fields", {}))
+        return json.dumps(base)
+
+log = logging.getLogger("api")
+handler = logging.StreamHandler()
+handler.setFormatter(JsonFormatter())
+log.addHandler(handler)
+log.setLevel(logging.INFO)
+
+request_id = str(uuid.uuid4())
+log.info("order_created", extra={"fields": {"request_id": request_id, "order_id": 991, "total_cents": 4500}})
+```
+
+### Metrics that matter
+
+- **RED** for services: Rate, Errors, Duration (latency histograms, not averages).
+- **USE** for resources: Utilisation, Saturation, Errors (CPU, memory, disk, connection pools, queues).
+- **Business metrics**: sign-ups, orders, payments succeeded.
+
+Use histograms so percentiles can be aggregated across instances, and keep label cardinality bounded (never user IDs as labels).
+
+### Traces
+
+OpenTelemetry creates a span per operation (HTTP handler, DB query, outbound call), propagates trace context in headers (`traceparent`), and exports to a backend (Jaeger, Tempo, Honeycomb). Traces answer "where did the time go for this slow request?". Sample to control cost; tail-based sampling keeps slow and failed traces.
+
+### Alerting
+
+Alert on user-visible symptoms tied to SLOs (error rate, latency, availability), using multi-window burn rates. Every alert needs an owner, a runbook link and a clear action; delete alerts nobody acts on. Use dashboards for investigation, not for paging.
+
+### Linking the three
+
+Put trace IDs in logs, attach exemplars (trace IDs) to metric data points, and you can jump from a latency spike on a dashboard to a slow trace to the exact log lines.
+
 ## Common mistakes
 
 - Unstructured logs with no request ids.

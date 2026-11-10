@@ -183,6 +183,44 @@ void readOnly(const std::vector<int>& v) { /* no copy, no change */ }
 - **Off-heap memory**: Java direct buffers, memory-mapped files and native libraries use memory outside the GC heap, invisible to heap dumps.
 - **Weak references and caches**: `WeakHashMap`, `weakref` let caches drop entries when nothing else uses them.
 
+## In depth: garbage collectors and leaks
+
+### How collectors find garbage
+
+- **Reference counting** (CPython): free an object when its count reaches zero; immediate and predictable, but cycles need a separate cycle detector, and counting costs on every assignment.
+- **Tracing** (JVM, Go, .NET, JavaScript): start from roots (stacks, globals, registers) and mark everything reachable; everything else is garbage.
+
+### Generational collection
+
+Most objects die young, so the JVM allocates into a young generation (cheap bump-pointer allocation in thread-local buffers) and collects it often by copying survivors; long-lived objects are promoted to the old generation, collected less often. Collectors trade throughput against pause time:
+
+- **G1** (default): region-based, aims for a pause-time target.
+- **ZGC / Shenandoah**: mostly concurrent, sub-millisecond pauses on huge heaps, at some throughput cost.
+- **Parallel**: maximum throughput for batch jobs, longer pauses.
+
+Go's collector is concurrent mark-and-sweep tuned for low latency, controlled by `GOGC` and a soft memory limit.
+
+### Leaks in garbage-collected languages
+
+A leak is memory that's **reachable but no longer needed**:
+
+- Caches without size limits or expiry.
+- Listeners and callbacks never unregistered.
+- Static/global collections that only grow.
+- `ThreadLocal`s in thread pools holding large objects.
+- Closures capturing big objects.
+- Unbounded queues when consumers fall behind.
+
+Diagnose with heap dumps (JVM: `jcmd <pid> GC.heap_dump`, Eclipse MAT dominator trees; Python: `tracemalloc` snapshots compared over time; Go: `pprof` heap profiles), looking for the path from GC roots to the growing objects.
+
+### Allocation pressure
+
+Even without leaks, allocating heavily causes frequent GCs and latency spikes. Reuse buffers, avoid boxing in hot loops, stream large data instead of materialising it, and use primitive collections where available. In Python, `__slots__` removes per-instance dictionaries, and arrays/NumPy store numbers compactly instead of as objects.
+
+### Containers
+
+Set the JVM heap relative to the container limit (`-XX:MaxRAMPercentage`), leaving room for metaspace, thread stacks, direct buffers and native memory; otherwise the kernel OOM-kills the container even though the heap looks fine.
+
 ## Common mistakes
 
 - Thinking "garbage collected" means "can't leak".

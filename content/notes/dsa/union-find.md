@@ -177,6 +177,64 @@ Union by size alone gives O(log n) per operation; path compression alone gives a
 - **DSU on trees / small-to-large merging** reuses the "attach the smaller to the larger" idea to merge sets of data (not just ids) in O(n log n) total.
 - **Kruskal's reconstruction tree** builds a tree of union operations; queries like "the minimum maximum edge on any path between u and v" become LCA queries.
 
+## In depth: why union-find is nearly constant
+
+### The two optimisations
+
+- **Union by rank/size**: attach the smaller tree under the larger. A node's depth only grows when its tree at least doubles, so depth stays ≤ log₂ n.
+- **Path compression**: during `find`, point every visited node directly at the root (or every other node, with path halving).
+
+Together, m operations on n elements cost O(m · α(n)), where α is the inverse Ackermann function, which is at most 4 for any n you'll ever meet. Either optimisation alone gives O(log n) amortised.
+
+```python
+class DSU:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.size = [1] * n
+        self.components = n
+
+    def find(self, x):
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]   # path halving
+            x = self.parent[x]
+        return x
+
+    def union(self, a, b):
+        a, b = self.find(a), self.find(b)
+        if a == b:
+            return False
+        if self.size[a] < self.size[b]:
+            a, b = b, a
+        self.parent[b] = a
+        self.size[a] += self.size[b]
+        self.components -= 1
+        return True
+```
+
+The iterative `find` avoids Python's recursion limit on long chains.
+
+### Carrying extra information
+
+- **Sizes** answer "largest group" in O(1) after each union.
+- **Weighted union-find** stores each node's ratio or offset to its parent; Evaluate Division multiplies ratios along the path, and "is this parity constraint consistent?" problems store a parity bit.
+- **Per-component aggregates** (min, max, sum) are merged at the root during union.
+
+### Offline tricks
+
+Union-find can't delete edges, but you can often reverse time: process removals backwards as additions. You can also sort queries and edges together by a threshold and add edges as the threshold grows (Number of Good Paths, Checking Existence of Edge Length Limited Paths, Swim in Rising Water).
+
+### Mapping things to integers
+
+Grid cells → `r * C + c`; accounts → an index per email; stones → union their row with their column (offset columns by 10 001) and count components (Most Stones Removed).
+
+### Union-find vs DFS
+
+Both find connected components. Union-find wins when edges arrive **incrementally** and you query connectivity between additions (Number of Islands II, Redundant Connection). DFS wins when you need paths, or the graph is given all at once and you'll traverse it anyway.
+
+### Problem ladder
+
+Core: Number of Provinces, Redundant Connection, Graph Valid Tree, Number of Connected Components, Accounts Merge, Satisfiability of Equality Equations, Longest Consecutive Sequence, Most Stones Removed with Same Row or Column, Smallest String With Swaps. Advanced: Number of Islands II, Evaluate Division, Swim in Rising Water, Redundant Connection II, Making A Large Island, Number of Good Paths, Checking Existence of Edge Length Limited Paths, Minimize Malware Spread.
+
 ## Common mistakes
 
 - Comparing `parent[a] == parent[b]` instead of `find(a) == find(b)`.

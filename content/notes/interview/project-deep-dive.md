@@ -117,6 +117,35 @@ Present for five minutes, then let your partner interrupt with "why?" and "what 
 
 Also practise drawing the architecture from memory in under five minutes, and explaining it to someone non-technical in one minute; both are surprisingly hard the first time.
 
+## In depth: telling your project's story
+
+### A five-minute structure
+
+1. **Problem** (30 s): who it's for and why it matters.
+2. **Your role** (15 s): what you personally owned.
+3. **Architecture** (90 s): a diagram with the main components and data flow.
+4. **Hardest problem** (90 s): what made it hard, options considered, what you chose and why.
+5. **Results** (30 s): numbers (users, latency, reliability, time saved).
+6. **Lessons** (30 s): what you'd do differently.
+
+### Prepare answers to the predictable follow-ups
+
+- Why this database/framework/queue? What else did you consider?
+- How does authentication and authorisation work end to end?
+- What happens when component X fails or is slow?
+- How would you scale it 10× or 100×? What breaks first?
+- How did you test it? What bugs reached production, and how did you find them?
+- What would you change if you started again?
+- What did you learn that you've used since?
+
+### Evidence beats adjectives
+
+"Reduced p95 latency from 800 ms to 95 ms by adding a composite index and batching author lookups" beats "made it much faster". Bring artifacts: a diagram, a dashboard screenshot, an ADR, a postmortem.
+
+### Ownership and honesty
+
+Use "I" for what you did and "we" for the team. If you don't know a detail of a component someone else built, say so and explain what you do know. Interviewers probe until they find the edge of your knowledge; meeting that edge calmly is a positive signal.
+
 ## Common mistakes
 
 - "We" for everything, so the interviewer can't tell what you did.

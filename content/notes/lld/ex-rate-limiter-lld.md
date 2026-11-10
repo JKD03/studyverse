@@ -237,6 +237,57 @@ Lock granularity (per key vs. global), floating-point drift, distributed version
 - **Retry-after** for a token bucket: `(1 − tokens) / rate` seconds.
 - **Going distributed**: replace the in-memory map with a shared store and do the read-update atomically there (a Redis Lua script); keep the same `RateLimiter` interface so callers don't change.
 
+## In depth: an in-process rate limiter walkthrough
+
+### API
+
+`allow(key: str, cost: int = 1) -> bool`, with pluggable algorithms behind a `RateLimiter` interface and an injectable clock.
+
+### Implementation with per-key locking
+
+```python
+import threading, time
+from collections import deque
+
+class SlidingLogLimiter:
+    def __init__(self, limit, window_s, clock=time.monotonic):
+        self.limit, self.window, self.clock = limit, window_s, clock
+        self._logs = {}
+        self._locks = {}
+        self._global = threading.Lock()
+
+    def _lock_for(self, key):
+        with self._global:                       # short global lock just to create per-key state
+            if key not in self._locks:
+                self._locks[key] = threading.Lock()
+                self._logs[key] = deque()
+            return self._locks[key]
+
+    def allow(self, key):
+        lock = self._lock_for(key)
+        with lock:
+            now, log = self.clock(), self._logs[key]
+            while log and log[0] <= now - self.window:
+                log.popleft()
+            if len(log) < self.limit:
+                log.append(now)
+                return True
+            return False
+```
+
+### Trade-offs to discuss
+
+- **Token bucket**: O(1) memory per key, allows bursts up to capacity; usually the best default.
+- **Sliding log**: exact, but memory grows with the limit.
+- **Fixed window**: simplest, with boundary bursts.
+- **Lock granularity**: one global lock is correct but contended; per-key locks (or lock striping over N locks) scale better.
+- **Memory**: evict idle keys with a TTL sweep or an LRU bound, or memory grows with every IP ever seen.
+- **Time**: use a monotonic clock so wall-clock adjustments can't grant or steal tokens.
+
+### Extending
+
+Decorators (`@rate_limited(key=lambda req: req.user_id)`), multiple rules per key (reject if any is exceeded), and returning retry-after information instead of a bare boolean.
+
 ## Common mistakes
 
 - One global lock around everything.

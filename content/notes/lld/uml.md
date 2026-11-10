@@ -182,6 +182,49 @@ classDiagram
 
 (That's Mermaid syntax: `*--` composition, `o--` aggregation, `<|--` inheritance, `<|..` realisation.)
 
+## In depth: diagrams that communicate
+
+### Relationship strength, weakest to strongest
+
+1. **Dependency** (dashed arrow): uses temporarily, e.g. as a parameter.
+2. **Association** (solid line): holds a reference.
+3. **Aggregation** (hollow diamond): whole–part, part can live independently (Team ◇— Player).
+4. **Composition** (filled diamond): part's lifetime is owned by the whole (Order ◆— OrderLine).
+5. **Generalisation** (hollow triangle, solid line): inheritance; **realisation** (hollow triangle, dashed): implements an interface.
+
+Add **multiplicities** at both ends (`1`, `0..1`, `*`, `1..*`) and role names where the meaning isn't obvious.
+
+### A class diagram in text
+
+```text
+┌──────────────────────┐        ┌───────────────────────┐
+│ ParkingLot           │1      *│ Level                 │
+│ - levels: List<Level>│◆───────│ - spots: List<Spot>   │
+│ + park(v): Ticket    │        │ + findSpot(v): Spot?  │
+└──────────────────────┘        └───────────┬───────────┘
+                                            │1
+                                            ◆
+                                            │*
+                         ┌──────────────────┴────────────┐
+                         │ Spot                          │
+                         │ - type: SpotType              │
+                         │ - vehicle: Vehicle?           │
+                         │ + canFit(v: Vehicle): bool    │
+                         └───────────────────────────────┘
+```
+
+### Sequence diagrams for behaviour
+
+Use them for the one or two flows that matter most (park a car, process a payment): lifelines across the top, messages as arrows downward in time, activation bars for work, and `alt`/`opt`/`loop` fragments for branches. They reveal missing responsibilities: if an arrow has nowhere sensible to go, a class is missing.
+
+### State diagrams for lifecycles
+
+Orders, tickets, elevators and payments have states with legal transitions. Drawing them first prevents bugs like refunding an order that was never paid; the diagram translates directly into a state pattern or a transition table.
+
+### Tools
+
+Mermaid and PlantUML keep diagrams as text in the repo, reviewed like code. In interviews, a quick box-and-arrow sketch with multiplicities beats a perfect UML diagram that took 15 minutes.
+
 ## Common mistakes
 
 - Drawing every class and getter; the diagram stops being readable.

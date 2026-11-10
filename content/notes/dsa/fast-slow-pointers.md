@@ -192,6 +192,50 @@ For cycle detection, slow walks at most a + c steps before they meet, so the who
 - **Why speeds 1 and 2?** Any two different speeds would eventually meet in a cycle, but 1 and 2 make the gap shrink by exactly one per step, so they can't skip past each other, and the entry-point algebra stays simple.
 - **Arrays as graphs.** "Values 1..n in an array of size n + 1" is the hint that each index has exactly one outgoing edge, which makes it a functional graph: a set of "rho" shapes, tails leading into cycles.
 
+## In depth: Floyd's algorithm, proved
+
+### Why the pointers meet
+
+Once both pointers are inside a cycle of length c, the fast pointer gains one node on the slow pointer each step. The gap shrinks by exactly 1, so it reaches 0 within c steps; it can't jump over. Total time is O(tail + c) = O(n).
+
+### Why resetting finds the cycle entry
+
+Let `a` be the distance from the head to the entry, and `b` the distance from the entry to the meeting point. When they meet, slow has walked `a + b`, fast has walked `2(a + b)`, and fast's extra distance is a whole number of laps: `a + b = k·c`. So `a = k·c − b`: walking `a` steps from the meeting point lands exactly on the entry (it finishes the lap, plus whole laps). Start one pointer at the head and one at the meeting point, move both one step at a time, and they meet at the entry.
+
+```python
+def detect_cycle(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow, fast = slow.next, fast.next.next
+        if slow is fast:
+            slow = head
+            while slow is not fast:
+                slow, fast = slow.next, fast.next
+            return slow
+    return None
+```
+
+### Implicit linked lists
+
+Any function `f` from a finite set to itself defines a "list" `x, f(x), f(f(x)), …` that must eventually cycle. That turns several array and number problems into cycle detection:
+
+- **Find the Duplicate Number**: `f(i) = nums[i]`. With n + 1 values in 1..n, two indices point to the duplicate, which is the cycle's entry. O(n) time, O(1) space, array unmodified.
+- **Happy Number**: `f(n) = sum of squared digits`; either reaches 1 or cycles.
+- **Circular Array Loop**: follow jumps, but only through elements moving in the same direction, and reject self-loops.
+- **Pollard's rho** factorisation uses `f(x) = x² + c mod n` and Floyd (or Brent) to find a factor.
+
+### Middle-finding variants
+
+`while fast and fast.next` stops slow at the second middle of an even list; starting `fast = head.next` stops at the first middle, which is what you want when you'll split the list (Sort List) or delete the middle node.
+
+### Brent's algorithm
+
+Brent's variant keeps one pointer still and teleports it to the other after 1, 2, 4, 8, … steps. It evaluates `f` fewer times than Floyd, which matters when `f` is expensive.
+
+### Problem ladder
+
+Foundation: Linked List Cycle, Middle of the Linked List, Happy Number. Core: Linked List Cycle II, Palindrome Linked List, Delete the Middle Node, Remove Nth Node From End, Reorder List, Maximum Twin Sum of a Linked List. Advanced: Find the Duplicate Number, Circular Array Loop, Intersection of Two Linked Lists (two-pointer length trick).
+
 ## Common mistakes
 
 - Checking `fast.next.next` without checking `fast.next` first.

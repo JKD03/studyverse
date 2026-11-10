@@ -116,6 +116,30 @@ Phrases that keep things moving: "I'm not sure, but here's how I'd reason about 
 
 Much engineering communication is written: design docs, ADRs, pull request descriptions, incident updates. The same principles apply: lead with the conclusion, state options and criteria, show the costs, keep it short, and use tables and diagrams. A one-page design doc that a colleague can review in ten minutes is more useful than a perfect twenty-page one nobody reads.
 
+## In depth: explaining decisions clearly
+
+### A sentence pattern that works
+
+"Given **[requirement/constraint]**, I'd choose **[option]** because **[benefit]**. The cost is **[downside]**, which is acceptable because **[reason]**. If **[condition changes]**, I'd switch to **[alternative]**."
+
+Example: "Given that feeds can be a few seconds stale but reads must be under 100 ms, I'd precompute feeds with fan-out on write. The cost is heavy writes for accounts with many followers, so above 100 k followers I'd switch those accounts to fan-out on read."
+
+### Trade-off pairs to have ready
+
+Consistency vs availability, latency vs throughput, latency vs cost, simplicity vs flexibility, build vs buy, normalisation vs read speed, synchronous vs asynchronous, monolith vs microservices, SQL vs NoSQL, push vs pull, accuracy vs speed (approximate algorithms), and strong typing vs iteration speed.
+
+### Structuring explanations
+
+Lead with the conclusion, then the reasons, then the details (the pyramid principle). Use a diagram or example. Check understanding ("does that match what you had in mind?") and adjust depth to the listener: an interviewer from infrastructure will want different detail than a product engineer.
+
+### Handling pushback
+
+Listen fully, restate their concern, acknowledge what's valid, and either explain the constraint that led to your choice or adapt the design. Changing your mind for a good reason is a strength; defending a weak choice rigidly is a red flag.
+
+### Uncertainty
+
+Say what you know, what you'd assume, and how you'd validate ("I'd load-test this path at 2× expected peak before committing"). Estimates with ranges are more credible than false precision.
+
 ## Common mistakes
 
 - Presenting one option as if no alternatives exist.

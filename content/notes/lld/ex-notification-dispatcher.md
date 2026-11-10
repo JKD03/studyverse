@@ -231,6 +231,60 @@ def test_retries_until_success():
 
 Idempotency to avoid duplicate sends, persistence of pending notifications across restarts, ordering guarantees, and moving to a queue-based distributed design (see the HLD notification case study).
 
+## In depth: a notification dispatcher walkthrough
+
+### Interfaces
+
+```python
+from abc import ABC, abstractmethod
+
+class Channel(ABC):
+    name: str
+    @abstractmethod
+    def send(self, user, message) -> None: ...
+
+class RetryingChannel(Channel):
+    def __init__(self, inner, attempts=3, sleep=lambda s: None):
+        self.inner, self.attempts, self.sleep = inner, attempts, sleep
+        self.name = inner.name
+
+    def send(self, user, message):
+        for attempt in range(self.attempts):
+            try:
+                return self.inner.send(user, message)
+            except ConnectionError:
+                if attempt == self.attempts - 1:
+                    raise
+                self.sleep(2 ** attempt)        # injectable for tests
+
+class Dispatcher:
+    def __init__(self, channels, preferences, dedupe):
+        self.channels = {c.name: c for c in channels}
+        self.preferences, self.dedupe = preferences, dedupe
+
+    def notify(self, event_id, user, message):
+        for name in self.preferences.channels_for(user, message.category):
+            key = (event_id, user.id, name)
+            if self.dedupe.seen(key):
+                continue
+            self.channels[name].send(user, message)
+            self.dedupe.mark(key)
+```
+
+### Design points
+
+- **Channels as plug-ins** (strategy + registry): adding WhatsApp is one class.
+- **Decorators** for cross-cutting behaviour: retries, logging, metrics, rate limiting, provider failover (a composite that tries a list of channels).
+- **Preferences and policies** as separate filters before sending: opt-outs, quiet hours, per-user rate limits.
+- **Templates** rendered per channel and locale by a separate renderer.
+- **Async delivery**: an in-memory or persistent queue per priority with a worker pool; OTPs bypass bulk queues.
+- **Idempotency**: dedupe keys so retries and duplicate events don't double-send.
+- **Shutdown**: stop accepting, drain or persist queued work, then stop workers.
+
+### Tests to write
+
+Preference filtering, dedupe on repeat events, retry then success, retry exhaustion to a dead-letter store, failover to a secondary provider, priority ordering, and concurrent dispatches.
+
 ## Common mistakes
 
 - A `send` method with `if channel == "email" … elif "sms" …`.

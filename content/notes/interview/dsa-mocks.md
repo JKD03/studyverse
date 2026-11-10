@@ -124,6 +124,36 @@ What progress looks like: fewer and lower-level hints, earlier pattern recogniti
 - If you blank, go back to an example and solve it by hand.
 - Remember the interviewer wants you to succeed and is usually more interested in your reasoning than your speed.
 
+## In depth: getting the most out of mock interviews
+
+### A good mock setup
+
+A 45–60 minute slot, an unseen problem chosen by the interviewer (not by you), a shared editor without autocomplete, and camera on. The interviewer stays mostly silent, gives hints only when you're stuck for a few minutes, and takes notes against a rubric.
+
+### Rubric
+
+| Area | Strong signal |
+| --- | --- |
+| Understanding | clarifies constraints and edge cases before coding |
+| Approach | considers multiple ideas, justifies complexity, picks well |
+| Coding | correct, readable, modular, few false starts |
+| Testing | dry-runs, finds own bugs, covers edge cases |
+| Communication | explains reasoning continuously, takes hints well |
+
+Score each 1–4 and write two specific improvements per mock.
+
+### Debrief properly
+
+Within the hour: what slowed you down, which hint unlocked it, which pattern you should have recognised, and one thing to change next time. Re-solve the problem from scratch two days later, then again after a week.
+
+### Progression
+
+Start with topic-labelled practice to learn patterns, then switch to randomised problems so recognising the pattern becomes part of the exercise. Increase difficulty when you solve mediums within 25 minutes consistently. Do two or three mocks a week in the final month, including at least one with a stranger (Pramp, interviewing.io) for realistic pressure.
+
+### Being the interviewer
+
+Interviewing a peer shows you what clear communication looks like from the other side and how quickly unclear explanations lose the listener. Alternate roles.
+
 ## Common mistakes
 
 - Treating mocks casually (pausing, looking things up), which removes the pressure they exist to train.

@@ -172,6 +172,56 @@ O(log n) time, O(1) space. The recursive version uses O(log n) stack.
 - **Fractional cascading** and **binary lifting** generalise "halve the search space" to multiple lists and to trees (lowest common ancestor in O(log n)).
 - **Branch-free and cache-friendly layouts** (Eytzinger order) speed up binary search on huge arrays in practice; worth knowing, never needed in interviews.
 
+## In depth: one template for every binary search
+
+### Think in predicates, not targets
+
+Every binary search finds the boundary of a monotonic predicate: false, false, …, true, true. Write the predicate first, then use one template:
+
+```python
+def first_true(lo, hi, ok):
+    """Smallest x in [lo, hi] with ok(x); returns hi + 1 if none."""
+    hi += 1
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if ok(mid):
+            hi = mid          # mid might be the answer; keep it
+        else:
+            lo = mid + 1      # mid is definitely not
+    return lo
+```
+
+- Lower bound (first ≥ x): `ok = lambda i: a[i] >= x`.
+- Upper bound (first > x): `ok = lambda i: a[i] > x`.
+- Last ≤ x: `first_true(... a[i] > x) − 1`.
+
+The loop invariant is: the answer is always in `[lo, hi]`, and the range shrinks every step. When you write `lo = mid` instead, round mid *up* or you'll loop forever on two elements.
+
+### Rotated and partially sorted arrays
+
+In a rotated sorted array, at least one half around `mid` is sorted. Decide which (compare `a[lo]` with `a[mid]`), check whether the target lies in that sorted half, and discard the other. With duplicates (`a[lo] == a[mid] == a[hi]`) you can't tell, so shrink both ends by one; the worst case becomes O(n).
+
+### Binary search on structure you can't see
+
+- **Peak element**: compare `a[mid]` with `a[mid + 1]`; move toward the larger neighbour, which must lead to a peak.
+- **Matrix as one array**: index `mid` maps to `(mid // C, mid % C)`.
+- **Median of two sorted arrays**: binary search the partition of the shorter array so both left halves together hold half the elements and every left value ≤ every right value. O(log min(m, n)).
+- **Answer space** (minimum speed, maximum distance): see the search-on-answer notes.
+
+### Floating point and real answers
+
+For real-valued answers, loop a fixed number of times (100 iterations of halving is plenty) instead of comparing with an epsilon, and choose `lo`/`hi` from the problem's bounds.
+
+### Bugs that interviewers watch for
+
+- Overflow in `(lo + hi) / 2` in fixed-width languages; use `lo + (hi − lo) / 2`.
+- Mixing inclusive `hi` with `while lo < hi`, so the last candidate is never checked.
+- Returning `lo` without checking it's in range and actually satisfies the condition.
+
+### Problem ladder
+
+Foundation: Binary Search, Search Insert Position, First Bad Version, Sqrt(x). Core: Find First and Last Position, Search in Rotated Sorted Array, Find Minimum in Rotated Sorted Array, Find Peak Element, Search a 2D Matrix, Time Based Key-Value Store, Single Element in a Sorted Array. Advanced: Median of Two Sorted Arrays, Search in Rotated Sorted Array II, Find Minimum in Rotated Sorted Array II, Find K Closest Elements, Count of Smaller Numbers After Self (binary search + BIT).
+
 ## Common mistakes
 
 - `(lo + hi) / 2` overflow in fixed-width integer languages.

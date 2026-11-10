@@ -133,6 +133,34 @@ How NAT works: the router rewrites each outgoing packet's private source address
 - **VLANs and overlays** let one physical network carry many isolated logical networks; cloud VPCs are overlays on the provider's physical network.
 - **IPv6** removes the need for NAT and uses neighbour discovery instead of ARP.
 
+## In depth: following a packet
+
+### Encapsulation on the wire
+
+An HTTPS request is application data, wrapped in TLS records, a TCP segment (ports, sequence numbers), an IP packet (source and destination addresses, TTL) and an Ethernet frame (MAC addresses), then sent as signals. Each hop strips and rebuilds only what it needs: switches look at frames, routers at IP packets, load balancers at TCP or HTTP.
+
+### Addressing
+
+- **IPv4 CIDR**: `10.0.0.0/16` has 65 536 addresses; `/24` has 256. A subnet mask decides which destinations are local (ARP for their MAC) and which go to the default gateway.
+- **Private ranges**: `10/8`, `172.16/12`, `192.168/16`, reached from the internet only through NAT.
+- **IPv6**: 128-bit addresses, no NAT needed, neighbour discovery replaces ARP, and `/64` subnets per link.
+
+### Routing
+
+Each router forwards by **longest-prefix match** in its routing table. Inside an organisation, OSPF or IS-IS compute shortest paths; between organisations (autonomous systems), **BGP** exchanges reachable prefixes and policies. BGP misconfigurations or hijacks can make large parts of the internet unreachable.
+
+### NAT and its consequences
+
+NAT rewrites source IP and port, tracking connections in a table. Inbound connections need port forwarding, and idle mappings expire (often after a few minutes), which is why long-lived connections need keepalives and why peer-to-peer apps use STUN/TURN for NAT traversal.
+
+### MTU and fragmentation
+
+Ethernet's MTU is 1 500 bytes. Path MTU discovery relies on ICMP "fragmentation needed" messages; firewalls that drop ICMP create black holes where small requests work and large ones hang. VPNs and tunnels reduce the effective MTU.
+
+### Cloud networking vocabulary
+
+VPCs and subnets, route tables, security groups (stateful firewalls per instance) vs network ACLs (stateless per subnet), NAT gateways for outbound traffic from private subnets, and private endpoints that keep traffic off the public internet.
+
 ## Common mistakes
 
 - Putting TLS at layer 4 or HTTP at layer 4 in answers.

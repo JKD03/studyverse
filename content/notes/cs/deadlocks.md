@@ -180,6 +180,56 @@ Philosopher 4 needs forks 4 and 0, so with ordering they pick up fork 0 first, w
 
 **Diagnosing a hang**: take a thread dump (`jstack` for Java, `py-spy dump` for Python, `gdb` for native code). Look for threads `BLOCKED` waiting for locks held by each other; the JVM even reports "Found one Java-level deadlock".
 
+## In depth: preventing deadlocks in real code
+
+### Mapping the four conditions to fixes
+
+| Condition | Break it by |
+| --- | --- |
+| Mutual exclusion | sharing immutable data or using lock-free structures |
+| Hold and wait | acquiring all locks at once, or releasing before waiting |
+| No preemption | `tryLock` with timeout, releasing held locks and retrying |
+| Circular wait | a global lock order (by ID, address or rank) |
+
+Lock ordering is the most common practical fix:
+
+```python
+import threading
+
+class Account:
+    def __init__(self, id_, balance):
+        self.id, self.balance, self.lock = id_, balance, threading.Lock()
+
+def transfer(a, b, amount):
+    first, second = (a, b) if a.id < b.id else (b, a)   # global order by id
+    with first.lock:
+        with second.lock:
+            if a.balance < amount:
+                raise ValueError("insufficient funds")
+            a.balance -= amount
+            b.balance += amount
+```
+
+### Avoidance with the banker's algorithm
+
+The system knows each process's maximum need and grants a request only if a safe sequence still exists in which every process can finish. It's elegant but impractical for most software (maximum needs aren't known); it appears in OS courses and some resource managers.
+
+### Detection and recovery
+
+Databases build a wait-for graph and abort a victim when they find a cycle; the application retries. JVM thread dumps (`jstack`) report Java-level deadlocks directly; for native code, `gdb` backtraces of all threads show who holds what.
+
+### Deadlocks you'll meet outside textbooks
+
+- Two services calling each other synchronously with bounded thread pools (distributed deadlock).
+- A thread pool where tasks wait for other tasks submitted to the same full pool.
+- Calling user callbacks while holding a lock (the callback takes another lock).
+- Database transactions updating the same rows in different orders.
+- `async` code that blocks on a future from the same event loop thread.
+
+### Livelock and starvation
+
+Livelock: threads keep reacting to each other (both back off and retry at the same moment); add randomised backoff. Starvation: a thread never gets the resource; use fair locks or queues, and aging for priorities.
+
 ## Common mistakes
 
 - Taking the same pair of locks in different orders in different functions.

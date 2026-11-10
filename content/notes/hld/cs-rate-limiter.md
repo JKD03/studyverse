@@ -135,3 +135,43 @@ Accuracy vs. latency (central vs. local counters), fail-open vs. fail-closed, me
 - Token bucket (or sliding counter) in Redis, updated atomically with a script.
 - 429 + Retry-After + remaining-quota headers.
 - Fail-open vs fail-closed per rule; scaling with local buckets; hot keys.
+
+## In depth: building the limiter as a service
+
+### Architecture
+
+```text
+client → API gateway ──(check key, rule)──▶ limiter (sidecar or library)
+                                               │ local token buckets
+                                               └─ periodic sync / atomic Lua calls ─▶ Redis Cluster
+rules service (config, cached locally) ─▶ limiter
+```
+
+- **Rules**: stored centrally ("free plan: 100 requests/min per API key on /search"), cached in each limiter, hot-reloaded.
+- **State**: counters in a sharded Redis Cluster keyed by `rule:key:window`; one atomic Lua script per check.
+- **Placement**: as a library or sidecar next to the gateway to avoid an extra network hop.
+
+### Making checks cheap
+
+- Batch: take 10 tokens locally at a time and spend them without asking Redis (small overshoot allowed).
+- Shard hot keys: a giant customer's counter split into N sub-counters across shards.
+- Short-circuit: if a key was rejected recently, reject locally until its window resets.
+
+### Correctness details
+
+- Use the store's clock (Redis `TIME`) rather than each server's clock to avoid skew between limiter nodes.
+- Make check-and-decrement atomic; read-then-write in two calls lets concurrent requests overshoot.
+- Set TTLs on every counter so idle keys disappear.
+
+### Responses and client behaviour
+
+Return 429 with `Retry-After` and `RateLimit-Limit/Remaining/Reset` headers. Document the limits. Well-behaved clients back off with jitter; abusive ones get escalated blocks at the WAF.
+
+### Rolling out rules safely
+
+Run new rules in **shadow mode** (log would-be rejections), review who'd be affected, notify customers, then enforce gradually. Keep per-rule dashboards of allowed and rejected requests and an emergency override to lift a rule.
+
+### Multi-region
+
+A truly global limit needs cross-region coordination on every request, which is slow. Usually each region enforces its share of the quota and regions rebalance shares every few seconds based on observed traffic.
+

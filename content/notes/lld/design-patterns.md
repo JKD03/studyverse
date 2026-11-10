@@ -278,6 +278,71 @@ Chain of responsibility is how web middleware works: each handler (auth, rate li
 - **Anti-patterns** are named *bad* designs: God Object, Spaghetti Code, Golden Hammer (using one favourite tool for everything), Premature Optimisation.
 - In functional styles, many patterns shrink: Strategy becomes a function parameter, Command becomes a closure, Observer becomes a list of callbacks.
 
+## In depth: patterns by the problem they solve
+
+### Creational
+
+- **Factory method / simple factory**: centralise "which concrete class?" decisions (`NotifierFactory.for_channel("sms")`).
+- **Abstract factory**: create families that must match (dark-theme widgets, AWS vs GCP clients).
+- **Builder**: readable construction of objects with many optional parts, with validation in `build()`; also immutable results.
+- **Prototype**: clone a configured instance.
+- **Singleton**: one instance; prefer letting the DI container manage a single instance over a global accessor.
+
+### Structural
+
+- **Adapter**: make an incompatible interface fit yours.
+- **Decorator**: add responsibilities by wrapping (retries, caching, logging, metrics around a client).
+- **Proxy**: same interface, controls access (lazy loading, remote calls, permission checks, caching).
+- **Facade**: a simple front door to a complex subsystem.
+- **Composite**: trees of uniform nodes.
+- **Flyweight**: share immutable intrinsic state across many objects.
+
+### Behavioural
+
+- **Strategy**: interchangeable algorithms.
+- **Observer / pub-sub**: notify subscribers of changes; watch for memory leaks from forgotten subscriptions.
+- **Command**: requests as objects, enabling queues, undo/redo and audit logs.
+- **State**: behaviour that depends on an object's state, as classes instead of conditionals (vending machine, order lifecycle, TCP connection).
+- **Chain of responsibility**: middleware pipelines and approval chains.
+- **Template method**: fixed algorithm skeleton with overridable steps (often replaced by strategy + composition).
+- **Iterator, Visitor, Mediator, Memento** for traversal, operations over hierarchies, decoupled coordination and snapshots.
+
+### A worked combination: undoable editor commands
+
+```python
+class Command:
+    def execute(self): ...
+    def undo(self): ...
+
+class InsertText(Command):
+    def __init__(self, doc, pos, text):
+        self.doc, self.pos, self.text = doc, pos, text
+    def execute(self):
+        self.doc.content = self.doc.content[:self.pos] + self.text + self.doc.content[self.pos:]
+    def undo(self):
+        self.doc.content = self.doc.content[:self.pos] + self.doc.content[self.pos + len(self.text):]
+
+class Editor:
+    def __init__(self, doc):
+        self.doc, self.history, self.redo_stack = doc, [], []
+    def run(self, cmd):
+        cmd.execute()
+        self.history.append(cmd)
+        self.redo_stack.clear()          # a new action invalidates redo
+    def undo(self):
+        if self.history:
+            cmd = self.history.pop()
+            cmd.undo()
+            self.redo_stack.append(cmd)
+    def redo(self):
+        if self.redo_stack:
+            self.run(self.redo_stack.pop())
+```
+
+### Using patterns in interviews
+
+Name a pattern only when it solves a problem in front of you, and say what it buys ("a new channel becomes a new class"). Forcing patterns in costs time and readability.
+
 ## Common mistakes
 
 - Using a pattern because it's familiar, not because the problem has the pain it solves.

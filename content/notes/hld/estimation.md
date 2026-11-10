@@ -125,6 +125,45 @@ Assumptions: 100 M DAU, 40 messages sent per user per day, average message 200 B
 - **Headroom**: run at no more than ~50–70% of capacity so a failed node's traffic, or a spike, doesn't overload the rest.
 - **Cost estimates** follow the same arithmetic: storage per GB-month, egress per GB, compute per instance-hour. A design that's technically fine but costs ten times more than needed is a weak design.
 
+## In depth: estimation you can do in your head
+
+### Numbers to memorise
+
+| Quantity | Value |
+| --- | --- |
+| Seconds per day | ≈ 86 400 ≈ 10⁵ |
+| Seconds per month | ≈ 2.6 × 10⁶ |
+| 1 million requests/day | ≈ 12 QPS |
+| 1 billion requests/day | ≈ 12 000 QPS |
+| L1 / RAM / SSD / disk seek | 1 ns / 100 ns / 100 µs / 10 ms |
+| Same-datacentre round trip | 0.5 ms |
+| Cross-continent round trip | 100–150 ms |
+| Read 1 MB from RAM / SSD / network (1 Gbps) | 0.25 ms / 1 ms / 10 ms |
+| One server (simple API) | 1 000–10 000 QPS |
+| One Postgres primary | ~10 000 simple writes/s |
+| One Redis node | ~100 000 ops/s |
+
+### A worked example: photo sharing
+
+- 100 M DAU, each views 50 photos and uploads 0.2 per day.
+- Reads: 5 × 10⁹ / 10⁵ ≈ **50 000 QPS** average, ~150 000 peak.
+- Uploads: 2 × 10⁷ / 10⁵ ≈ **200 uploads/s**.
+- Storage: 2 × 10⁷ photos × 2 MB = **40 TB/day**, ~15 PB/year before replication. That decides object storage plus a CDN, not a database.
+- Metadata: 2 × 10⁷ rows/day × 500 B = 10 GB/day: one sharded SQL cluster handles it for years.
+- Egress: 50 000 views/s × 200 KB thumbnails = 10 GB/s: only a CDN can serve this.
+
+### How to round
+
+Round aggressively to powers of 10 and say so. Keep one significant figure: "about 50 000 QPS". Estimates exist to pick an *architecture class* (one server, a cluster, a sharded fleet, a CDN), so a factor of 2 rarely matters and a factor of 100 always does.
+
+### Derived quantities interviewers like
+
+- **Servers needed** = peak QPS ÷ per-server QPS, plus headroom (×1.3) and N+1 for failures.
+- **Cache size**: cache the hot 20% of daily reads; 20% of 10⁸ items × 1 KB = 20 GB, i.e. a few Redis nodes.
+- **Concurrency** (Little's law): in-flight requests = QPS × latency. 10 000 QPS × 200 ms = 2 000 concurrent requests, which sizes thread pools and connection pools.
+- **Bandwidth** = QPS × payload size; check ingress and egress separately.
+- **Shards** = total data ÷ comfortable size per node (1–2 TB for an OLTP database).
+
 ## Common mistakes
 
 - Estimating without stating DAU or per-user actions.

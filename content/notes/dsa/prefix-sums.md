@@ -188,6 +188,68 @@ O(n) build, O(1) per query; the hash-map variants are O(n) time and O(n) space. 
 - **Prefix min/max** (not invertible, so no subtraction) still answer "best value to the left of i", used in Best Time to Buy and Sell Stock and Trapping Rain Water.
 - **Modular arithmetic.** In "divisible by k" problems, two prefixes with the same remainder bracket a subarray whose sum is a multiple of k (pigeonhole principle).
 
+## In depth: prefix sums as a general tool
+
+### The identity behind everything
+
+With `P[0] = 0` and `P[i + 1] = P[i] + a[i]`, the sum of `a[l..r]` is `P[r + 1] − P[l]`. Any problem about a **range aggregate** that's invertible (sum, XOR, count) becomes a problem about **pairs of prefixes**.
+
+### Counting with a hash map
+
+"How many subarrays sum to k?" becomes "for each j, how many earlier prefixes equal `P[j] − k`?"
+
+```python
+def subarray_sum(nums, k):
+    seen = {0: 1}                # the empty prefix
+    total = run = 0
+    for x in nums:
+        run += x
+        total += seen.get(run - k, 0)
+        seen[run] = seen.get(run, 0) + 1
+    return total
+```
+
+Variations change what you store:
+
+- **Divisible by k**: store `run % k` (Subarray Sums Divisible by K, Continuous Subarray Sum).
+- **Longest**: store the *first* index of each prefix value.
+- **Equal 0s and 1s**: map 0 → −1, then look for equal prefixes (Contiguous Array).
+- **XOR**: XOR has an inverse (itself), so "subarray XOR equals k" works the same way.
+
+### Difference arrays: the inverse operation
+
+To add v to every element of `a[l..r]` many times, record `D[l] += v`, `D[r + 1] −= v`, and take one prefix sum at the end. Range updates become O(1) each. Car Pooling, Corporate Flight Bookings and Range Addition are this exact trick; 2D difference arrays mark four corners.
+
+### 2D prefix sums
+
+`S[r + 1][c + 1] = grid[r][c] + S[r][c + 1] + S[r + 1][c] − S[r][c]` (inclusion–exclusion). A rectangle's sum takes four lookups. Max Sum of Rectangle No Larger Than K fixes two rows, compresses to 1D, and uses a sorted structure of prefixes.
+
+### When prefix sums aren't enough
+
+- If values change between queries, use a **Fenwick tree** (point update, prefix query, both O(log n)) or a **segment tree** (any associative range operation, range updates with lazy propagation).
+- Min and max aren't invertible, so prefixes can't answer range-min queries; use a **sparse table** (O(1) query after O(n log n) build, static data) or a segment tree.
+
+```python
+class Fenwick:
+    def __init__(self, n):
+        self.t = [0] * (n + 1)
+    def add(self, i, v):              # 0-based index
+        i += 1
+        while i < len(self.t):
+            self.t[i] += v
+            i += i & -i
+    def prefix(self, i):              # sum of a[0..i-1]
+        s = 0
+        while i:
+            s += self.t[i]
+            i -= i & -i
+        return s
+```
+
+### Problem ladder
+
+Foundation: Running Sum, Find Pivot Index, Range Sum Query – Immutable. Core: Subarray Sum Equals K, Product of Array Except Self, Contiguous Array, Subarray Sums Divisible by K, Continuous Subarray Sum, Car Pooling, Range Sum Query 2D. Advanced: Range Sum Query – Mutable (Fenwick), Count of Range Sum, Number of Submatrices That Sum to Target, Count of Smaller Numbers After Self, Max Sum of Rectangle No Larger Than K.
+
 ## Common mistakes
 
 - Forgetting `count[0] = 1`, missing subarrays that start at index 0.

@@ -209,6 +209,61 @@ Store `parent[v] = u` whenever you relax `u → v`. To print the path to t, foll
 - **Bidirectional Dijkstra** searches from both ends; road-routing engines add precomputation (contraction hierarchies) to answer continental queries in milliseconds.
 - **Dial's algorithm** uses an array of buckets indexed by distance when weights are small integers: O(V + E + max_distance).
 
+## In depth: correctness and variants of shortest paths
+
+### Why Dijkstra works
+
+When Dijkstra pops the closest unsettled node u, its distance is final: any other path to u would have to leave the settled set through some node w with `dist[w] ≥ dist[u]`, and with non-negative edges it can only get longer from there. A negative edge breaks exactly this argument.
+
+```python
+import heapq
+
+def dijkstra(n, adj, src):
+    dist = [float("inf")] * n
+    dist[src] = 0
+    pq = [(0, src)]
+    while pq:
+        d, u = heapq.heappop(pq)
+        if d > dist[u]:
+            continue                       # stale entry (lazy deletion)
+        for v, w in adj[u]:
+            nd = d + w
+            if nd < dist[v]:
+                dist[v] = nd
+                heapq.heappush(pq, (nd, v))
+    return dist
+```
+
+Complexity: O((V + E) log V) with a binary heap. For dense graphs (E ≈ V²) the O(V²) array version is faster.
+
+### Bellman–Ford and negative cycles
+
+Relax every edge V − 1 times: a shortest simple path has at most V − 1 edges, so after round k all paths with ≤ k edges are correct. If a V-th round still improves something, a negative cycle is reachable. Limiting the rounds to k + 1 (and relaxing from a *copy* of the previous round) solves Cheapest Flights Within K Stops.
+
+### All pairs
+
+Floyd–Warshall's loop order matters: `k` must be outermost. After iteration k, `d[i][j]` is the shortest path using only intermediate nodes 0..k. O(V³), fine up to about 400 nodes. It also computes reachability (transitive closure) and detects negative cycles (`d[i][i] < 0`).
+
+### Changing what "cost" means
+
+Dijkstra works for any path cost that never decreases as you extend a path:
+
+- **Bottleneck** (minimise the maximum edge): Path With Minimum Effort, Swim in Rising Water.
+- **Probability** (maximise a product of values ≤ 1): Path with Maximum Probability, using a max-heap.
+- **Extra state**: `(node, stops)`, `(node, fuel)`, `(node, discount_used)`; run Dijkstra on the expanded state graph.
+
+### A*
+
+A* orders the queue by `g(n) + h(n)`, where h is a heuristic estimate of the remaining distance. If h never overestimates (admissible) and satisfies the triangle inequality (consistent), A* is optimal and usually explores far fewer nodes; Manhattan distance on grids is the classic heuristic. With h = 0 it is Dijkstra.
+
+### Counting and reconstructing paths
+
+Keep a `parent` array to rebuild one shortest path. To count shortest paths, keep `ways[v]`: when you find a strictly shorter distance, reset `ways[v] = ways[u]`; when equal, add `ways[u]` (Number of Ways to Arrive at Destination).
+
+### Problem ladder
+
+Core: Network Delay Time, Path With Minimum Effort, Cheapest Flights Within K Stops, Path with Maximum Probability, Find the City With the Smallest Number of Neighbors at a Threshold Distance, Minimum Cost to Make at Least One Valid Path in a Grid. Advanced: Swim in Rising Water, Number of Ways to Arrive at Destination, Minimum Weighted Subgraph With the Required Paths, The Maze II/III, Second Minimum Time to Reach Destination, Minimum Cost to Reach Destination in Time.
+
 ## Common mistakes
 
 - Using Dijkstra with negative edges.

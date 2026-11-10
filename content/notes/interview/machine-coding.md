@@ -198,6 +198,63 @@ Practise end to end: pick a problem, set a 90-minute timer, and build it includi
 - At around two-thirds of the time, stop adding features and make sure the core runs cleanly with a demo.
 - In the final walkthrough, lead with what works, then extension points, then honest known limitations ("not thread-safe yet; I'd add a lock per spot").
 
+## In depth: winning a machine-coding round
+
+### The 90-minute plan
+
+| Minutes | Activity |
+| --- | --- |
+| 0–10 | Clarify requirements; list must-haves and nice-to-haves; confirm in-memory storage and interface (CLI, methods) |
+| 10–25 | Entities, relationships, interfaces; identify extension points and concurrency needs |
+| 25–70 | Implement core flows end to end first, then edge cases |
+| 70–80 | Demo with a driver script covering main and failure scenarios |
+| 80–90 | Explain design, extensibility and what you'd add next |
+
+### What evaluators look for
+
+- **It runs** and covers the core requirements.
+- **Separation of concerns**: models, services, repositories, strategies; no 500-line `main`.
+- **Extensibility**: a new requirement (new vehicle type, new split type, new pricing rule) is a new class, demonstrated live.
+- **Correctness**: validation, clear exceptions, concurrency where shared state exists.
+- **Readability**: naming, small methods, consistent style.
+
+### Example skeleton for a booking problem
+
+```python
+from dataclasses import dataclass, field
+import threading
+
+@dataclass
+class Show:
+    id: str
+    seats: set
+    booked: dict = field(default_factory=dict)
+    lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
+
+class BookingService:
+    def __init__(self, repo, pricing, notifier):
+        self.repo, self.pricing, self.notifier = repo, pricing, notifier
+
+    def book(self, user, show_id, seats):
+        show = self.repo.get_show(show_id)
+        with show.lock:
+            unknown = set(seats) - show.seats
+            if unknown:
+                raise ValueError(f"unknown seats {sorted(unknown)}")
+            taken = [s for s in seats if s in show.booked]
+            if taken:
+                raise RuntimeError(f"seats already booked: {taken}")
+            for s in seats:
+                show.booked[s] = user
+        price = self.pricing.price(show, seats)
+        self.notifier.notify(user, f"booked {sorted(seats)} for {price}")
+        return price
+```
+
+### Common problems to practise
+
+Parking lot, Splitwise, snake and ladder, tic-tac-toe, chess move validation, elevator, library, movie booking, food delivery, rate limiter, logger, LRU cache, file system, cab booking, inventory management, chat room, pub-sub queue.
+
 ## Recap
 
 - Core flow end to end first; features in priority order.

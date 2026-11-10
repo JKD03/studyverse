@@ -125,6 +125,43 @@ Prepare three or four genuine questions; they show interest and help you decide:
 
 Say each story aloud with a timer, then have your partner ask "Why did you do that?" and "What would you do differently?" Record behavioural mocks on the Mock Interview page — your partner can score clarity, ownership, impact and reflection.
 
+## In depth: building a story bank
+
+### Map stories to themes
+
+Prepare 8–10 stories and map each to several themes:
+
+| Theme | Example prompt |
+| --- | --- |
+| Conflict | Tell me about a disagreement with a teammate |
+| Failure | Tell me about a time you failed or made a mistake |
+| Ownership | A time you took responsibility beyond your role |
+| Ambiguity | A project with unclear requirements |
+| Influence | Convincing others without authority |
+| Deadline | Delivering under time pressure |
+| Learning | Picking up something new quickly |
+| Customer focus | Going out of your way for a user |
+| Quality | Raising the bar or pushing back on a shortcut |
+| Feedback | Receiving critical feedback |
+
+### STAR with the right proportions
+
+- **Situation** and **Task** (20%): just enough context.
+- **Action** (60%): what *you* did, step by step, with reasoning and alternatives considered.
+- **Result** (20%): quantified outcome, what you learned, what changed afterwards.
+
+### Example: failure
+
+*Situation*: I shipped a migration that locked our orders table for six minutes during peak hours. *Task*: restore service and make sure it couldn't happen again. *Action*: I rolled back, apologised to the on-call lead, wrote the postmortem, discovered the `ALTER TABLE` was waiting behind a long report query, and introduced `lock_timeout` plus a migration checklist and a CI check that flags table-rewriting migrations. *Result*: no migration-related outages in the following year, and the checklist was adopted by two other teams. I learned to test migrations against production-sized data.
+
+### Company-specific framing
+
+Amazon maps questions to Leadership Principles; Google looks for "Googleyness" (collaboration, comfort with ambiguity) and leadership; startups probe ownership and speed. Read the company's values and make sure your story bank covers each.
+
+### Delivery
+
+Two to three minutes per answer, practise aloud, avoid blaming others, and end with what you learned. Expect follow-ups ("what would you do differently?", "how did the other person react?") and keep details ready.
+
 ## Recap
 
 - STAR + learning, with most time on your actions.

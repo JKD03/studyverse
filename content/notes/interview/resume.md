@@ -124,6 +124,37 @@ More:
 - **GitHub**: pin your best two or three repositories with good READMEs; recruiters do click.
 - **Referrals** dramatically increase the chance a resume gets read; ask people who know your work, and give them a short summary to forward.
 
+## In depth: writing bullets that get interviews
+
+### The formula
+
+**Action verb + what you built or changed + how (technologies, approach) + measurable result.**
+
+| Weak | Strong |
+| --- | --- |
+| Worked on the backend of an e-commerce site | Built order and payment APIs in Node.js and Postgres handling 3 k orders/day, with idempotent retries that eliminated duplicate charges |
+| Responsible for improving performance | Cut p95 search latency from 1.2 s to 140 ms by adding trigram indexes and Redis caching |
+| Helped with testing | Added integration tests with Testcontainers raising coverage from 35% to 80% and catching 4 regressions before release |
+| Made a chat app | Designed a WebSocket chat service supporting 2 k concurrent users with message ordering and offline sync |
+
+If you lack production numbers, use honest proxies: load-test results, test coverage, users of a student project, time saved for a team.
+
+### Layout
+
+One page early in your career, single column, standard headings (Experience, Projects, Skills, Education), consistent dates, PDF, readable font. ATS parsers struggle with tables, columns, images and icons.
+
+### Tailoring
+
+For each application, reorder bullets and projects to match the job description, and use its terminology where it's truthful. Keep a master resume with every bullet and assemble versions from it.
+
+### Skills section
+
+Group by category (Languages, Backend, Data, Cloud/DevOps), list only what you can discuss in an interview, and put the strongest first. Link GitHub (with pinned, documented repositories) and LinkedIn.
+
+### Final checks
+
+Spelling and grammar, consistent tense (past for previous roles), no first-person pronouns, no photos or personal details beyond what's standard where you're applying, and a filename like `firstname-lastname-resume.pdf`.
+
 ## Common mistakes
 
 - Duties ("responsible for…") instead of achievements.

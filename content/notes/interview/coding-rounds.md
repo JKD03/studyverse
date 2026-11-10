@@ -147,6 +147,38 @@ A practice routine that builds real skill:
 
 Many companies start with an automated online test (HackerRank, CodeSignal): two to four problems in 60–90 minutes, graded by hidden test cases. Different skills matter: read all problems first and do the easiest first, watch the constraints for the intended complexity, test edge cases yourself (hidden tests love empty input and maximum sizes), and submit partial solutions that pass some tests rather than nothing.
 
+## In depth: a repeatable approach under time pressure
+
+### Minute-by-minute plan for a 45-minute round
+
+| Minutes | Activity |
+| --- | --- |
+| 0–5 | Restate the problem, ask about input size, ranges, duplicates, empty input, output format |
+| 5–12 | Examples by hand, brute force with complexity, then an optimised idea with complexity |
+| 12–30 | Code it cleanly, narrating decisions |
+| 30–38 | Dry-run on an example and edge cases; fix bugs |
+| 38–45 | Discuss trade-offs, follow-ups, and your questions |
+
+### From constraints to approach
+
+n ≤ 20 → exponential search or bitmasks; n ≤ 500 → O(n³); n ≤ 5 000 → O(n²); n ≤ 10⁶ → O(n log n) or O(n); sorted input → binary search or two pointers; "all combinations" → backtracking; "minimum steps" → BFS; "optimal over choices with overlap" → DP; "top k" → heap; "contiguous" → sliding window or prefix sums.
+
+### Writing code interviewers like
+
+Meaningful names, small helpers, early returns for edge cases, no clever one-liners that hide bugs, and a consistent loop invariant you can state. Say what you're doing as you write, but don't narrate every keystroke.
+
+### Testing out loud
+
+Walk through a small normal case with actual values, then edge cases: empty, single element, all equal, negatives, maximum sizes (overflow in other languages). Fix bugs calmly and explain them.
+
+### When stuck
+
+Try a smaller example, a brute force, sorting the input, a different data structure, or working backwards from the output. Say what you're trying; interviewers give hints to candidates who make their reasoning visible.
+
+### Practice plan
+
+Mix problems across patterns, timed, without looking at solutions for at least 25 minutes. Re-solve problems you failed after a few days. Track mistakes by type (off-by-one, missed edge case, wrong pattern) and drill the weakest type.
+
 ## Common mistakes
 
 - Coding before agreeing on the approach.

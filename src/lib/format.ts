@@ -56,3 +56,12 @@ export function greeting(timeZone: string, now = new Date()): string {
   }
   return hour < 5 ? "Burning the midnight oil" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 }
+
+/** Display name of the site a practice problem lives on. */
+export function platformLabel(platform: string | null | undefined): string {
+  switch (platform) {
+    case "gfg": return "GeeksforGeeks";
+    case "dsamaster": return "DSAMaster";
+    default: return "LeetCode";
+  }
+}

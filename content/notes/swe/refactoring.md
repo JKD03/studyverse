@@ -185,6 +185,61 @@ Also: don't refactor code you don't need to touch just because it's ugly (the "b
 - **Mikado method**: for tangled changes, try the goal, note what breaks, revert, fix the prerequisites first (bottom-up), and repeat.
 - **Architecture refactoring**: extracting a module or service follows the same rules at a larger scale: tests at the boundary, small steps, dual-running and verification.
 
+## In depth: refactoring safely at any scale
+
+### The loop
+
+Make sure behaviour is covered by tests (add characterisation tests for legacy code), make one small behaviour-preserving change, run tests, commit, repeat. Keep refactoring commits separate from behaviour changes so reviewers can verify each.
+
+### A catalogue worth knowing by name
+
+- **Extract / inline function or variable** to name intent or remove pointless indirection.
+- **Introduce parameter object** for groups of parameters that travel together.
+- **Replace conditional with polymorphism** (or a lookup table) for repeated type switches.
+- **Move function / move field** to the class whose data it uses (fixing feature envy).
+- **Split phase**: separate parsing from processing, or computation from formatting.
+- **Replace primitive with value object** (`Money`, `Email`).
+- **Encapsulate collection**: return copies or read-only views.
+- **Remove dead code** and flags that are always on.
+
+### Example: replace conditional with a table
+
+```python
+# before
+def shipping_cost(order):
+    if order.method == "standard":
+        return 500 if order.weight_kg < 5 else 900
+    elif order.method == "express":
+        return 1500 + 200 * order.weight_kg
+    elif order.method == "pickup":
+        return 0
+    raise ValueError(order.method)
+
+# after: each rule is data or a small function; a new method is one entry
+SHIPPING_RULES = {
+    "standard": lambda o: 500 if o.weight_kg < 5 else 900,
+    "express":  lambda o: 1500 + 200 * o.weight_kg,
+    "pickup":   lambda o: 0,
+}
+
+def shipping_cost_v2(order):
+    try:
+        return SHIPPING_RULES[order.method](order)
+    except KeyError:
+        raise ValueError(f"unknown shipping method {order.method}") from None
+```
+
+### Large-scale refactoring
+
+- **Parallel change** (expand → migrate → contract) for interfaces used in many places.
+- **Branch by abstraction**: introduce an interface, implement the new version behind it, switch callers gradually, delete the old one, all on main.
+- **Strangler fig** for replacing whole systems feature by feature behind a routing facade.
+- **Automated codemods** (IDE refactorings, OpenRewrite, jscodeshift, libcst) for mechanical changes across thousands of files.
+
+### Deciding what to refactor
+
+Refactor code you're about to change, code where bugs cluster, and code that's hard to test. Measure with change frequency × complexity ("hotspots" from git history) rather than refactoring stable code nobody touches.
+
 ## Common mistakes
 
 - Mixing refactoring and behaviour changes in one commit or PR.

@@ -175,6 +175,50 @@ Usually dominated by a sort: O(n log n). Single-pass greedies (Jump Game, Gas St
 - **Approximation algorithms**: for NP-hard problems (set cover, vertex cover), greedy often gives a provable approximation ratio even when it isn't optimal, e.g. greedy set cover is within a factor of ln n of the best.
 - **Online algorithms** must decide without seeing the future; greedy strategies are analysed by *competitive ratio* (how much worse than the offline optimum they can be).
 
+## In depth: proving greedy algorithms
+
+### The two things you must show
+
+1. **Greedy-choice property**: some optimal solution makes the greedy choice first.
+2. **Optimal substructure**: after that choice, the rest is the same kind of problem.
+
+The usual proof is an **exchange argument**: take any optimal solution that differs from greedy, swap its first differing choice for the greedy one, and show the result is still feasible and no worse. Repeat until it *is* the greedy solution.
+
+### Example: activity selection
+
+Sort by end time; keep an interval if it starts after the last kept one ends. If an optimal schedule's first interval isn't the earliest-ending one, replace it with the earliest-ending one: it ends no later, so it can't conflict with anything after it. The count is unchanged, so greedy is optimal.
+
+### Example: Jump Game II as BFS
+
+Greedy jumping is really BFS by levels: the indices reachable in k jumps form a contiguous range, and the next range ends at the farthest point reachable from it.
+
+```python
+def jump(nums):
+    jumps = end = farthest = 0
+    for i in range(len(nums) - 1):
+        farthest = max(farthest, i + nums[i])
+        if i == end:              # finished the current level
+            jumps += 1
+            end = farthest
+    return jumps
+```
+
+### Common greedy shapes
+
+- **Sort by a key, then sweep**: deadlines, end times, ratios (fractional knapsack), differences (Two City Scheduling sorts by `costA − costB`).
+- **Heap of best options so far, decide late**: Minimum Number of Refueling Stops (refuel from the largest station you've passed only when you'd run out), Course Schedule III (take courses by deadline, drop the longest when over time), IPO.
+- **Two passes**: Candy (left-to-right for the left neighbour rule, right-to-left for the right), Trapping Rain Water.
+- **Running balance with reset**: Gas Station, Maximum Subarray (Kadane).
+- **Counting frequencies**: Task Scheduler, Reorganize String, Hand of Straights.
+
+### When greedy fails
+
+Coin change with coins {1, 3, 4} and amount 6: greedy takes 4 + 1 + 1 (three coins), but 3 + 3 uses two. 0/1 knapsack, longest path and most "count the ways" problems also need DP. If you can't find an exchange argument quickly, try a small counterexample before committing.
+
+### Problem ladder
+
+Core: Jump Game, Jump Game II, Gas Station, Hand of Straights, Partition Labels, Merge Triplets to Form Target Triplet, Valid Parenthesis String, Two City Scheduling, Assign Cookies, Boats to Save People, Task Scheduler. Advanced: Candy, Minimum Number of Refueling Stops, Course Schedule III, IPO, Minimum Number of Taps to Open to Water a Garden, Video Stitching, Patching Array, Create Maximum Number.
+
 ## Common mistakes
 
 - Choosing a greedy rule because it works on the examples.

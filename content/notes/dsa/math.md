@@ -224,6 +224,63 @@ Long division: track each remainder's position; a repeated remainder means the d
 - **Matrix exponentiation** computes linear recurrences (Fibonacci, tiling counts) in O(k³ log n): raise the transition matrix to the n-th power with fast power.
 - **Euler's totient** φ(n) counts integers ≤ n coprime to n; `a^φ(m) ≡ 1 (mod m)` generalises Fermat to any modulus.
 
+## In depth: number theory toolkit
+
+### GCD and its extension
+
+Euclid's algorithm `gcd(a, b) = gcd(b, a mod b)` runs in O(log min(a, b)): the remainders shrink at least as fast as Fibonacci numbers. The **extended** version finds x, y with `ax + by = gcd(a, b)`, which gives modular inverses when the modulus isn't prime and solves linear Diophantine equations (Water and Jug Problem: target is reachable iff it's a multiple of `gcd(x, y)` and ≤ x + y).
+
+### Modular arithmetic
+
+Add, subtract and multiply freely under a modulus, but divide only by multiplying by an inverse. With a prime modulus p, Fermat's little theorem gives `a⁻¹ ≡ a^(p − 2) (mod p)`. Fast exponentiation computes it in O(log p):
+
+```python
+def mod_pow(base, exp, mod):
+    result = 1
+    base %= mod
+    while exp:
+        if exp & 1:
+            result = result * base % mod
+        base = base * base % mod
+        exp >>= 1
+    return result
+
+def ncr_table(n, mod=10**9 + 7):
+    fact = [1] * (n + 1)
+    for i in range(1, n + 1):
+        fact[i] = fact[i - 1] * i % mod
+    inv = [1] * (n + 1)
+    inv[n] = mod_pow(fact[n], mod - 2, mod)
+    for i in range(n, 0, -1):
+        inv[i - 1] = inv[i] * i % mod
+    return lambda a, b: 0 if b < 0 or b > a else fact[a] * inv[b] % mod * inv[a - b] % mod
+```
+
+Precomputing factorials and inverse factorials answers each C(n, k) query in O(1).
+
+### Primes and divisors
+
+- **Sieve of Eratosthenes**: O(n log log n); start crossing off at i². A **smallest-prime-factor sieve** factorises any number ≤ n in O(log n).
+- Trial division up to √n factorises one number.
+- Number of divisors from the factorisation p₁^a₁ ⋯ pₖ^aₖ is (a₁ + 1)⋯(aₖ + 1).
+- **Euler's totient** φ(n) counts numbers ≤ n coprime to n.
+
+### Counting and probability
+
+- Stars and bars: ways to put n identical items into k boxes = C(n + k − 1, k − 1).
+- Inclusion–exclusion counts unions by alternately adding and subtracting intersections.
+- **Catalan numbers** count balanced parentheses, BST shapes and triangulations.
+- **Reservoir sampling** picks k uniform items from a stream; **Fisher–Yates** shuffles uniformly in O(n).
+- **Rejection sampling** builds rand10 from rand7: draw a uniform value in 1..49 and reject values above 40.
+
+### Geometry essentials
+
+The cross product `(b − a) × (c − a)` tells whether c is left of, right of or on the line ab. It underlies convex hulls (Erect the Fence, via Andrew's monotone chain), segment intersection and polygon area (shoelace formula). Use integers where possible to avoid floating-point error; compare slopes as fractions reduced by gcd (Max Points on a Line).
+
+### Problem ladder
+
+Core: Count Primes, Pow(x, n), Sqrt(x), Happy Number, Plus One, Excel Sheet Column Number, Factorial Trailing Zeroes, Rotate Image, Multiply Strings, Water and Jug Problem, Random Pick with Weight, Implement Rand10() Using Rand7(). Advanced: Max Points on a Line, Erect the Fence, Super Pow, Count Good Numbers, Unique Paths (combinatorics), Number of Ways to Reorder Array to Get Same BST, Count Anagrams.
+
 ## Common mistakes
 
 - Taking `%` of a negative number and expecting a non-negative result in C++/Java.

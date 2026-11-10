@@ -148,6 +148,50 @@ In a "design a rate limiter" interview, cover:
 - **Cost-based limits**: charge expensive endpoints more tokens than cheap ones (a search costs 10, a read costs 1); LLM APIs limit tokens per minute, not just requests.
 - **Quotas vs rate limits**: quotas cap totals over long periods (10 000 calls per month for a billing plan) and are usually tracked in a database, not in a fast counter.
 
+## In depth: distributed limiters that hold up
+
+### Implementations in Redis
+
+- **Fixed window**: `INCR key:{user}:{minute}` + `EXPIRE`. Cheap, but allows 2× bursts across window boundaries.
+- **Sliding window counter**: weight the previous window's count by how much of it overlaps the current sliding window. Two counters per key, accurate within a few percent.
+- **Sliding log**: a sorted set of timestamps; remove old ones, count, add. Exact but O(requests) memory.
+- **Token bucket**: store `(tokens, last_refill)`; a Lua script refills lazily, checks and decrements atomically in one round trip.
+- **GCRA** stores a single "theoretical arrival time" per key, giving token-bucket behaviour with one value.
+
+```python
+import time
+
+class TokenBucket:
+    def __init__(self, rate, capacity):
+        self.rate, self.capacity = rate, capacity
+        self.tokens, self.last = capacity, time.monotonic()
+
+    def allow(self, cost=1):
+        now = time.monotonic()
+        self.tokens = min(self.capacity, self.tokens + (now - self.last) * self.rate)
+        self.last = now
+        if self.tokens >= cost:
+            self.tokens -= cost
+            return True
+        return False
+```
+
+### Where to enforce
+
+At the edge (CDN/WAF) for IP floods, at the API gateway for per-key quotas, and inside services for protecting expensive dependencies. Use several dimensions together: per user, per API key, per IP, per endpoint and global.
+
+### Accuracy vs latency
+
+A central Redis check adds a network round trip per request. Alternatives: local token buckets per node with the quota divided by node count, periodically synced; or batch "leases" of tokens from the central store. Both allow brief overshoot, which is usually fine for abuse protection but not for billing quotas.
+
+### Failure policy
+
+Decide upfront whether the limiter **fails open** (allow traffic when Redis is down; favours availability) or **fails closed** (reject; favours protection). Most public APIs fail open for normal endpoints and closed for expensive or abuse-prone ones like login and SMS sending.
+
+### Beyond fixed quotas
+
+**Adaptive concurrency limits** (TCP-style AIMD on in-flight requests, as in Netflix's concurrency-limits library) protect a service based on measured latency rather than a guessed rate. **Load shedding** drops low-priority traffic first when the server is saturated, independent of per-client quotas.
+
 ## Common mistakes
 
 - Non-atomic read-then-write counters that let bursts through.

@@ -224,6 +224,47 @@ Time = total work across the call tree; space = the deepest chain of frames (plu
 - **Raising the recursion limit**: in Python, `sys.setrecursionlimit` helps but the OS thread stack can still overflow; for very deep inputs, convert to iteration or run in a thread with a bigger stack.
 - **Recursion and proofs**: the correctness argument for a recursive function is induction on input size; the termination argument is that the size strictly decreases.
 
+## In depth: the call stack and tail calls
+
+Each call pushes a **stack frame** holding its arguments, local variables and return address. Depth, not the total number of calls, determines stack memory: naive Fibonacci makes O(2ⁿ) calls but only ever has O(n) frames alive.
+
+### Tail calls
+
+A call is in **tail position** when it's the last thing the function does, so its result is returned unchanged:
+
+```python
+def fact(n, acc=1):
+    if n <= 1:
+        return acc
+    return fact(n - 1, acc * n)   # tail call: nothing left to do afterwards
+```
+
+In a language with **tail-call optimisation** (Scheme, many functional languages, and often C/C++ at higher optimisation levels) the compiler reuses the current frame, so this runs in O(1) stack. Python, Java and JavaScript engines in practice do **not** do this: the version above still uses O(n) frames and hits Python's ~1000-frame limit. When recursion might go deep, rewrite the tail-recursive form as a loop, which is mechanical:
+
+```python
+def fact_loop(n):
+    acc = 1
+    while n > 1:
+        n, acc = n - 1, acc * n
+    return acc
+```
+
+### Turning any recursion into iteration
+
+Non-tail recursion (tree traversals, DFS) can always be converted by managing an explicit stack of "frames" yourself. For post-order work, push a node twice or push a marker, so you know whether its children are done.
+
+### Recurrences you should recognise
+
+| Recurrence | Solution | Example |
+| --- | --- | --- |
+| T(n) = T(n/2) + O(1) | O(log n) | binary search |
+| T(n) = 2T(n/2) + O(n) | O(n log n) | merge sort |
+| T(n) = 2T(n/2) + O(1) | O(n) | tree traversal |
+| T(n) = T(n − 1) + O(n) | O(n²) | selection sort, bad quicksort |
+| T(n) = 2T(n − 1) + O(1) | O(2ⁿ) | Tower of Hanoi, naive subsets |
+
+The **master theorem** handles T(n) = aT(n/b) + O(n^d): compare a with b^d. If a < b^d the top level dominates (O(n^d)); if equal, every level costs the same (O(n^d log n)); if a > b^d the leaves dominate (O(n^(log_b a))).
+
 ## Common mistakes
 
 - Missing or unreachable base cases → infinite recursion.

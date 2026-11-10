@@ -151,6 +151,44 @@ Each step costs more complexity than the one before. Sharding is powerful but pe
 - **Change streams** let other systems (caches, search, warehouses) follow the replication log without querying the database.
 - **Hot-key mitigation**: split a celebrity's data across sub-keys, cache aggressively in front, or give that entity a dedicated shard.
 
+## In depth: replication logs and resharding
+
+### What replicas actually copy
+
+- **Statement-based**: replay SQL statements; breaks with non-deterministic functions (`NOW()`, `RAND()`).
+- **Physical / WAL shipping** (Postgres streaming replication): byte-level page changes; replicas must run the same version.
+- **Logical / row-based** (MySQL binlog ROW, Postgres logical replication): row changes per table, usable across versions and by external consumers (CDC).
+
+### Replication lag and what users see
+
+Asynchronous replicas lag by milliseconds normally and by minutes under load. Guarantees to provide where it matters:
+
+- **Read-your-writes**: after a user writes, route their reads to the leader for a few seconds, or wait until the replica has applied the write's log position.
+- **Monotonic reads**: pin each user to one replica so time never appears to go backwards.
+- **Consistent prefix**: in partitioned systems, causally related writes (question and answer) must be seen in order.
+
+### Failover hazards
+
+Promoting an async replica can lose the last acknowledged writes. If the old leader comes back and still believes it's leader, you get **split brain**. Prevent it with a consensus-based coordinator (etcd/ZooKeeper, Patroni), **fencing tokens** that storage checks before accepting writes, and STONITH-style isolation of the old leader.
+
+### Partitioning schemes
+
+- **Range**: efficient range scans; risk of hot ranges (all of today's writes). Split hot ranges automatically (Bigtable, CockroachDB).
+- **Hash**: even spread; range queries scatter to every shard.
+- **Consistent hashing with virtual nodes**: adding a node moves about 1/n of the keys; virtual nodes (100–200 per server) smooth the distribution.
+- **Directory / lookup service**: a table maps tenants to shards, so a large tenant can be moved alone.
+
+### Resharding without downtime
+
+1. Pre-split into many more logical shards than machines (e.g. 4 096 slots on 16 nodes), so growth moves whole slots instead of rehashing keys.
+2. Copy a slot to its new node while writes continue (snapshot + log catch-up).
+3. Briefly pause writes to that slot, apply the tail of the log, and flip the routing.
+4. Clients refresh routing on a "moved" error (Redis Cluster's `MOVED`, Vitess, Citus).
+
+### Cross-shard operations
+
+Choose shard keys so the hottest queries hit one shard (shard by tenant for SaaS). For the rest: scatter-gather with limits, global secondary indexes maintained asynchronously, sagas instead of distributed transactions, and globally unique IDs that don't need coordination.
+
 ## Common mistakes
 
 - Sharding before trying indexes, caching and replicas.

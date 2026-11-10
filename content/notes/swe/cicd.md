@@ -167,6 +167,48 @@ The research behind these shows speed and stability go together: teams that depl
 - **Monorepo CI** uses build graphs (Bazel, Nx, Turborepo) with remote caching to build and test only what's affected.
 - **Release trains** batch changes on a schedule for products that can't deploy continuously (mobile apps go through app-store review).
 
+## In depth: pipelines that are fast, safe and secure
+
+### Pipeline stages
+
+1. **Fast checks** (seconds to a few minutes): format, lint, type-check, unit tests.
+2. **Build once**: produce an immutable artifact (container image tagged with the commit SHA), plus an SBOM.
+3. **Integration tests** against real dependencies in containers.
+4. **Security**: dependency and image vulnerability scans, secret scanning, static analysis.
+5. **Deploy to staging** automatically, run smoke and end-to-end tests.
+6. **Progressive production rollout** with automated verification and rollback.
+
+### A minimal GitHub Actions workflow
+
+```yaml
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint && npm run typecheck
+      - run: npm test -- --coverage
+```
+
+Pin third-party actions to commit SHAs in sensitive repos, give workflows the least `permissions` they need, and use OIDC to cloud providers instead of long-lived secrets.
+
+### Making CI fast
+
+Cache dependencies and build layers, run jobs in parallel, shard test suites, run only affected tests in monorepos (Nx, Bazel, Turborepo), and keep the critical path under ~10 minutes; slow CI leads to batching changes, which makes failures harder to pin down.
+
+### Deployment strategies
+
+Rolling (replace instances gradually), blue-green (switch traffic between two full environments, instant rollback), canary (small percentage first, compare metrics automatically) and feature flags (deploy dark, release gradually, kill switch). Database migrations must be backward compatible with the previous version, because both versions run during a rollout.
+
+### Measuring delivery
+
+DORA metrics: deployment frequency, lead time for changes, change failure rate and time to restore service. Elite teams deploy on demand with low failure rates; the practices above (small changes, automation, fast rollback) are what get them there.
+
 ## Common mistakes
 
 - A slow, flaky pipeline that people bypass or ignore.

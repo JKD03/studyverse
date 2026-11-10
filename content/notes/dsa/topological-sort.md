@@ -192,6 +192,60 @@ O(V + E) for both Kahn's and DFS. With a min-heap for the smallest lexicographic
 - **Strongly connected components** collapse each cycle into one super-node; the resulting *condensation graph* is always a DAG, so you can topologically sort a graph with cycles at the level of its SCCs.
 - **Build systems** add caching: a task is re-run only if one of its inputs (an earlier vertex) changed.
 
+## In depth: DAGs as a computing model
+
+### Two algorithms, two strengths
+
+- **Kahn's (BFS on in-degrees)**: naturally detects cycles (fewer than V nodes output), naturally produces *levels* (everything that can run in parallel), and makes "lexicographically smallest order" easy with a min-heap.
+- **DFS post-order**: shorter to write recursively and gives finish times, but needs three colours to detect cycles.
+
+### DP over a topological order
+
+Once nodes are in topological order, any "best path" quantity can be computed by relaxing edges in that order, because every predecessor is final before its successors are processed. This gives O(V + E) longest paths in a DAG (impossible in general graphs), shortest paths with negative weights, path counting and critical-path scheduling.
+
+```python
+from collections import deque
+
+def longest_path_dag(n, edges, weight):
+    adj = [[] for _ in range(n)]
+    indeg = [0] * n
+    for u, v in edges:
+        adj[u].append(v)
+        indeg[v] += 1
+    order, q = [], deque(i for i in range(n) if indeg[i] == 0)
+    while q:
+        u = q.popleft()
+        order.append(u)
+        for v in adj[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                q.append(v)
+    best = list(weight)                   # longest path ending at each node
+    for u in order:
+        for v in adj[u]:
+            best[v] = max(best[v], best[u] + weight[v])
+    return max(best)
+```
+
+Parallel Courses III (minimum time to finish all courses with durations) is exactly this.
+
+### Deriving the graph
+
+The hard part is often building the graph:
+
+- **Alien Dictionary**: compare adjacent words; the first differing letter gives one edge. A word followed by its own prefix is invalid.
+- **Sequence Reconstruction**: the order is unique iff Kahn's queue never holds more than one node.
+- **Sort Items by Groups**: two levels of topological sort, one over groups and one within each group.
+- **Build systems, spreadsheets, package managers** are DAG evaluators; a cycle is a configuration error you must report clearly.
+
+### Peeling leaves in undirected graphs
+
+Kahn's idea also works on undirected trees: repeatedly remove leaves (degree 1). The last one or two nodes left are the tree's centres, which is how Minimum Height Trees is solved in O(n).
+
+### Problem ladder
+
+Core: Course Schedule, Course Schedule II, Find All Possible Recipes from Given Supplies, Find Eventual Safe States, Minimum Height Trees, Parallel Courses. Advanced: Alien Dictionary, Parallel Courses III, Sort Items by Groups Respecting Dependencies, Longest Increasing Path in a Matrix (as a DAG), Largest Color Value in a Directed Graph, Build a Matrix With Conditions, Sequence Reconstruction.
+
 ## Common mistakes
 
 - Reversed edge direction.

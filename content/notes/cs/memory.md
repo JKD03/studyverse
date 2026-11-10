@@ -157,6 +157,40 @@ More:
 - **ASLR** (address space layout randomisation) places stack, heap and libraries at random addresses each run, making memory-corruption exploits harder.
 - **NUMA** machines have memory banks attached to specific CPU sockets; accessing a remote bank is slower, so allocators and schedulers try to keep threads near their memory.
 
+## In depth: virtual memory end to end
+
+### Translation
+
+A virtual address is split into page number and offset (12 bits for 4 KB pages). On x86-64, a 4-level page table maps 48-bit virtual addresses: each level is a 512-entry table indexed by 9 bits. The **TLB** caches recent translations; a miss costs a page-table walk (several memory reads). Huge pages (2 MB, 1 GB) cut TLB misses for large working sets such as databases and JVM heaps.
+
+### Page faults
+
+- **Minor fault**: the page is in memory but not mapped yet (first touch of a fresh allocation, shared library page): cheap.
+- **Major fault**: the page must be read from disk (swap or a memory-mapped file): milliseconds.
+- **Invalid access**: no mapping or wrong permissions → `SIGSEGV`.
+
+`malloc` of a large block usually just reserves address space; physical pages are allocated on first write. Linux **overcommits** memory, so allocation succeeds and failure appears later as the **OOM killer** terminating a process.
+
+### Replacement policies
+
+Optimal (evict the page used furthest in the future) is a benchmark, not implementable. LRU is good but expensive to track exactly, so kernels use **clock** (second-chance) approximations with reference bits. FIFO can suffer Belady's anomaly (more frames, more faults). Thrashing happens when the combined working sets exceed RAM.
+
+### Allocators
+
+User-space allocators (glibc ptmalloc, jemalloc, tcmalloc, mimalloc) carve pages into size classes, keep per-thread caches to avoid lock contention, and return memory to the OS lazily. Fragmentation means RSS can stay high after a program frees most of its objects.
+
+### Memory you should be able to explain on a dashboard
+
+- **VSZ**: virtual size (reservations included); mostly meaningless for capacity.
+- **RSS**: resident pages, including shared libraries.
+- **PSS**: proportional share of shared pages; best for "how much does this process cost".
+- **Page cache**: file data cached by the kernel; "used" memory that's reclaimable. Low "free" memory on Linux is normal.
+- **cgroup memory limit**: containers are OOM-killed at their limit even if the host has free memory.
+
+### Security features
+
+ASLR randomises layout, NX/DEP marks data pages non-executable, stack canaries detect overflows, and guard pages catch stack overflows. Together they make memory-corruption bugs far harder to exploit.
+
 ## Common mistakes
 
 - Saying virtual memory means "using the disk as RAM" (that's swapping; virtual memory is about address translation and isolation).

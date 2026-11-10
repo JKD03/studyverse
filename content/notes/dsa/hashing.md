@@ -187,6 +187,76 @@ In Python, `collections.OrderedDict` with `move_to_end` and `popitem(last=False)
 - **Consistent hashing** spreads keys over servers so that adding or removing one server moves only about 1/n of the keys (see the HLD notes).
 - **Iteration order** of `HashMap`/`unordered_map` is unspecified and can change between runs. Never rely on it in output.
 
+## In depth: inside a hash table
+
+### Separate chaining vs open addressing
+
+Chaining keeps a small list (or tree) per bucket. Open addressing stores every entry in the array itself and, on a collision, *probes* other slots:
+
+- **Linear probing** tries `h, h+1, h+2, …`. It's very cache-friendly but suffers **primary clustering**: occupied runs grow and attract more collisions.
+- **Quadratic probing** tries `h + 1², h + 2², …`, which breaks up long runs but can cause **secondary clustering** (keys with the same `h` follow the same path).
+- **Double hashing** uses a second hash as the step size, so different keys take different paths.
+
+Open addressing needs a lower load factor (typically α ≤ 0.7) because the expected number of probes for an unsuccessful search with linear probing is about ½(1 + 1/(1 − α)²). At α = 0.9 that's about 50 probes.
+
+### Tombstones
+
+You can't simply empty a slot on delete in open addressing: a later lookup would stop at the hole and miss keys stored beyond it. Instead you mark the slot with a **tombstone**. Lookups skip tombstones; inserts may reuse them. Too many tombstones slow every lookup, so tables rebuild (rehash) when live + tombstone slots pass a threshold.
+
+```python
+EMPTY, TOMB = object(), object()
+
+class LinearProbe:
+    def __init__(self, cap=8):
+        self.keys = [EMPTY] * cap
+        self.vals = [None] * cap
+        self.used = 0                       # live entries + tombstones
+
+    def _slot(self, key):
+        i = hash(key) % len(self.keys)
+        first_tomb = None
+        while self.keys[i] is not EMPTY:
+            if self.keys[i] is TOMB:
+                first_tomb = i if first_tomb is None else first_tomb
+            elif self.keys[i] == key:
+                return i, True
+            i = (i + 1) % len(self.keys)
+        return (first_tomb if first_tomb is not None else i), False
+
+    def put(self, key, val):
+        if (self.used + 1) / len(self.keys) > 0.7:
+            self._resize(2 * len(self.keys))
+        i, found = self._slot(key)
+        if not found and self.keys[i] is EMPTY:
+            self.used += 1
+        self.keys[i], self.vals[i] = key, val
+
+    def delete(self, key):
+        i, found = self._slot(key)
+        if found:
+            self.keys[i], self.vals[i] = TOMB, None   # keep probe chains intact
+
+    def _resize(self, cap):
+        old = [(k, v) for k, v in zip(self.keys, self.vals) if k is not EMPTY and k is not TOMB]
+        self.keys, self.vals, self.used = [EMPTY] * cap, [None] * cap, 0
+        for k, v in old:
+            self.put(k, v)
+```
+
+### Hash flooding
+
+If an attacker can choose keys that all collide, every operation degrades to O(n) and a web server can be knocked over with one large request (the 2011 "hashDoS" attacks on PHP, Java and Python form parsing). Defences:
+
+- **Randomised (keyed) hash functions** such as SipHash, seeded per process. Python randomises `str` hashing for this reason (`PYTHONHASHSEED`).
+- **Treeified buckets**: Java 8's `HashMap` turns a bucket with more than 8 entries into a red-black tree, capping the damage at O(log n).
+- **Limits** on the number of parameters or JSON keys a request may contain.
+
+In competitive programming the same issue appears as "anti-hash tests" against `unordered_map`; use a custom randomised hash.
+
+### Resizing cost
+
+Doubling capacity when α passes a threshold makes each insert **amortised O(1)**: copying n elements happens only after n inserts. Some systems (Redis) rehash **incrementally**, moving a few buckets per operation so no single request pays for the whole copy.
+
 ## Common mistakes
 
 - Using a mutable object as a key.

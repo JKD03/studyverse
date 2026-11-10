@@ -261,6 +261,48 @@ Then sanity-check: number of states × work per state must fit the constraints. 
 
 Always: number of states × cost of one transition. State machines O(n · modes); interval DP O(n³); tree DP O(n); bitmask DP O(2ⁿ · n) or O(2ⁿ · n²); digit DP O(digits × states × 10).
 
+## In depth: interval, bitmask, tree and digit DP
+
+### Interval DP
+
+`dp[l][r]` is the best answer for the subarray `l..r`, computed from shorter intervals, so iterate by length. The key decision is usually which element is handled **last** (Burst Balloons: the last balloon burst in (l, r) has fixed neighbours l and r) or where to **split** (Matrix Chain Multiplication, Minimum Cost to Cut a Stick, Stone Game variants). O(n³) in general.
+
+```python
+def burst_balloons(nums):
+    a = [1] + nums + [1]
+    n = len(a)
+    dp = [[0] * n for _ in range(n)]
+    for length in range(2, n):                  # gap between l and r
+        for l in range(n - length):
+            r = l + length
+            dp[l][r] = max(dp[l][k] + a[l] * a[k] * a[r] + dp[k][r] for k in range(l + 1, r))
+    return dp[0][n - 1]
+```
+
+### Bitmask DP
+
+When n ≤ 20, a set of chosen items fits in an integer. `dp[mask]` or `dp[mask][last]` cover assignment and ordering problems: Travelling Salesman (O(2ⁿ · n²)), Shortest Path Visiting All Nodes, Partition to K Equal Sum Subsets, Minimum Number of Work Sessions, Smallest Sufficient Team. Iterating all submasks of every mask costs O(3ⁿ) in total.
+
+### Tree DP
+
+Return a small tuple per node from a post-order DFS: House Robber III returns (best if robbed, best if not); Binary Tree Cameras returns one of three states; Maximum Path Sum returns the best downward path while recording the best bent path. **Rerooting** computes an answer for every possible root in O(n): solve for one root, then move the root across each edge and update in O(1) (Sum of Distances in Tree).
+
+### Digit DP
+
+To count numbers ≤ N with a digit property, walk N's digits left to right with state `(position, tight, …)`, where `tight` means the prefix so far equals N's prefix and caps the next digit. Add `started` to handle leading zeros. Number of Digit One, Numbers With Repeated Digits, Count Special Integers.
+
+### Optimisation techniques you should be able to name
+
+- **Monotonic deque** for windowed max/min transitions (Constrained Subsequence Sum).
+- **Prefix sums of dp** when a transition sums over a range (Number of Ways to Stay in the Same Place, K Inverse Pairs Array).
+- **Binary search over sorted states** (Maximum Profit in Job Scheduling, LIS).
+- **Knuth and divide-and-conquer optimisation** reduce some O(n³) interval or partition DPs to O(n²) or O(n² log n) when optimal split points are monotone.
+- **Convex hull trick** for transitions of the form `min(m_j · x_i + b_j)`.
+
+### Problem ladder
+
+Interval: Burst Balloons, Minimum Cost to Cut a Stick, Strange Printer, Stone Game, Palindrome Removal. Bitmask: Partition to K Equal Sum Subsets, Shortest Path Visiting All Nodes, Find the Shortest Superstring, Smallest Sufficient Team, Maximum Students Taking Exam. Tree: House Robber III, Binary Tree Cameras, Sum of Distances in Tree, Longest Path With Different Adjacent Characters. Digit: Number of Digit One, Numbers With Repeated Digits, Count Special Integers. Stock state machines: Best Time to Buy and Sell Stock IV.
+
 ## Common mistakes
 
 - Choosing "first" instead of "last" in interval DP, so the two sides aren't independent.

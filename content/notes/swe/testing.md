@@ -182,6 +182,50 @@ Run the fast suite on every push and block merges on failures; run slower suites
 - **Testing in production**: canary releases, feature flags and synthetic monitoring complement pre-release tests.
 - **Test data builders** (`an_order().with_items(3).paid().build()`) keep test setup readable as models grow.
 
+## In depth: tests that catch bugs without slowing you down
+
+### What to test at each level
+
+- **Unit**: pure logic, edge cases, error paths. Fast and isolated; no network, disk or clock.
+- **Integration**: your code with real dependencies (database, queue, HTTP) in containers; covers SQL, migrations, serialisation and configuration.
+- **Contract**: a consumer's expectations of a provider's API, verified on both sides without running both together.
+- **End-to-end**: a few critical user journeys through the real stack.
+
+### Designing testable code
+
+Inject dependencies (clock, random, HTTP client, repository) so tests can substitute fakes. Keep business logic in pure functions where possible. Avoid hidden globals and singletons.
+
+```python
+import pytest
+
+class FakeClock:
+    def __init__(self, t): self.t = t
+    def now(self): return self.t
+
+def is_expired(token, clock):
+    return clock.now() >= token["expires_at"]
+
+@pytest.mark.parametrize("now, expected", [(99, False), (100, True), (101, True)])
+def test_is_expired_boundaries(now, expected):
+    assert is_expired({"expires_at": 100}, FakeClock(now)) is expected
+```
+
+### Test doubles, used well
+
+Stubs return canned data; fakes are working lightweight implementations (in-memory repository); mocks verify interactions; spies record calls. Mock at **boundaries you own** (your `PaymentGateway` interface), not deep internals, so refactoring doesn't break tests that still describe correct behaviour.
+
+### Finding edge cases systematically
+
+Boundaries (0, 1, max, max + 1), empty and null inputs, duplicates, unicode, time zones and DST, concurrency, and failure of each dependency. **Property-based testing** (Hypothesis, jqwik) generates inputs and shrinks failures to minimal examples: "sorting twice equals sorting once", "decode(encode(x)) == x".
+
+### Measuring test quality
+
+Coverage shows what's never executed but not whether assertions are meaningful. **Mutation testing** (mutmut, PIT) changes the code and checks that tests fail, which is a much better signal.
+
+### Keeping suites healthy
+
+Fast feedback (unit suite in seconds), parallel execution, isolated test data (transactions rolled back or unique schemas), no sleeps (wait for conditions), quarantining and fixing flaky tests quickly, and a failing test on main treated as an incident.
+
 ## Common mistakes
 
 - Testing private methods and internal calls instead of behaviour.

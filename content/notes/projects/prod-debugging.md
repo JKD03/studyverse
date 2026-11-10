@@ -135,6 +135,41 @@ Write a running timeline as you go, with timestamps: alerts, observations, actio
 10:15 errors back to baseline; investigating cause in staging
 ```
 
+## In depth: debugging live systems
+
+### First five minutes
+
+1. **Scope**: which users, endpoints, regions? Since when? Dashboards first.
+2. **Recent changes**: deploys, config changes, feature flags, traffic shifts, dependency incidents (check status pages).
+3. **Mitigate**: roll back, disable the flag, scale out, fail over or shed load. Restore service before root-causing.
+4. **Communicate**: declare an incident, post status updates at a regular cadence.
+
+### Narrowing down with signals
+
+- **Error rate up after a deploy** → roll back, then diff.
+- **Latency up, CPU flat** → waiting on something: database, locks, a dependency, connection pool exhaustion. Check traces and pool metrics.
+- **Latency up with CPU** → hot code path, GC pressure, traffic increase. Profile in production with a sampling profiler.
+- **Memory climbing until restarts** → leak; take heap dumps at intervals and compare.
+- **Errors only on some instances** → bad host, configuration drift, uneven load, a poisoned cache.
+- **Intermittent 502/504** → timeouts or keep-alive mismatches between proxy and app, or instances being killed.
+
+### Useful commands under pressure
+
+```bash
+kubectl get pods -o wide && kubectl describe pod api-7d9f   # restarts, OOMKilled, events
+kubectl logs api-7d9f --previous                            # logs from the crashed container
+kubectl top pods                                            # CPU and memory now
+psql -c "select pid, state, wait_event, now() - query_start as age, left(query, 80) from pg_stat_activity order by age desc limit 10;"
+```
+
+### Database-specific checks
+
+Long-running queries and transactions, lock waits (`pg_locks` joined to `pg_stat_activity`), connection counts versus `max_connections`, replication lag, and disk space. Kill a runaway query with `pg_cancel_backend(pid)` before `pg_terminate_backend`.
+
+### After mitigation
+
+Capture evidence (logs, dumps, graphs) before it expires, write the timeline while it's fresh, and fix the root cause with a test. Then add the alert or dashboard that would have caught it sooner.
+
 ## Common mistakes
 
 - Investigating for an hour before trying an obvious rollback.

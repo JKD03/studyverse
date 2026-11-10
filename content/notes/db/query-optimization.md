@@ -174,6 +174,50 @@ Problem: the "my orders" page takes 900 ms.
 4. Re-measure: `Index Scan … rows=20`, 0.3 ms. Database CPU drops noticeably.
 5. Follow-up: the list view only shows four columns; selecting just those and `INCLUDE`-ing them in the index enables an index-only scan.
 
+## In depth: a repeatable optimisation workflow
+
+### 1. Find what's actually slow
+
+Use `pg_stat_statements` (Postgres) or the slow query log (MySQL) and sort by **total time** (calls × mean), not just the slowest single query: a 5 ms query called 50 000 times a minute matters more than a 2 s report run hourly.
+
+### 2. Explain with real data
+
+Run `EXPLAIN (ANALYZE, BUFFERS)` on production-like data with the real parameters; plans change with data distribution. Compare estimated and actual rows node by node.
+
+### 3. Apply the usual fixes
+
+- **Make predicates sargable**: `created_at >= '2025-01-01' AND created_at < '2025-01-02'` instead of `created_at::date = '2025-01-01'`; avoid functions on indexed columns unless you have an expression index; avoid leading wildcards.
+- **Add the right index** (equality columns, then range/sort, then `INCLUDE` for covering).
+- **Fix N+1 access** from ORMs with eager loading or batched `IN` queries.
+- **Keyset pagination** instead of deep `OFFSET`.
+- **Rewrite** `OR` across columns as `UNION ALL`, correlated subqueries as joins or `LATERAL`, and `NOT IN` as `NOT EXISTS`.
+- **Aggregate before joining** to cut intermediate row counts.
+- **Batch writes**: multi-row `INSERT`, `COPY`, and fewer, larger transactions.
+
+### 4. Measure again
+
+Confirm the improvement on realistic data and check that writes didn't get slower from new indexes.
+
+### Example: from 2.3 s to 4 ms
+
+```sql
+-- before: seq scan on 40 M rows, sort spilling to disk
+SELECT * FROM events
+WHERE account_id = 42 AND date(created_at) = current_date
+ORDER BY created_at DESC LIMIT 50;
+
+-- after: sargable range + matching index → index scan, no sort
+CREATE INDEX CONCURRENTLY events_account_created ON events (account_id, created_at DESC);
+SELECT id, kind, created_at FROM events
+WHERE account_id = 42
+  AND created_at >= current_date AND created_at < current_date + 1
+ORDER BY created_at DESC LIMIT 50;
+```
+
+### Beyond single queries
+
+Connection pooling (PgBouncer in transaction mode) for many short connections; read replicas for read-heavy endpoints; partitioning large tables by time so queries prune partitions and old data drops instantly; materialised views or summary tables for dashboards; and caching results in Redis when the data tolerates staleness. Keep autovacuum healthy, because table and index bloat slow every scan.
+
 ## Common mistakes
 
 - Optimising the query you *think* is slow instead of the one that costs the most total time.

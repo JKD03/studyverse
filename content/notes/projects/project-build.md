@@ -181,6 +181,43 @@ A simple format:
 - Surprise: ORM lazy-loading caused 21 queries on GET /habits; switched to one query with a join.
 ```
 
+## In depth: building the service like a professional
+
+### Project skeleton
+
+`src/` organised by feature or layer (routes → services → repositories), configuration from environment variables validated at startup, migrations in version control, a seed script, a test suite with unit and integration tests, linting and formatting in pre-commit hooks and CI, and a Docker Compose file for local dependencies.
+
+### Authentication done right
+
+- Passwords hashed with bcrypt/Argon2; never logged.
+- Sessions in `HttpOnly; Secure; SameSite` cookies, or short-lived JWT access tokens with rotating refresh tokens.
+- Email verification and password reset tokens that are random, single-use, short-lived and stored hashed.
+- Rate-limited login and reset endpoints; optional MFA.
+- Or delegate to an identity provider (OAuth/OIDC) and spend your time elsewhere.
+
+### Validation and errors
+
+Validate every input at the boundary with a schema (Zod, Pydantic, Bean Validation), return field-level 400/422 errors, map domain errors to statuses centrally, and never leak stack traces. Enforce critical rules in the database too (unique constraints, foreign keys, checks), because application checks race.
+
+### Authorisation tests
+
+For every resource endpoint, test that the owner succeeds, another user gets 403/404, and an anonymous user gets 401. IDOR bugs are the most common flaw in student projects and an easy thing to demonstrate rigour on.
+
+### Testing strategy
+
+```python
+def test_cannot_read_another_users_note(client, alice, bob):
+    note = client.as_user(alice).post("/notes", json={"text": "secret"}).json()
+    resp = client.as_user(bob).get(f"/notes/{note['id']}")
+    assert resp.status_code in (403, 404)
+```
+
+Unit tests for business rules, integration tests against a real database (Testcontainers), API tests for auth and error contracts, and one or two end-to-end tests for the main journey.
+
+### Background work
+
+Emails, image processing and webhooks belong in a job queue with retries and idempotent handlers, not in the request path.
+
 ## Common mistakes
 
 - Building all the models, then all the endpoints, then discovering the deploy doesn't work.

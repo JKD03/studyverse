@@ -7,7 +7,7 @@ import { logAttempt } from "@/app/actions/learning";
 import { emitAvatarEvent } from "@/lib/avatars/events";
 
 const RESULTS = [
-  { value: "solved", label: "Solved", hint: "Accepted on LeetCode" },
+  { value: "solved", label: "Solved", hint: "Accepted by the judge" },
   { value: "solved_with_hints", label: "Solved with hints", hint: "Needed a nudge" },
   { value: "partial", label: "Partial", hint: "Some tests failing" },
   { value: "failed", label: "Couldn't solve", hint: "Stuck — that's fine" },

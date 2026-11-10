@@ -145,6 +145,41 @@ Prefer actions higher up this ladder of effectiveness: **eliminate** the hazard 
 
 "Tell me about a time something broke" is a common behavioural question. Structure the answer like a postmortem: the situation and impact, how you detected and mitigated it, how you found the contributing factors, and the systemic fixes you made, with numbers. It demonstrates calm under pressure, systems thinking and ownership in two minutes.
 
+## In depth: running a postmortem that changes things
+
+### Template
+
+1. **Summary**: one paragraph a non-engineer can read.
+2. **Impact**: users affected, duration, errors, revenue or SLO budget consumed.
+3. **Timeline** (UTC): first bad change, first symptom, detection, key decisions, mitigation, resolution.
+4. **Root cause and contributing factors**: the trigger and the conditions that let it cause harm.
+5. **What went well / what went poorly / where we got lucky.**
+6. **Action items**: specific, owned, prioritised, with due dates and tracking tickets.
+
+### Finding contributing factors
+
+Ask "how did the system allow this?" rather than "who did it?". For a bad configuration push: why wasn't it validated, why did it reach every region at once, why did detection take 20 minutes, why did rollback take 15? Each answer suggests a durable fix (config schema validation, staged rollout, better alerts, one-click rollback). The 5 Whys helps, but follow several branches: real incidents have multiple causes.
+
+### Metrics to track across incidents
+
+- **Time to detect** (alerts vs customer reports).
+- **Time to mitigate** and **time to resolve**.
+- **Recurrence**: incidents with the same root cause.
+- **Action item completion rate**.
+
+### Good vs weak action items
+
+| Weak | Strong |
+| --- | --- |
+| Be more careful with config | Add schema validation to config deploys (owner, date) |
+| Improve monitoring | Alert when checkout error rate > 2% for 5 min, linked runbook |
+| Test more | Add an integration test reproducing the null-currency bug |
+| Talk to the team | Require canary stage for payment service deploys |
+
+### Culture
+
+Blameless doesn't mean accountability-free; it means people describe what happened honestly because they won't be punished for it. Share postmortems widely, review them in a regular meeting, and celebrate near-miss reports, which are the cheapest lessons you'll get.
+
 ## Common mistakes
 
 - Blaming individuals, so people stop reporting problems.

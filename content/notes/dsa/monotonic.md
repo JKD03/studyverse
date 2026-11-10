@@ -216,6 +216,52 @@ O(n) time, O(n) space for the stack/deque.
 - **Cartesian trees**: the previous/next smaller elements define a tree whose in-order traversal is the array and whose root is the minimum. Range-minimum queries map to lowest common ancestors on it.
 - **Monotonic queue optimisation of DP** turns `dp[i] = max(dp[j]) + cost` over a sliding range of j from O(nk) to O(n).
 
+## In depth: contribution counting and monotonic deques
+
+### The invariant
+
+A monotonic stack keeps indices whose values are increasing (or decreasing) from bottom to top. When a new value breaks the order, every popped index has just found its **next greater/smaller element**: the new one. Whatever remains below it is its **previous greater/smaller element**. One pass gives both for every index, in O(n) total because each index is pushed and popped once.
+
+### Contribution technique
+
+Many "sum over all subarrays" problems become "for each element, in how many subarrays is it the min (or max)?". If `L[i]` is the distance to the previous smaller element and `R[i]` the distance to the next smaller one, `a[i]` is the minimum of exactly `L[i] × R[i]` subarrays.
+
+```python
+def sum_subarray_mins(a):
+    n, MOD = len(a), 10**9 + 7
+    left, right, st = [0] * n, [0] * n, []
+    for i in range(n):
+        while st and a[st[-1]] > a[i]:     # strictly greater: ties stay on the left
+            st.pop()
+        left[i] = i - (st[-1] if st else -1)
+        st.append(i)
+    st = []
+    for i in range(n - 1, -1, -1):
+        while st and a[st[-1]] >= a[i]:    # greater or equal: ties counted once
+            st.pop()
+        right[i] = (st[-1] if st else n) - i
+        st.append(i)
+    return sum(a[i] * left[i] * right[i] for i in range(n)) % MOD
+```
+
+Using `>` on one side and `>=` on the other is what stops equal values double counting a subarray. Sum of Subarray Ranges = (sum of maxima) − (sum of minima), each by this method.
+
+### Histograms
+
+Largest Rectangle in Histogram: when a bar is popped, the current index is its right boundary and the new stack top is its left boundary, so its widest rectangle is known. Append a sentinel 0 height to flush the stack. Maximal Rectangle in a binary matrix builds histogram heights row by row and runs this per row: O(R·C).
+
+### Monotonic deque for windows
+
+For a sliding-window maximum, keep a deque of indices with decreasing values. Pop from the back while the new value is ≥ (they can never be the maximum again), pop from the front when an index leaves the window. The front is always the maximum. The same structure optimises DP transitions of the form `dp[i] = max(dp[j]) + cost` over a window (Jump Game VI, Constrained Subsequence Sum) from O(n·k) to O(n).
+
+### Greedy digit removal
+
+Remove K Digits and Smallest Subsequence of Distinct Characters keep an increasing stack: a larger digit before a smaller one should be removed if you still can. For distinct characters, only pop a character if it appears again later.
+
+### Problem ladder
+
+Core: Next Greater Element I and II, Daily Temperatures, Online Stock Span, Remove K Digits, Asteroid Collision, 132 Pattern, Sum of Subarray Minimums. Advanced: Largest Rectangle in Histogram, Maximal Rectangle, Trapping Rain Water (stack version), Sliding Window Maximum, Shortest Subarray with Sum at Least K, Constrained Subsequence Sum, Sum of Subarray Ranges, Maximum Score of a Good Subarray.
+
 ## Common mistakes
 
 - Storing values instead of indices (you usually need distances or boundaries).

@@ -137,6 +137,53 @@ Note free-tier limits (connections, cold starts, bandwidth). Connection pooling 
 
 Keep a short table in your docs: platform, plan, monthly cost, limits that matter, and what you'd change at 10× traffic. Interviewers like candidates who think about cost, not just code.
 
+## In depth: shipping and operating it
+
+### Containerise properly
+
+Multi-stage builds, a small base image, a non-root user, a `.dockerignore`, one process per container, logs to stdout, configuration via environment variables, and a health endpoint.
+
+```dockerfile
+FROM node:22-slim AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build && npm prune --omit=dev
+
+FROM node:22-slim
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=build /app ./
+USER node
+EXPOSE 3000
+CMD ["node", "dist/server.js"]
+```
+
+### Environments and secrets
+
+Separate dev, staging and production with their own databases and secrets. Store secrets in the platform's secret manager, never in the repo; commit a `.env.example` documenting every variable.
+
+### Release process
+
+CI builds an image per commit, runs migrations in a separate step before the new version receives traffic (migrations backward compatible with the old version), deploys with health checks, runs smoke tests, and can roll back by redeploying the previous image tag.
+
+### Observability from day one
+
+- Structured logs with request IDs, shipped to a searchable store.
+- Error tracking (Sentry or similar) with release tags.
+- Metrics: request rate, error rate, latency percentiles per endpoint, plus database and queue health.
+- An uptime check from outside your infrastructure and an alert to your phone.
+- A simple dashboard you'd actually look at during an incident.
+
+### Cost and limits
+
+Know your platform's free-tier limits (sleeping instances, connection caps, bandwidth), set budget alerts, and use connection pooling for serverless functions that would otherwise exhaust database connections.
+
+### Backups
+
+Automated daily backups with point-in-time recovery if available, and a restore you've actually tested into a scratch database.
+
 ## Common mistakes
 
 - Rebuilding the app separately for each environment.

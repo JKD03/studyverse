@@ -155,6 +155,42 @@ Authenticate every request (session cookie or bearer token), authorise per resou
 - Use HTTPS everywhere; never put secrets or personal data in URLs (they end up in logs).
 - Return the same `404` for "doesn't exist" and "not yours" when revealing existence would leak information.
 
+## In depth: APIs that survive real clients
+
+### Resource modelling
+
+Model nouns and use HTTP methods as verbs: `POST /orders`, `GET /orders/{id}`, `PATCH /orders/{id}`. For actions that don't fit (cancel, refund), either model a sub-resource (`POST /orders/{id}/cancellation`) or accept a pragmatic verb endpoint (`POST /orders/{id}:cancel`, Google's style). Consistency matters more than purity.
+
+### Idempotency, properly
+
+GET, PUT and DELETE are idempotent by definition; POST isn't. For anything that charges money or creates side effects:
+
+1. Client generates an `Idempotency-Key` (UUID) per logical operation and reuses it on retries.
+2. Server stores `(key, request hash, status, response)` in a table with a unique constraint, inside the same transaction as the side effect.
+3. A repeat with the same key returns the stored response; the same key with a *different* body returns 422.
+4. Keys expire after 24 hours or so.
+
+### Pagination at scale
+
+Offset pagination (`?page=500`) makes the database scan and discard rows and shows duplicates when items are inserted. **Cursor (keyset) pagination** returns an opaque cursor encoding the last row's sort key, e.g. `(created_at, id)`, and the next query is `WHERE (created_at, id) < (:c, :i) ORDER BY created_at DESC, id DESC LIMIT 20`. It's O(page size) regardless of depth and stable under inserts.
+
+### Versioning and evolution
+
+- **Additive changes are free**: new optional fields, new endpoints. Clients must ignore unknown fields.
+- **Breaking changes** (renaming, removing, changing types or semantics) need a new version (`/v2/` or a header) and a deprecation window with usage monitoring and `Sunset` headers.
+- Use expand → migrate → contract for renames: add the new field, move clients, remove the old one.
+
+### Errors clients can act on
+
+Return a stable machine-readable `code`, a human `message`, per-field `details` for validation, and a `request_id` for support. Use the status code family correctly: 4xx is the caller's problem, 5xx is yours. 429 and 503 should carry `Retry-After`.
+
+### REST, gRPC or GraphQL?
+
+- **REST/JSON**: public APIs, browsers, caching via HTTP.
+- **gRPC**: internal service calls, streaming, strict contracts, low overhead; needs a proxy for browsers.
+- **GraphQL**: many client types needing different shapes of the same data; requires query cost limits, persisted queries and DataLoader-style batching to avoid N+1 queries.
+- **Webhooks** for server-to-server events: sign payloads (HMAC with a timestamp), retry with backoff, and let receivers dedupe by event id.
+
 ## Common mistakes
 
 - Verbs in URLs (`/getUser`) and inconsistent naming.

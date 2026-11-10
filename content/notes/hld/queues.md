@@ -156,6 +156,36 @@ An order touches payments, inventory and shipping, each with its own database. A
 - **Stream processing** (Kafka Streams, Flink) computes rolling aggregates, joins and windows over event streams continuously, e.g. "orders per minute per region".
 - **Priority queues**: separate queues per priority with more workers on the urgent one are simpler and more predictable than true priority ordering.
 
+## In depth: delivery semantics and stream processing
+
+### What the broker can and can't promise
+
+- **At-most-once**: acknowledge before processing; crashes lose messages.
+- **At-least-once**: acknowledge after processing; crashes cause redelivery and duplicates. This is the practical default.
+- **Exactly-once** end to end needs the processing result and the consumer's position to commit **atomically**: Kafka transactions (consume-transform-produce), or writing results and the offset in the same database transaction, or idempotent writes keyed by message ID.
+
+### Ordering and parallelism
+
+Kafka orders messages only within a partition, and a partition is consumed by one consumer in a group. Choose the key so that messages that must stay in order (all events for one order ID) share a partition, and use enough partitions for parallelism. A single slow message blocks its partition; for independent tasks, a work queue (SQS, RabbitMQ) with competing consumers parallelises better.
+
+### Retries without poisoning the pipeline
+
+- Retry transient failures with backoff, then move the message to a **retry topic** with a delay, and finally to a **dead-letter queue** with the error attached.
+- Alert on DLQ growth and provide a replay tool.
+- Make handlers idempotent: dedupe by message ID in a table with a unique constraint, or design operations as upserts.
+
+### The outbox pattern
+
+Writing to the database and publishing to the broker are two systems; if the app crashes between them, they diverge. Instead, insert the event into an `outbox` table **in the same transaction** as the business change, and have a relay (or CDC) publish outbox rows and mark them sent. Consumers still need to dedupe, because the relay can publish twice.
+
+### Backpressure and lag
+
+Monitor **consumer lag** (messages or seconds behind). Scale consumers up to the partition count, batch writes downstream, and make producers block or shed load when queues are full instead of growing them without bound.
+
+### Streams beyond queues
+
+Stream processors (Kafka Streams, Flink) keep state (counts, joins, windows) and handle **event time vs processing time**: late events are assigned to the window they belong to, up to a watermark. Log compaction keeps the latest value per key, turning a topic into a replayable table.
+
 ## Common mistakes
 
 - Assuming exactly-once delivery and writing non-idempotent consumers.

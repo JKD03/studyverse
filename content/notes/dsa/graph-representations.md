@@ -186,6 +186,54 @@ Building an adjacency list is O(V + E). A traversal (DFS or BFS) visits each ver
 - **Multigraphs and hypergraphs**: when edges can repeat or connect more than two nodes, keep an explicit edge list with ids.
 - **Graph databases** (Neo4j) and adjacency tables in SQL (an `edges(src, dst)` table with recursive CTEs) are the production versions of these structures (see the DB notes).
 
+## In depth: choosing and building representations
+
+### The three representations
+
+| | Adjacency list | Adjacency matrix | Edge list |
+| --- | --- | --- | --- |
+| Memory | O(V + E) | O(V²) | O(E) |
+| Is (u, v) an edge? | O(deg u) | O(1) | O(E) |
+| Iterate neighbours | O(deg u) | O(V) | O(E) |
+| Best for | most sparse graphs | dense graphs, Floyd–Warshall | Kruskal, Bellman–Ford |
+
+Real graphs (roads, social networks, the web) are sparse, so adjacency lists are the default.
+
+### Implicit graphs
+
+Many interview graphs are never built: the nodes and edges are computed on the fly.
+
+- **Grids**: a cell is a node; neighbours are the 4 (or 8) adjacent passable cells.
+- **State graphs**: a node is a full state (lock combination, board position, `(row, col, keys_collected)`), and an edge is one legal move. The number of states is the real complexity.
+- **Word graphs**: words differing by one letter. Instead of comparing every pair (O(n²·L)), bucket words by wildcard patterns like `h*t`: words in the same bucket are neighbours.
+
+```python
+from collections import defaultdict
+
+def word_buckets(words):
+    buckets = defaultdict(list)
+    for w in words:
+        for i in range(len(w)):
+            buckets[w[:i] + "*" + w[i + 1:]].append(w)
+    return buckets      # neighbours of w = union of its buckets, minus w
+```
+
+### Encoding nodes
+
+Map arbitrary labels (strings, coordinates) to integers 0..V − 1 once, then use lists instead of dictionaries; it's faster and simpler. A cell `(r, c)` becomes `r * C + c`.
+
+### Compressed sparse row (CSR)
+
+For static graphs, store all neighbours in one flat array, plus an `offset` array where node u's neighbours are `nbrs[offset[u]:offset[u + 1]]`. It's how graph libraries and databases store huge graphs: two arrays, perfectly cache-friendly.
+
+### Properties to check before choosing an algorithm
+
+Directed or undirected? Weighted? Negative weights? Can it have cycles (is it a DAG or a tree)? Connected? Multiple edges or self-loops? Each answer changes the right algorithm: BFS for unweighted, Dijkstra for non-negative, Bellman–Ford for negative, DP over topological order for DAGs.
+
+### Problem ladder
+
+Core: Find if Path Exists in Graph, Find the Town Judge (in/out degree), Find Center of Star Graph, Clone Graph, Number of Provinces, Course Schedule, Is Graph Bipartite?, Keys and Rooms, All Paths From Source to Target. Advanced: Word Ladder (bucket trick), Evaluate Division (weighted graph), Reconstruct Itinerary, Minimum Height Trees, Graph Valid Tree, Number of Connected Components in an Undirected Graph.
+
 ## Common mistakes
 
 - Forgetting to add both directions for undirected edges.

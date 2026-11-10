@@ -143,6 +143,49 @@ When the interviewer asks you to go deeper, these are the usual areas. Know two 
 
 Saying "we gain X at the cost of Y, which is acceptable because Z" is the sentence interviewers want to hear.
 
+## In depth: how strong candidates run the interview
+
+### Requirements as a contract
+
+Write the requirements down where the interviewer can see them and get agreement before designing. Separate:
+
+- **Functional**: 3–5 core use cases, phrased as user actions ("post a photo", "see a feed of people I follow").
+- **Non-functional**: scale (DAU, QPS, data size), latency targets (p99), availability (99.9% vs 99.99%), consistency needs per feature, durability, security and compliance (GDPR, data residency).
+- **Out of scope**: say explicitly what you won't design (ads, search, analytics) so you're not penalised for skipping it.
+
+### Design in layers
+
+1. **API first**: a handful of endpoints with request and response fields. It forces you to decide what data flows where.
+2. **Data model**: entities, keys and the main access patterns. Choose storage per access pattern, not per habit.
+3. **High-level diagram**: client → edge (DNS, CDN, load balancer) → services → stores, plus async paths (queues, workers).
+4. **Walk a request end to end** through the diagram. Interviewers often catch gaps here (where is the session checked? who invalidates the cache?).
+5. **Deep dives** on the two or three hardest parts: the hot path, the biggest data store, the trickiest consistency requirement.
+6. **Failure and scale**: what breaks at 10× traffic, what happens when each component dies.
+
+### Trade-off vocabulary
+
+Every decision should come with its cost:
+
+| Choice | You gain | You pay |
+| --- | --- | --- |
+| Cache | latency, DB load | staleness, invalidation complexity |
+| Async queue | decoupling, burst absorption | eventual consistency, duplicate handling |
+| Denormalisation | fast reads | write fan-out, consistency |
+| Sharding | write scale | cross-shard queries, rebalancing |
+| Strong consistency | simple reasoning | latency, availability under partitions |
+| Microservices | team independence | network calls, distributed failures |
+
+### What "senior" sounds like
+
+- Quantifying: "at 50 k QPS with 2 KB responses that's 100 MB/s, so one region's egress is fine".
+- Naming failure modes unprompted: thundering herds, hot keys, retry storms, split brain.
+- Operational thinking: how you'd deploy, monitor, roll back and run on-call for it.
+- Saying when something is overkill: "at 100 QPS a single Postgres primary with a replica is plenty".
+
+### Practice prompts
+
+URL shortener, paste bin, rate limiter, key-value store, chat, news feed, notification system, file storage, video streaming, ride hailing, search autocomplete, web crawler, distributed job scheduler, payments, leaderboard, ticket booking.
+
 ## Common mistakes
 
 - Jumping to Kafka/Kubernetes before knowing the requirements.

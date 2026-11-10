@@ -28,7 +28,7 @@ export default async function PracticePage({ params }: PageProps<"/topics/[topic
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="font-bold">{t.coreSolved}/{t.coreTotal} core problems solved · {t.coreIndependent} independently</p>
-            <p className="text-sm text-muted">Solve on LeetCode, then hover “Log attempt” to log it in one click. Open a problem to log time, confidence and notes.</p>
+            <p className="text-sm text-muted">Solve it on the linked site, then hover “Log attempt” to log it in one click. Open a problem to log time, confidence and notes.</p>
           </div>
           <div className="w-56"><ProgressBar value={t.coreSolved} max={t.coreTotal} tone="mint" label="Core problems solved" /></div>
         </div>

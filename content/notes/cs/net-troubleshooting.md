@@ -129,6 +129,59 @@ sudo tcpdump -i any -nn host 203.0.113.20 and port 443 -w capture.pcap
 
 Open the file in Wireshark: you can see whether SYNs get SYN-ACKs, where resets come from, retransmissions, and the TLS handshake messages. It's the ground truth when two teams each say "the problem is on your side".
 
+## In depth: a layer-by-layer playbook
+
+### Name resolution
+
+```bash
+dig +short api.example.com           # what does DNS say?
+dig @1.1.1.1 api.example.com         # bypass local caches
+getent hosts api.example.com         # what the OS resolver (incl. /etc/hosts) returns
+```
+
+### Reachability and path
+
+```bash
+ping -c 4 10.0.3.7                   # ICMP may be blocked; failure isn't conclusive
+mtr -rw api.example.com              # per-hop loss and latency over time
+traceroute -T -p 443 api.example.com # TCP traceroute through firewalls that drop ICMP
+```
+
+### Ports and connections
+
+```bash
+nc -vz api.example.com 443           # can I open TCP to the port?
+ss -tnp state established            # who is connected, from which process
+ss -s                                # totals: many TIME_WAIT or CLOSE_WAIT?
+```
+
+"Connection refused" means the host answered with RST: nothing listening, or a firewall rejecting. A **timeout** means packets are being dropped: security group, firewall, routing or a down host. Many `CLOSE_WAIT` sockets mean your application isn't closing connections.
+
+### TLS
+
+```bash
+openssl s_client -connect api.example.com:443 -servername api.example.com </dev/null
+```
+
+Check the chain, expiry and SAN names; missing intermediates break some clients but not browsers that cache them.
+
+### HTTP
+
+```bash
+curl -sv -o /dev/null https://api.example.com/health
+curl -w 'dns=%{time_namelookup} connect=%{time_connect} tls=%{time_appconnect} ttfb=%{time_starttransfer} total=%{time_total}\n' -o /dev/null -s https://api.example.com/
+```
+
+The timing breakdown tells you which layer is slow: slow DNS, slow TCP connect (distance or loss), slow TLS, or a slow server (TTFB).
+
+### Packets
+
+`tcpdump -i any -nn host 10.0.3.7 and port 443 -w cap.pcap` and open it in Wireshark: look for SYNs without SYN-ACKs, retransmissions, zero windows, RSTs and TLS alerts.
+
+### Common culprits
+
+Security groups or NACLs, wrong DNS records or stale caches, expired certificates, MTU black holes on VPNs, keep-alive timeout mismatches behind load balancers (intermittent 502s), connection pool exhaustion, ephemeral port exhaustion, clock skew breaking TLS or token validation, and IPv6 being preferred but broken.
+
 ## Common mistakes
 
 - Treating "refused" and "timed out" as the same.

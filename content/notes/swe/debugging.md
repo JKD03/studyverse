@@ -155,6 +155,44 @@ A compact routine:
 - **Delta debugging** automates input shrinking: repeatedly remove chunks of a failing input while it still fails.
 - **Observability-driven debugging**: high-cardinality structured events (with user id, version, region) let you slice production behaviour to find which subset is failing.
 
+## In depth: a systematic debugging method
+
+### 1. Reproduce and minimise
+
+Get a reliable reproduction, then shrink it: smaller input, fewer steps, fewer components. Delta debugging (repeatedly removing half of the input while the bug persists) automates this. A minimal repro often makes the cause obvious and becomes your regression test.
+
+### 2. Observe before guessing
+
+Read the full error and stack trace (the first frame in *your* code is usually the interesting one). Check logs around the time, recent changes (`git log`, deploy history), configuration and input data. Write down what you expect versus what happens.
+
+### 3. Form a hypothesis and test it cheaply
+
+Use a debugger with conditional breakpoints and watch expressions, targeted logging, or assertions that fail fast at the first wrong state. Change one thing at a time.
+
+### 4. Bisect
+
+Bisect **history** with `git bisect` (automate with `git bisect run ./test.sh`), bisect **input**, bisect **configuration** (turn features off half at a time), and bisect **code** by checking intermediate values halfway through the computation.
+
+```bash
+git bisect start
+git bisect bad HEAD
+git bisect good v2.3.0
+git bisect run pytest tests/test_invoice.py -x -q
+git bisect reset
+```
+
+### 5. Fix the cause, then prevent recurrence
+
+Fix the root cause rather than the symptom, add a test that fails without the fix, and ask whether the same mistake exists elsewhere.
+
+### Hard categories
+
+- **Heisenbugs** (races, timing): stress tests, race detectors, logging with timestamps and thread IDs, record-and-replay debuggers (`rr`).
+- **Environment-only bugs**: diff configs, dependency versions, data and permissions between environments.
+- **Memory corruption** (native code): AddressSanitizer, Valgrind.
+- **Performance bugs**: profile, don't guess.
+- **Distributed bugs**: correlation IDs, distributed traces, and clock-aware log merging.
+
 ## Common mistakes
 
 - Changing code at random hoping the bug disappears.

@@ -222,6 +222,57 @@ Radix sort on d-digit numbers in base b costs O(d · (n + b)). It must use a **s
 - **Partial sorting.** Need only the k smallest? `heapq.nsmallest`, `std::partial_sort` or quickselect + sorting k items avoid sorting everything.
 - **Sorting objects is costly.** Comparing strings of length k costs O(k), so sorting n strings is O(n k log n).
 
+## In depth: quicksort partitions and real-world sorts
+
+### Lomuto vs Hoare
+
+**Lomuto** keeps one boundary: everything left of `i` is < pivot.
+
+```python
+def lomuto(a, lo, hi):
+    pivot, i = a[hi], lo
+    for j in range(lo, hi):
+        if a[j] < pivot:
+            a[i], a[j] = a[j], a[i]
+            i += 1
+    a[i], a[hi] = a[hi], a[i]
+    return i                     # pivot's final index
+```
+
+**Hoare** moves two pointers inward and swaps out-of-place pairs. It does about three times fewer swaps on average and handles many equal keys better, but the pivot doesn't necessarily end at the returned index.
+
+```python
+def hoare(a, lo, hi):
+    pivot = a[(lo + hi) // 2]
+    i, j = lo - 1, hi + 1
+    while True:
+        i += 1
+        while a[i] < pivot: i += 1
+        j -= 1
+        while a[j] > pivot: j -= 1
+        if i >= j:
+            return j             # recurse on [lo, j] and [j + 1, hi]
+        a[i], a[j] = a[j], a[i]
+```
+
+With Lomuto, an array of all-equal keys gives the O(n²) worst case. **Three-way partitioning** (Dutch national flag: < pivot, = pivot, > pivot) fixes that and is the basis of fast sorts on data with many duplicates.
+
+### Avoiding the worst case
+
+- Choose a **random pivot** or median-of-three, so sorted input isn't a trap.
+- **Recurse on the smaller side** and loop on the larger one to bound stack depth at O(log n).
+- **Introsort** (C++ `std::sort`) starts with quicksort, switches to heapsort when recursion gets too deep, and uses insertion sort on tiny ranges. This guarantees O(n log n).
+
+### What libraries actually use
+
+- **Timsort** (Python, Java objects): merge sort that finds existing sorted runs and merges them, so nearly-sorted data sorts in close to O(n). It's stable.
+- **Dual-pivot quicksort** (Java primitives): faster in practice, not stable, which doesn't matter for primitives.
+- **pdqsort** (Rust, Go): pattern-defeating quicksort, adaptive like Timsort but unstable.
+
+### Lower bound
+
+Any comparison sort needs Ω(n log n) comparisons in the worst case: there are n! orderings, and each comparison at best halves them, so you need log₂(n!) ≈ n log₂ n comparisons. Counting, radix and bucket sort beat this only by *not* comparing, using key structure instead.
+
 ## Common mistakes
 
 - Using `<` instead of `<=` in merge and losing stability.

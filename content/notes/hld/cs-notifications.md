@@ -140,3 +140,39 @@ Async 202 vs. synchronous confirmation; per-channel isolation vs. simplicity; du
 - Per-channel, per-priority queues with rate-limited workers.
 - Retries with backoff, DLQs, and honest at-least-once semantics.
 - Provider callbacks for status, and metrics on the whole funnel.
+
+## In depth: reliable multi-channel delivery
+
+### Pipeline
+
+```text
+event (order shipped)
+  → notification service: who? which template? preferences? quiet hours? dedupe?
+  → per-channel priority queues (push, email, SMS, in-app)
+  → channel workers → providers (APNs/FCM, SES/SendGrid, Twilio)
+  → delivery status events → analytics + retries
+```
+
+### Correctness concerns
+
+- **Idempotency**: dedupe on `(event_id, user_id, channel)` before sending, because upstream events and queue redeliveries both duplicate.
+- **Priorities**: OTPs and security alerts go through a separate high-priority lane with reserved capacity, so a 10-million-user marketing campaign can't delay a login code.
+- **Preferences and consent**: opt-outs per channel and category, unsubscribe links (legally required for marketing email), regional rules, quiet hours in the user's time zone.
+- **Rate limits**: per user (avoid fatigue), per provider (avoid throttling) and per campaign.
+
+### Provider realities
+
+Providers time out, throttle and fail. Retry with backoff, fail over to a secondary provider for critical messages, and treat a timeout as "unknown" (the message may have been sent), so prefer providers that accept idempotency keys. Process feedback: remove invalid push tokens, suppress hard-bounced email addresses, and handle SMS opt-out keywords. Email deliverability depends on SPF, DKIM and DMARC plus a good sender reputation.
+
+### Scheduling and digests
+
+Scheduled sends are stored with a due time and bucketed by minute; a scheduler scans due buckets and enqueues. Digests ("12 people liked your post") buffer events per user for a window and render one notification.
+
+### Templates
+
+Store versioned, localised templates outside code, render with variables at send time, and preview them. Keep payloads within limits (APNs 4 KB).
+
+### Observability
+
+Track sent, delivered, opened, clicked, bounced and failed per channel and template; alert on provider error rates and queue lag. A dashboard of "time from event to delivery" per priority lane shows whether OTPs are meeting their latency target.
+

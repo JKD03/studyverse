@@ -164,6 +164,39 @@ Common fixes: serve images in modern formats at the right size with lazy loading
 - **Tail latency** in fan-out systems is dominated by the slowest dependency; hedged requests and timeouts help more than average-case speedups.
 - **Profile-guided optimisation** feeds real profiles back into the compiler to optimise hot paths.
 
+## In depth: finding where time and memory go
+
+### Choose the right profile
+
+- **CPU (on-CPU)**: where cycles are spent; sampling profilers (`perf`, `py-spy`, async-profiler, `pprof`) with low overhead, safe in production.
+- **Off-CPU / wall-clock**: where threads wait (locks, I/O, sleeps); essential when latency is high but CPU is low.
+- **Allocation / heap**: who allocates and what's retained (`tracemalloc`, JFR, `pprof -alloc_space`).
+- **Lock contention**: which locks threads queue on.
+- **Tracing**: per-request timing across services when the bottleneck is a dependency.
+
+```bash
+py-spy record -o profile.svg --pid 4242          # flame graph of a running Python process
+py-spy dump --pid 4242                           # what every thread is doing right now
+perf record -g -p 4242 -- sleep 30 && perf report
+go tool pprof -http=:8080 http://localhost:6060/debug/pprof/profile?seconds=30
+```
+
+### Reading flame graphs
+
+The x-axis is the proportion of samples (not time order); each box is a function, and boxes above it are what it called. Look for **wide plateaus at the top** (functions doing the work themselves) and wide towers you didn't expect (logging, serialisation, regex compilation, JSON encoding in a loop).
+
+### Benchmarking correctly
+
+Warm up (JIT, caches), run many iterations, report distributions (p50/p99) rather than one number, control the environment (CPU frequency scaling, noisy neighbours), and compare before/after on the same machine. Use JMH for Java, `pytest-benchmark` or `timeit` for Python, and Go's `testing.B`. For services, use constant-rate load generators (k6, wrk2, vegeta) to avoid **coordinated omission**, which hides latency when the system stalls.
+
+### Typical big wins
+
+Better algorithms or data structures, removing N+1 queries, caching repeated work, batching I/O, avoiding unnecessary serialisation and copying, reducing allocations in hot loops, and moving work off the request path. Micro-optimisations come last.
+
+### Amdahl for optimisation
+
+If a function takes 20% of runtime, making it infinitely fast gives at most a 1.25× speedup. Always optimise the biggest measured cost first, and re-profile after every change, because the bottleneck moves.
+
 ## Common mistakes
 
 - Optimising without a goal or a baseline.

@@ -149,6 +149,37 @@ Backups need: a schedule (plus continuous log archiving for point-in-time recove
 - **Hedged requests**: for latency-critical reads, send a second request to another replica if the first hasn't answered within the p95 time, and use whichever returns first. It trims tail latency at the cost of a few percent extra load.
 - **Idempotency + retries + timeouts** are the minimum reliability toolkit for every network call; most outages involve at least one of them missing.
 
+## In depth: designing for failure
+
+### Failure modes to plan for
+
+Crash, hang (worse than crash: it holds resources), slowness, partial network partitions, bad deploys, bad config, dependency outages, overload, data corruption, region loss, and human error. Most large outages are triggered by **changes** (deploys, config, traffic shifts), so safe change is the biggest reliability lever.
+
+### Defences, layer by layer
+
+- **Timeouts everywhere**, budgeted so inner calls time out before outer ones; propagate deadlines.
+- **Retries** with exponential backoff, full jitter and a retry budget; only on idempotent operations.
+- **Circuit breakers** fail fast when a dependency's error rate is high and probe it with a few requests before closing.
+- **Bulkheads**: separate thread and connection pools per dependency so one slow dependency can't take every thread.
+- **Load shedding and graceful degradation**: drop low-priority work, serve cached or simplified responses.
+- **Static stability**: keep serving with the last known good config if the control plane (config service, service discovery) is down.
+- **Cell-based architecture**: split users into independent cells (each a full stack) so a failure or bad deploy hits only a fraction of users.
+
+### Availability arithmetic
+
+Components in series multiply: three 99.9% dependencies give ~99.7%. Redundant components in parallel multiply their *unavailability*: two independent 99% replicas give 99.99%. Correlated failures (same rack, same bad config) break the independence assumption, which is why redundancy must cross failure domains.
+
+### SLOs and error budgets
+
+Define SLIs from the user's view (successful requests ÷ total; p99 latency of checkout). The SLO is the target (99.9% over 28 days), and the **error budget** is what's left (about 40 minutes). Alert on **burn rate**: consuming the monthly budget 14× faster than sustainable over the last hour pages someone; slower burns open a ticket. When the budget is spent, freeze risky launches and spend time on reliability.
+
+### Recovery
+
+- **RPO**: how much data you can lose (drives replication and backup frequency).
+- **RTO**: how long recovery may take (drives automation and standby capacity).
+- Test restores and regional failovers regularly (game days); an untested failover plan is a hope.
+- Progressive delivery (canaries, feature flags, automatic rollback on SLO regression) limits the blast radius of changes.
+
 ## Common mistakes
 
 - No timeouts on outbound calls (default timeouts are often infinite or minutes long).

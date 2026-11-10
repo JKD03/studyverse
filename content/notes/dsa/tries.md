@@ -234,6 +234,53 @@ Insert/search: O(L) per word. Space: O(total characters × alphabet) in the wors
 - **Suffix tries/trees** store every suffix of one string, so any substring query is a prefix query. Suffix arrays are the memory-efficient practical version.
 - **Ternary search trees** store one character per node with less/equal/greater children: less memory than 26-arrays, still prefix-friendly.
 
+## In depth: compressed tries and radix trees
+
+A plain trie can waste a lot of memory: a dictionary of long, rarely-shared words creates long chains of nodes with a single child. A **radix tree** (compressed trie, Patricia trie for the binary case) merges each such chain into one edge labelled with a string.
+
+- Inserting `"romane"`, `"romanus"` and `"romulus"` creates edges `"rom"` → {`"an"` → {`"e"`, `"us"`}, `"ulus"`} instead of 13 single-letter nodes.
+- Insert walks edges, and when a new word diverges partway along an edge, **splits** that edge at the divergence point.
+- Lookups compare whole edge labels, so the number of nodes visited is at most the number of branching points, not the word length.
+
+```python
+class RadixNode:
+    def __init__(self):
+        self.children = {}   # first char -> (label, node)
+        self.end = False
+
+def radix_insert(root, word):
+    node = root
+    while word:
+        first = word[0]
+        if first not in node.children:
+            child = RadixNode(); child.end = True
+            node.children[first] = (word, child)
+            return
+        label, child = node.children[first]
+        k = 0
+        while k < len(label) and k < len(word) and label[k] == word[k]:
+            k += 1
+        if k < len(label):                       # split the edge
+            mid = RadixNode()
+            mid.children[label[k]] = (label[k:], child)
+            node.children[first] = (label[:k], mid)
+            child = mid
+        node, word = child, word[k:]
+    node.end = True
+```
+
+Where they're used:
+
+- **IP routing tables** do longest-prefix match on address bits with binary Patricia tries.
+- **HTTP routers** (e.g. many Go web frameworks) match URL paths with radix trees.
+- **Redis** stores stream entries in a radix tree; the Linux kernel uses radix trees (now xarrays) for its page cache.
+
+Related structures:
+
+- A **suffix tree** is a compressed trie of every suffix of a string, built in O(n) with Ukkonen's algorithm. It answers substring queries in O(m). **Suffix arrays** with an LCP array do much the same in less memory.
+- **Aho–Corasick** adds failure links to a trie of patterns, so one pass over the text finds every occurrence of every pattern.
+- A **ternary search tree** stores one character per node with less/equal/greater children, saving memory for large alphabets.
+
 ## Common mistakes
 
 - Forgetting the end-of-word marker (then `app` "exists" because `apple` does).

@@ -214,6 +214,64 @@ If the question asks to **count** or **optimise** (number of ways, minimum cost)
 - **Constraint propagation**: after placing a value, immediately remove it from neighbours' candidate sets and fail fast when any set becomes empty.
 - **Iterative generation**: subsets correspond to bitmasks `0 .. 2ⁿ − 1`; the next permutation in lexicographic order can be computed in place (Next Permutation), which enumerates permutations without recursion.
 
+## In depth: pruning, ordering and complexity
+
+### The state-space tree
+
+Backtracking explores a tree whose nodes are partial solutions. Its cost is (number of nodes visited) × (work per node). Everything that makes backtracking fast reduces the number of nodes:
+
+- **Feasibility pruning**: stop as soon as a partial solution violates a constraint (a queen attacks another, the running sum exceeds the target).
+- **Bound pruning**: stop when even the best completion can't beat the best answer so far (branch and bound).
+- **Symmetry breaking**: only explore one of several equivalent branches (fix the first queen in the left half and double the count; skip equal values at the same depth).
+- **Ordering**: try the most constrained choice first (Sudoku's fewest-candidates cell), so dead ends are found near the root.
+
+### Duplicates without a set
+
+Sorting the input and skipping `nums[i] == nums[i − 1]` *at the same depth* removes duplicate combinations without storing every result in a set:
+
+```python
+def combination_sum2(cands, target):
+    cands.sort()
+    out, path = [], []
+    def go(start, remaining):
+        if remaining == 0:
+            out.append(path[:])
+            return
+        for i in range(start, len(cands)):
+            if i > start and cands[i] == cands[i - 1]:
+                continue                 # same value already tried at this depth
+            if cands[i] > remaining:
+                break                    # sorted: everything after is bigger
+            path.append(cands[i])
+            go(i + 1, remaining - cands[i])
+            path.pop()
+    go(0, target)
+    return out
+```
+
+### Bitmasks for speed
+
+N-Queens with three integers (columns, diagonals, anti-diagonals) makes each check a single AND, and `avail & -avail` picks the next free column. Word Search can mark visited cells in the board itself instead of a set. Both are constant-factor wins that matter on hard limits.
+
+### Counting the work
+
+| Problem | Leaves | Total |
+| --- | --- | --- |
+| Subsets of n | 2ⁿ | O(n · 2ⁿ) with copying |
+| Permutations of n | n! | O(n · n!) |
+| Combinations C(n, k) | C(n, k) | O(k · C(n, k)) |
+| Generate parentheses | Catalan(n) | O(n · Cₙ) ≈ O(4ⁿ / √n) |
+
+When the output itself is exponential, you can't do better than its size; say so in interviews.
+
+### Backtracking vs DP
+
+If the same sub-state (index, remaining sum) is reached by different paths and you only need a count or an optimum, memoise it: that's DP. Backtracking is required when you must *list* every solution, or when the state can't be summarised compactly.
+
+### Problem ladder
+
+Core: Subsets, Subsets II, Permutations, Permutations II, Combinations, Combination Sum, Combination Sum II, Letter Combinations of a Phone Number, Generate Parentheses, Palindrome Partitioning, Word Search. Advanced: N-Queens, N-Queens II, Sudoku Solver, Word Search II, Expression Add Operators, Remove Invalid Parentheses, Partition to K Equal Sum Subsets, Matchsticks to Square.
+
 ## Common mistakes
 
 - Appending `path` itself instead of a copy — every result ends up identical.

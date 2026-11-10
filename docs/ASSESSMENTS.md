@@ -28,12 +28,18 @@ auto-graded question in the generated seed with its stored key and checks it gra
 
 ## Modes
 
+Each topic's questions are split into three **disjoint pools** (`content/pools.ts`, stored as `quiz_questions.pool`), so
+the quick quiz, topic test and mastery test never share a question: the easiest questions form the quick pool, the
+hardest form the mastery pool, and the middle band is the topic pool. Every pool is bigger than one attempt (at least
+7 / 18 / 24 auto-graded questions, enforced by `npm run seed:check`) so retakes draw a different mix. Timed, track and
+mixed tests draw from all pools.
+
 | Mode | Questions | Counts towards topic score | XP |
 |---|---|---|---|
-| Quick quiz | 5, hints shown | No (practice) | None |
-| Topic test | 15 (10–20 allowed), at most 1 written | Yes | Pass and perfect bonuses, once per topic |
+| Quick quiz | 5 from the topic's quick pool, hints shown | No (practice) | None |
+| Topic test | 15 from the topic pool, at most 1 written | Yes | Pass and perfect bonuses, once per topic |
 | Timed challenge | 5–30, chosen limit | Yes, if topic-scoped | As topic test |
-| Mastery test | 20, at most 2 written | Yes | `mastery_test` at 80%+, once per topic |
+| Mastery test | 20 from the mastery pool, at most 2 written | Yes | `mastery_test` at 80%+, once per topic |
 | Track assessment | 10–40 spread across the track | No | `track_test` at 70%+, once per track |
 | Mixed interview test | 10–30 across all tracks | No | `mixed_test` at 70%+, once per ISO week |
 | Revision quiz | Up to 20 due questions | No | `question_review` per due question answered correctly, once per review step |

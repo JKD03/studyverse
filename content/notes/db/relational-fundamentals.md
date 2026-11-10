@@ -184,6 +184,42 @@ Relational databases shine when data has many relationships, you need ad-hoc que
 - **Row-level security** lets the database itself restrict which rows each user can see (used by Supabase and multi-tenant apps).
 - **Stored procedures and triggers** run code inside the database; powerful for invariants, but logic hidden there is easy to forget about.
 
+## In depth: how SQL really evaluates
+
+### Logical processing order
+
+`FROM`/`JOIN` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` (including window functions) → `DISTINCT` → `ORDER BY` → `LIMIT`/`OFFSET`. That's why a `SELECT` alias can't be used in `WHERE`, why aggregates belong in `HAVING`, and why you filter on a window function's result only from an outer query. The planner may execute things in a different physical order, but results must match this logical order.
+
+### NULL is "unknown"
+
+SQL uses three-valued logic: comparisons with NULL yield UNKNOWN, and `WHERE` keeps only TRUE rows.
+
+```sql
+-- returns no rows even when x is NULL
+SELECT * FROM t WHERE x = NULL;
+-- correct
+SELECT * FROM t WHERE x IS NULL;
+-- NULL-safe equality (Postgres)
+SELECT * FROM t WHERE x IS NOT DISTINCT FROM :value;
+-- NOT IN with a NULL in the list matches nothing
+SELECT * FROM customers WHERE id NOT IN (SELECT customer_id FROM orders);   -- dangerous
+SELECT * FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);
+```
+
+Aggregates skip NULLs (`COUNT(col)` vs `COUNT(*)`, `AVG`), `GROUP BY` puts all NULLs in one group, and `ORDER BY` places them first or last depending on the database (control with `NULLS LAST`).
+
+### Keys and constraints as documentation
+
+Primary keys, foreign keys, `UNIQUE`, `NOT NULL` and `CHECK` constraints are enforced by the database for every client, script and migration, not just your app. They also give the planner information (a unique key means at most one match). Index foreign key columns: joins and `ON DELETE` checks need them.
+
+### Types matter
+
+Use `numeric`/`decimal` or integer cents for money, `timestamptz` for instants (stored in UTC), `text` with a `CHECK` or a domain for constrained strings, `uuid`/`bigint` for IDs, and `jsonb` for genuinely flexible attributes. Mismatched types in comparisons cause implicit casts that can prevent index use.
+
+### Practice
+
+LeetCode SQL 50 covers these fundamentals: Recyclable and Low Fat Products, Find Customer Referee (the NULL trap), Big Countries, Article Views I, Invalid Tweets, Replace Employee ID With The Unique Identifier, Customer Who Visited but Did Not Make Any Transactions.
+
 ## Common mistakes
 
 - Missing constraints, so bad data enters through some forgotten code path.

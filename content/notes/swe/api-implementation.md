@@ -213,6 +213,56 @@ Column names can't be query parameters in SQL, so an allow-list mapping is the o
 - **API versioning in code**: keep version-specific request/response mapping at the edge so services stay version-agnostic.
 - **Graceful shutdown**: stop accepting requests, finish in-flight ones, close pools.
 
+## In depth: production-grade handlers
+
+### A layered request path
+
+1. **Edge middleware**: request ID, logging, authentication, rate limiting, body size limits, timeouts.
+2. **Validation**: parse into typed objects; reject unknown or invalid fields with field-level errors.
+3. **Authorisation**: can *this* caller act on *this* resource?
+4. **Service layer**: business rules in a transaction.
+5. **Error mapping**: domain errors → HTTP statuses in one place.
+
+```python
+from fastapi import FastAPI, HTTPException, Header
+from pydantic import BaseModel, Field
+
+app = FastAPI()
+
+class CreateTransfer(BaseModel):
+    to_account: str = Field(min_length=1)
+    amount_cents: int = Field(gt=0)
+
+class InsufficientFunds(Exception): ...
+
+@app.post("/transfers", status_code=201)
+def create_transfer(body: CreateTransfer, idempotency_key: str = Header(...)):
+    try:
+        return transfers.create(body.to_account, body.amount_cents, idempotency_key)
+    except InsufficientFunds:
+        raise HTTPException(status_code=422, detail={"code": "insufficient_funds"})
+```
+
+### Idempotency and concurrency
+
+Store idempotency keys with the result in the same transaction as the side effect. Use optimistic concurrency (ETag / `If-Match`, version columns) to prevent lost updates, returning 409 or 412 on conflicts.
+
+### Timeouts, retries and deadlines
+
+Every outbound call needs a timeout. Propagate the remaining request deadline to downstream calls; retry only idempotent operations, with backoff and jitter, and only while budget remains. Wrap flaky dependencies in circuit breakers.
+
+### Pagination, filtering and limits
+
+Cap page sizes server-side, use cursors for large collections, whitelist sortable and filterable fields, and protect expensive endpoints with stricter rate limits.
+
+### Operational endpoints
+
+`/healthz` (liveness: the process is up) and `/readyz` (readiness: dependencies reachable, warm-up done), metrics endpoints, and graceful shutdown on SIGTERM: stop accepting connections, finish in-flight requests within a grace period, close pools.
+
+### Security checklist
+
+Parameterised queries, output encoding, CORS restricted to known origins, CSRF protection for cookie auth, secrets from a secrets manager, no sensitive data in logs or URLs, dependency vulnerability scanning, and authorisation tests for every endpoint (including "user A can't read user B's resource").
+
 ## Common mistakes
 
 - Business logic in controllers, so it can't be reused or unit-tested.

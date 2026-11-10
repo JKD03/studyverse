@@ -200,6 +200,50 @@ Requirement: send order updates by email; product says SMS and push are coming.
 
 Adding SMS later is one class and one line in the composition root.
 
+## In depth: SOLID with realistic examples
+
+### S: one reason to change
+
+An `InvoiceService` that calculates totals, renders PDFs and emails customers changes when tax rules change (finance), when the PDF layout changes (design) and when email providers change (ops). Split by **actor**: `InvoiceCalculator`, `InvoiceRenderer`, `InvoiceMailer`, coordinated by a thin application service.
+
+### O: extension points where change is likely
+
+You can't make everything open for extension, so put extension points where requirements actually vary: payment methods, notification channels, discount rules, export formats. A registry of handlers keyed by type replaces a growing `if/elif` chain:
+
+```python
+class DiscountRule:
+    def applies(self, order) -> bool: raise NotImplementedError
+    def amount(self, order) -> int: raise NotImplementedError
+
+class BulkDiscount(DiscountRule):
+    def applies(self, order): return order.quantity >= 10
+    def amount(self, order): return order.subtotal // 10
+
+class Checkout:
+    def __init__(self, rules):
+        self._rules = rules                  # new rule = new class, no edits here
+
+    def total(self, order):
+        discount = sum(r.amount(order) for r in self._rules if r.applies(order))
+        return order.subtotal - discount
+```
+
+### L: behavioural contracts
+
+A subtype must not **strengthen preconditions** (accept fewer inputs), **weaken postconditions** (promise less), or break invariants. A `ReadOnlyList` that throws on `add()` violates the `List` contract; the fix is a hierarchy where mutability is a separate, narrower interface (Kotlin's `List` vs `MutableList`).
+
+### I: role interfaces
+
+Split fat interfaces by client need. A `Repository` with 20 methods forces every fake to implement all 20; `UserReader` and `UserWriter` let a read-only report service depend only on reading. Smaller interfaces also make it obvious which clients are affected by a change.
+
+### D: own your abstractions
+
+The high-level module (domain/policy) defines the interface it needs (`OrderRepository`), and the low-level module (Postgres adapter) implements it. Dependencies then point *inward* toward the domain. This is the heart of hexagonal / ports-and-adapters and clean architecture.
+
+### When SOLID goes too far
+
+Dozens of one-method classes, interfaces with a single implementation, and indirection that hides simple logic are the over-applied version. Optimise for code that's easy to change *in the ways it actually changes*.
+
 ## Common mistakes
 
 - Treating SOLID as a checklist to maximise rather than tools to apply where change is likely.

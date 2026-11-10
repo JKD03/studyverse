@@ -273,6 +273,58 @@ class LRUCache:
 - **Skip lists** add express lanes on top of a sorted linked list, giving O(log n) expected search. Redis uses them for sorted sets.
 - **XOR linked lists** store `prev XOR next` in one field to save memory: a curiosity, not something to use.
 
+## In depth: pointer manipulation without fear
+
+### Draw before you code
+
+Most linked-list bugs come from losing a reference. Before writing code, draw three nodes and decide, for each assignment, what you must save first. A reliable order when reversing:
+
+```python
+def reverse_between(head, left, right):
+    dummy = ListNode(0, head)
+    prev = dummy
+    for _ in range(left - 1):
+        prev = prev.next
+    cur = prev.next
+    for _ in range(right - left):
+        nxt = cur.next            # node to move
+        cur.next = nxt.next       # unlink it
+        nxt.next = prev.next      # insert it right after prev
+        prev.next = nxt
+    return dummy.next
+```
+
+This "move the next node to the front" form reverses a sublist in one pass with no extra memory.
+
+### The reusable building blocks
+
+Hard problems are combinations of four small routines. Write each once and reuse it:
+
+1. **Find the middle** with fast/slow pointers.
+2. **Reverse** a list (or the first k nodes) iteratively.
+3. **Merge** two sorted lists with a dummy head.
+4. **Split** a list after n nodes, returning the rest.
+
+Sort List = split at middle + recurse + merge (O(n log n), O(log n) stack; a bottom-up version merges runs of size 1, 2, 4, … for O(1) space). Reorder List = middle + reverse second half + interleave. Palindrome List = middle + reverse + compare.
+
+### Designing with linked lists
+
+- **LRU cache**: a hash map from key to node plus a doubly linked list ordered by recency. Use dummy head and tail nodes so insertion and removal never special-case the ends.
+- **LFU cache**: key → node, frequency → doubly linked list, plus the current minimum frequency.
+- **Skip lists** stack sorted linked lists with random "express lanes", giving expected O(log n) search; Redis sorted sets use them.
+
+### Deep copies
+
+Copy List with Random Pointer: either map each old node to its copy (O(n) space) or interleave copies (`A → A' → B → B'`), set `A'.random = A.random.next`, then unweave. The interleaving trick is a classic O(1)-space answer.
+
+### Memory and performance
+
+Each node is a separate allocation with a pointer (8 bytes) plus object overhead, scattered across memory. Traversal is cache-unfriendly, so arrays often win in practice even for insert-heavy workloads at small sizes. Linked lists shine when you already hold a node reference and need O(1) splice or removal.
+
+### Problem ladder
+
+Foundation: Reverse Linked List, Merge Two Sorted Lists, Remove Linked List Elements, Middle of the Linked List. Core: Remove Nth Node From End, Reorder List, Add Two Numbers, Copy List with Random Pointer, Odd Even Linked List, Rotate List, Swap Nodes in Pairs, Sort List, LRU Cache. Advanced: Reverse Nodes in k-Group, Merge k Sorted Lists, LFU Cache, Design Skiplist.
+
 ## Common mistakes
 
 - Losing the rest of the list by overwriting `next` before saving it.

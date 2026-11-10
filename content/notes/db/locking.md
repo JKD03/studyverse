@@ -166,6 +166,55 @@ FROM pg_stat_activity blocked
 JOIN pg_stat_activity blocking ON blocking.pid = ANY(pg_blocking_pids(blocked.pid));
 ```
 
+## In depth: lock modes, deadlocks and safe migrations
+
+### Row locks in Postgres
+
+| Clause | Blocks | Typical use |
+| --- | --- | --- |
+| `FOR UPDATE` | other updates, deletes and all row locks | read-modify-write |
+| `FOR NO KEY UPDATE` | same, but not foreign-key checks | updates that don't change keys (taken by plain `UPDATE`) |
+| `FOR SHARE` | updates and deletes | ensure a row doesn't change |
+| `FOR KEY SHARE` | deletes and key updates | foreign-key checks |
+
+Add `NOWAIT` to fail immediately or `SKIP LOCKED` to skip locked rows. `SKIP LOCKED` makes a table into a concurrent job queue:
+
+```sql
+BEGIN;
+SELECT id, payload FROM jobs
+WHERE status = 'pending' AND run_at <= now()
+ORDER BY run_at
+LIMIT 10
+FOR UPDATE SKIP LOCKED;
+-- process, then
+UPDATE jobs SET status = 'done' WHERE id = ANY(:ids);
+COMMIT;
+```
+
+### Deadlocks
+
+Two transactions each hold a lock the other needs. Postgres checks for cycles after `deadlock_timeout` (1 s) and aborts one with an error. Prevent them by locking rows in a consistent order (sort IDs before `SELECT … FOR UPDATE`), keeping transactions short, and avoiding user interaction inside a transaction. Retry the aborted transaction.
+
+### Table locks and migrations
+
+DDL takes strong locks. `ALTER TABLE` needs `ACCESS EXCLUSIVE`, which waits behind every running query, and while it waits, every *new* query queues behind it. A migration stuck behind one long query can take the whole table offline.
+
+Safe migration habits:
+
+- `SET lock_timeout = '3s'` before DDL and retry on failure.
+- `CREATE INDEX CONCURRENTLY` / `DROP INDEX CONCURRENTLY`.
+- Add constraints as `NOT VALID`, then `VALIDATE CONSTRAINT` separately (a weaker lock).
+- Add columns nullable or with constant defaults (instant in PG 11+); backfill in batches.
+- Never rewrite a large table in one transaction during peak traffic.
+
+### Hot rows
+
+A single counter row updated by every request serialises all writers. Spread writes across N sub-rows and sum them on read, buffer increments in memory or Redis and flush periodically, or redesign so the hot value is derived.
+
+### Advisory locks
+
+`pg_advisory_xact_lock(key)` takes an application-defined lock, handy for "only one worker runs this job" or per-tenant serialisation without a real row to lock.
+
 ## Common mistakes
 
 - Read-then-update without `FOR UPDATE`, versioning or a conditional update.

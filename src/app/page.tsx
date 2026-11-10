@@ -34,7 +34,7 @@ export default async function LandingPage() {
               A cosy study world <span className="text-primary-500">that takes interviews seriously.</span>
             </h1>
             <p className="mt-5 max-w-xl text-lg text-ink-soft">
-              {tracks.length} learning tracks, {topicCount} topics, {problems.length} curated LeetCode problems and {videoCount} verified video lessons —
+              {tracks.length} learning tracks, {topicCount} topics, {problems.length} curated practice problems and {videoCount} verified video lessons —
               with spaced revision, mock interviews, honest readiness scores and a partner to race topic by topic.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -96,7 +96,7 @@ export default async function LandingPage() {
       </main>
 
       <footer className="border-t border-line px-5 py-8 text-center text-sm text-muted">
-        <Link href="/privacy" className="underline">Privacy</Link> · Problem statements live on LeetCode · Videos belong to their creators.
+        <Link href="/privacy" className="underline">Privacy</Link> · Problem statements live on LeetCode, GeeksforGeeks and DSAMaster · Videos belong to their creators.
       </footer>
     </div>
   );

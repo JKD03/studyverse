@@ -146,6 +146,34 @@ More:
 
 From this phase alone you can already answer: "How did you decide what to build?", "What did you leave out and why?", "Why Postgres?", and "What were the biggest risks?". Keep the spec and ADRs in the repository's `docs/` folder and link them from the README.
 
+## In depth: planning a portfolio-grade project
+
+### Choose a project with real engineering depth
+
+Pick something with users (even a few), data that changes, and at least one hard problem: concurrency (bookings), consistency (payments or inventory), scale (feeds, search), or reliability (background jobs, webhooks). A to-do app can qualify if you add auth, sharing, offline sync and real deployment; a tutorial clone can't unless you extend it meaningfully.
+
+### A one-page design doc
+
+1. **Problem and users**: who has the problem, how they solve it today.
+2. **Goals and non-goals**: three to five goals; explicitly excluded features.
+3. **Requirements**: functional user stories with acceptance criteria; non-functional targets (p95 latency, uptime, data retention, security).
+4. **Architecture**: a C4 context/container diagram, data model, key APIs.
+5. **Alternatives considered** and why they lost.
+6. **Risks and unknowns**, with spikes to resolve them.
+7. **Milestones**: a walking skeleton first (deployed end to end with one feature), then vertical slices.
+
+### Architecture decision records
+
+Keep short ADRs in the repo (`docs/adr/0003-use-postgres.md`): context, decision, alternatives, consequences. They're excellent interview material because they show your reasoning, not just your result.
+
+### Estimation and scope control
+
+Break work into tasks of at most a day, estimate with ranges, and add buffer for unknowns (integration, deployment and debugging take longer than features). Cut scope, not quality: a smaller feature set that's tested, deployed and monitored beats a larger one that only runs on your laptop.
+
+### Definition of done for the whole project
+
+Deployed at a public URL, CI running tests on every push, README with setup and architecture, seed data or a demo account, monitoring and error tracking, and a short write-up of the hardest problem and how you solved it.
+
 ## Common mistakes
 
 - Starting with code before writing down what the MVP is.

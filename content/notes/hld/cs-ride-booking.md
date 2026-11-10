@@ -126,3 +126,32 @@ Cell size (precision vs. lookup cost), offering to one driver vs. broadcasting, 
 - A trip state machine with atomic conditional updates (no double booking).
 - WebSockets for live tracking; state recoverable on reconnect.
 - Idempotent payments, an append-only ledger, and surge per cell.
+
+## In depth: geospatial matching and trip consistency
+
+### Location ingestion
+
+Drivers send GPS every few seconds: with 1 M online drivers that's ~250 000 updates per second. Updates go to a location service that keeps only the latest position in memory, indexed by cell (geohash, Google S2 or Uber's H3 hexagons), sharded by city or region. History is streamed to cheap storage for analytics, ETA models and dispute resolution.
+
+### Finding nearby drivers
+
+Look up the rider's cell and its neighbours (rings of hexagons with H3), filter available drivers with the right vehicle type, then rank candidates by **ETA** from a routing engine (road graph + live traffic), not by straight-line distance. Expand the search radius if too few candidates.
+
+### Matching without double booking
+
+- Offer the trip to the best candidate with a timeout (10–15 s); on decline or timeout, offer to the next.
+- Reserve the driver with an atomic compare-and-set on their state (`available → offered:trip_42`), so two riders can't be matched to the same driver.
+- At scale, batch matching over short windows (a few seconds) solves an assignment problem across many riders and drivers, improving global wait times over greedy nearest-driver matching.
+
+### Trip state machine
+
+`requested → matched → driver_arriving → in_progress → completed` (plus cancellation states). Persist each transition durably with the expected previous state (optimistic concurrency), emit events for other services (pricing, payments, notifications), and reject invalid transitions. Phones go offline mid-trip, so the server must tolerate gaps and reconcile when the app reconnects.
+
+### Pricing and payments
+
+Surge multipliers come from supply/demand per cell over recent minutes, computed by a stream processor and cached. Fares are quoted upfront, locked at request time, and charged at the end through a payment service with idempotency keys; failed charges retry asynchronously without blocking the rider.
+
+### Reliability
+
+Region-level partitioning limits blast radius; the matching path keeps working if analytics or surge computation are degraded (fall back to the last multiplier). Fraud checks (GPS spoofing via impossible speeds, collusion) run asynchronously with the ability to hold payouts.
+

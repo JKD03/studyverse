@@ -167,6 +167,34 @@ In more detail:
 - **TLS termination** usually happens at the load balancer or CDN; traffic inside the private network may be re-encrypted (mTLS) in zero-trust setups.
 - **Session resumption / 0-RTT** reuse previous TLS secrets to skip handshake round trips, with replay caveats for 0-RTT data.
 
+## In depth: HTTP versions and TLS
+
+### HTTP/1.1, 2 and 3
+
+- **HTTP/1.1**: text, one request at a time per connection (pipelining is unused), so browsers open about six connections per host. Keep-alive reuses connections.
+- **HTTP/2**: binary frames, many concurrent streams over one TCP connection, HPACK header compression and stream priorities. A lost TCP packet still stalls every stream (TCP head-of-line blocking).
+- **HTTP/3**: HTTP/2's model over QUIC (UDP), so streams are independent, handshakes are faster and connections survive network changes.
+
+### TLS 1.3 handshake
+
+The client sends supported ciphers and a key share; the server replies with its key share, certificate and a signature proving it holds the private key, all encrypted after the first message. One round trip, with forward secrecy from ephemeral (EC)DHE keys. Session resumption allows 0-RTT data, which can be **replayed**, so only use it for idempotent requests.
+
+### Certificates
+
+The server presents a leaf certificate plus intermediates; the client builds a chain to a trusted root and checks the hostname against the SAN list, validity dates and revocation (OCSP stapling). Automate issuance and renewal (ACME/Let's Encrypt) so certificates never expire unnoticed. HSTS (with preload) forces HTTPS and stops downgrade attacks.
+
+### Caching semantics
+
+`Cache-Control: max-age=…, public|private, no-store, must-revalidate, stale-while-revalidate`; validators `ETag`/`If-None-Match` and `Last-Modified`/`If-Modified-Since` give `304 Not Modified` responses; `Vary` tells caches which request headers change the response. Content-hashed asset URLs can be cached for a year as `immutable`.
+
+### Cookies and cross-origin rules
+
+Cookies should be `Secure; HttpOnly; SameSite=Lax` (or `Strict`) by default. The same-origin policy blocks scripts from reading cross-origin responses; **CORS** headers let a server opt in, with a preflight `OPTIONS` request for non-simple methods or headers. Credentials with CORS require an explicit origin, never `*`.
+
+### Status codes worth knowing precisely
+
+200, 201, 204, 301/308 (permanent), 302/307 (temporary; 307/308 keep the method), 304, 400, 401 (not authenticated), 403 (not allowed), 404, 409, 412, 422, 429, 500, 502 (bad upstream response), 503 (overloaded or down), 504 (upstream timeout).
+
 ## Common mistakes
 
 - Confusing 401 (who are you?) with 403 (I know who you are; you can't).

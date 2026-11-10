@@ -152,6 +152,36 @@ Every optimisation has a cost: memory for caches, money for replicas and CDNs, c
 - **Amdahl's law**: speeding up a part that takes 10% of the time can improve the total by at most ~10%. Always optimise the biggest slice first.
 - **Tail at scale**: with wide fan-out, rare slow responses become common; hedging, timeouts and reducing fan-out matter more than average speed.
 
+## In depth: securing and speeding up a system
+
+### Authentication and sessions
+
+- Passwords: Argon2id or bcrypt, rate-limited logins, breached-password checks, and MFA (TOTP or WebAuthn passkeys).
+- Sessions: opaque random session IDs in `HttpOnly; Secure; SameSite` cookies are easy to revoke. JWTs avoid a lookup but are hard to revoke, so keep them short-lived (5–15 minutes) with rotating refresh tokens and reuse detection.
+- Third-party login: OAuth 2.0 authorisation code flow with PKCE; OpenID Connect for identity.
+- Service-to-service: mTLS (often via a service mesh) plus short-lived workload identities instead of shared static keys.
+
+### Authorisation
+
+Check authorisation on **every** object access, not just at login; IDOR (changing an ID in the URL) is consistently one of the most common real vulnerabilities. Centralise policy (RBAC for roles, ABAC or relationship-based models like Google Zanzibar for sharing), and deny by default.
+
+### OWASP essentials in design terms
+
+Injection (parameterised queries), XSS (output encoding, Content-Security-Policy), CSRF (SameSite cookies, tokens), SSRF (block internal address ranges for server-side fetches), insecure deserialisation, secrets in code (use a secrets manager and rotate), and missing rate limits on sensitive endpoints.
+
+### Protecting data
+
+TLS everywhere in transit; encryption at rest with keys in a KMS; **envelope encryption** (data keys encrypted by a master key) for scale and rotation; tokenise card data so most systems never see it; minimise and expire personal data for GDPR; keep tamper-evident audit logs.
+
+### Performance, from the user backwards
+
+1. **Edge**: CDN for static and cacheable responses, HTTP/2 or HTTP/3, compression (Brotli), image resizing.
+2. **Network**: fewer round trips (batch APIs, connection reuse), regional deployments close to users.
+3. **Application**: avoid N+1 queries, cache computed results, do slow work asynchronously, stream large responses.
+4. **Data**: correct indexes, keyset pagination, read replicas, denormalised read models.
+
+Optimise **tail latency** with timeouts, hedged requests (send a second request to another replica if the first is slow), and by removing sources of variance (GC pauses, cold caches, noisy neighbours). A page that fans out to 100 services is slow whenever *any* of them is.
+
 ## Common mistakes
 
 - Checking authentication but not object-level authorisation.

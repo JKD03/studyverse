@@ -126,6 +126,33 @@ Interview results depend on many factors outside your control — role availabil
 
 Many strong engineers fail loops at companies they later join, or join excellent teams after rejections elsewhere. Keep a log of loops, rounds and lessons, and adjust your preparation each time.
 
+## In depth: tailoring preparation to a company
+
+### Research checklist
+
+- **Product**: use it; note one thing you'd improve and how you'd build it.
+- **Business**: how it makes money, competitors, recent launches and news.
+- **Engineering**: tech blog, open-source projects, stack (job posts, StackShare), scale numbers they've published.
+- **Interview process**: ask the recruiter for the format, number of rounds, focus areas and language rules; read candidate reports for patterns.
+- **Values**: leadership principles or culture docs, mapped to your behavioural stories.
+
+### Process differences to plan for
+
+| Company type | Typical emphasis |
+| --- | --- |
+| Large tech (Google, Meta, Amazon, Microsoft) | standardised DSA rounds, system design for mid-level and above, structured behavioural rounds |
+| Product startups | practical coding, take-homes, product sense, ownership, breadth |
+| Indian product companies and unicorns | DSA plus machine coding (LLD) rounds, then HLD |
+| Fintech / infrastructure | correctness, concurrency, reliability, security |
+
+### Questions to ask interviewers
+
+What does success look like in the first six months? What's the biggest technical challenge the team faces? How do you handle on-call and incidents? How are technical decisions made and documented? How does code review work? What do you enjoy most about working here?
+
+### Logistics and offers
+
+Schedule onsites so offers land close together, prepare your environment for virtual rounds, and keep notes after each round. Negotiate with market data (levels.fyi), competing offers and a clear, polite ask; consider level, growth and team, not only compensation.
+
 ## Common mistakes
 
 - Preparing from rumoured question lists instead of building real skills.

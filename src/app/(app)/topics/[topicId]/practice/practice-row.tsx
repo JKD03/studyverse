@@ -4,10 +4,11 @@ import { DifficultyBadge } from "@/components/ui/primitives";
 import { AttemptStatus } from "@/components/attempt-status";
 import type { Attempt, Problem } from "@/lib/types";
 import { QuickLog } from "./quick-log";
+import { platformLabel } from "@/lib/format";
 
 /** One problem in the practice list: the title opens its page (detailed logging); "Log attempt" logs in one click. */
 export function PracticeRow({ p, latest, solved, independent, revisionId }: {
-  p: Pick<Problem, "id" | "title" | "url" | "difficulty" | "pattern" | "estimated_minutes">;
+  p: Pick<Problem, "id" | "title" | "url" | "difficulty" | "pattern" | "estimated_minutes"> & { platform?: string };
   latest?: Pick<Attempt, "result"> | null; solved: boolean; independent: boolean; revisionId: string | null;
 }) {
   return (
@@ -21,7 +22,7 @@ export function PracticeRow({ p, latest, solved, independent, revisionId }: {
         <DifficultyBadge difficulty={p.difficulty} />
         <AttemptStatus latest={latest} independent={independent} solved={solved} />
         <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-bold text-secondary-500 hover:underline">
-          LeetCode <ExternalLink className="size-3.5" aria-hidden />
+          {platformLabel(p.platform)} <ExternalLink className="size-3.5" aria-hidden />
         </a>
         <QuickLog problemId={p.id} title={p.title} revisionId={revisionId} className="ml-auto" />
       </div>

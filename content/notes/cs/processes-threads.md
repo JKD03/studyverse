@@ -168,6 +168,45 @@ Pipes, named pipes (FIFOs), message queues, shared memory (fastest; needs synchr
 - **Containers** (Docker) are processes with extra isolation: namespaces give them their own view of process ids, network and filesystem; cgroups limit their CPU and memory. They're not virtual machines; they share the host kernel.
 - **Graceful shutdown**: on `SIGTERM`, a server should stop accepting new work, finish in-flight requests, and exit; orchestrators send `SIGKILL` if it doesn't within a grace period.
 
+## In depth: what the kernel actually does
+
+### Process creation on Unix
+
+`fork()` creates a child that's a copy of the parent: same memory (shared copy-on-write until either side writes), same open file descriptors, a new PID. `exec()` replaces the program image in place. A shell runs a command with fork → exec in the child → `wait()` in the parent.
+
+```python
+import os
+
+pid = os.fork()
+if pid == 0:                                   # child
+    os.execvp("ls", ["ls", "-l"])              # never returns on success
+else:                                          # parent
+    _, status = os.waitpid(pid, 0)             # reap the child: no zombie
+    print("child exited with", os.waitstatus_to_exitcode(status))
+```
+
+Forking a multithreaded process copies only the calling thread, so locks held by other threads stay locked forever in the child. That's why `posix_spawn` or fork-then-immediately-exec is the safe pattern, and why Python's multiprocessing defaults to `spawn` on some platforms.
+
+### Threads in Linux
+
+Linux implements both with `clone()`: a thread is a task that shares the address space, file table and signal handlers with its creator. Each thread has its own stack (often 8 MB of virtual memory, committed lazily), registers and thread-local storage.
+
+### Zombies, orphans and PID 1
+
+A finished child stays a **zombie** (just an exit status) until the parent reaps it. If the parent dies first, the child is reparented to PID 1, which reaps it. In containers your app often *is* PID 1, so it must reap children and handle `SIGTERM`, or you should run a tiny init like `tini`.
+
+### Inter-process communication
+
+Pipes and FIFOs (byte streams), Unix domain sockets (fast local client/server, can pass file descriptors), shared memory with semaphores (fastest, needs synchronisation), message queues, signals (asynchronous notifications), and memory-mapped files.
+
+### User threads, kernel threads and runtimes
+
+Green threads and coroutines (Go goroutines, Java virtual threads, Python asyncio tasks) are scheduled by a runtime onto a small number of OS threads (M:N). They make millions of concurrent tasks cheap, but a task that makes a blocking system call or runs a long CPU loop can stall others unless the runtime handles it (Go hands off the OS thread; asyncio does not).
+
+### Choosing between them
+
+Processes for isolation and true parallelism in Python (GIL); threads for shared-memory parallelism in Java, C++, Go; event loops or coroutines for very many I/O-bound connections.
+
 ## Common mistakes
 
 - Saying threads have separate heaps (they share one; only stacks are separate).

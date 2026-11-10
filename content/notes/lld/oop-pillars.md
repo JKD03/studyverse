@@ -231,6 +231,58 @@ These map directly onto UML class diagrams (see the UML topic).
 
 Objects that represent values should define equality by content, and whenever equality is overridden, the hash must agree with it (equal objects → equal hashes), or they break inside hash maps and sets. Java records, Python dataclasses and C++ `operator==` (with a `std::hash` specialisation) give you this.
 
+## In depth: what the pillars buy you, and what they cost
+
+### Encapsulation is about invariants
+
+A class should make invalid states unrepresentable. An `Account` with a public `balance` field can be set negative by any caller; one with `deposit()` and `withdraw()` can enforce the rule in one place.
+
+```python
+class Account:
+    def __init__(self, owner, overdraft_limit=0):
+        self._owner = owner
+        self._balance = 0
+        self._limit = overdraft_limit
+
+    @property
+    def balance(self):
+        return self._balance            # read-only from outside
+
+    def deposit(self, amount):
+        if amount <= 0:
+            raise ValueError("deposit must be positive")
+        self._balance += amount
+
+    def withdraw(self, amount):
+        if amount <= 0:
+            raise ValueError("withdrawal must be positive")
+        if self._balance - amount < -self._limit:
+            raise ValueError("insufficient funds")
+        self._balance -= amount
+```
+
+Returning internal mutable collections (`return self._items`) leaks encapsulation just as badly as public fields; return a copy or a read-only view.
+
+### Abstraction: depend on what, not how
+
+Callers should depend on the smallest interface that expresses what they need (`Iterable`, `PaymentGateway`, `Clock`). Good abstractions are named after the domain concept, hide one decision that's likely to change (which provider, which storage), and don't leak implementation types in their signatures.
+
+### Inheritance: is-a and substitutability
+
+Inheritance is right when the subclass is genuinely usable anywhere the parent is (Liskov). It's wrong when it's only used to reuse code: the subclass inherits every future change to the parent, including ones that break its assumptions (the fragile base class problem). Prefer shallow hierarchies (one or two levels) and composition for reuse.
+
+### Polymorphism: replacing conditionals
+
+When the same `switch` on a type appears in several places, each new type means editing all of them. Moving each branch into a class that implements a shared interface means a new type is one new class. That's polymorphism's real value: localising change.
+
+### Equality, hashing and identity
+
+Value objects (Money, Point, Email) should be immutable and compare by value: implement `__eq__` and `__hash__` together (or `equals`/`hashCode` in Java), using the same fields. Entities (User, Order) compare by identity (their ID). Mutable objects used as hash keys are a classic source of "disappearing" map entries.
+
+### Interview checklist
+
+Can you explain why a field is private, why a method belongs on this class, why inheritance was chosen over composition here, and how you'd add a new variant without editing existing classes?
+
 ## Common mistakes
 
 - Getters and setters for every field — that's not encapsulation, it's exposure.

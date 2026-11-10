@@ -181,6 +181,59 @@ Subtotal rows have NULL in the rolled-up columns; `GROUPING(col)` tells you whet
 - `GROUP BY` uses hashing or sorting; an index on the grouping columns can let the planner read rows already grouped.
 - `COUNT(DISTINCT …)` on huge data is expensive; approximate counts (HyperLogLog) are often good enough for analytics.
 
+## In depth: grouping, conditional aggregation and subqueries
+
+### Conditional aggregation (pivoting)
+
+```sql
+SELECT
+  date_trunc('month', created_at) AS month,
+  COUNT(*)                                   AS orders,
+  COUNT(*) FILTER (WHERE status = 'refunded') AS refunds,       -- Postgres
+  SUM(CASE WHEN country = 'IN' THEN total_cents ELSE 0 END) AS india_revenue
+FROM orders
+GROUP BY 1
+ORDER BY 1;
+```
+
+`SUM(CASE …)` is portable; `FILTER` is clearer where supported. `AVG(CASE WHEN cond THEN 1.0 ELSE 0 END)` gives a rate directly.
+
+### Subquery shapes
+
+- **Scalar** subquery in `SELECT` or `WHERE`: must return at most one row.
+- **IN / EXISTS** for membership; prefer `EXISTS` / `NOT EXISTS` when NULLs are possible.
+- **Correlated** subqueries reference the outer row; modern planners often decorrelate them into joins, but a correlated subquery per row on a huge table can still be slow.
+- **Derived tables / CTEs** to aggregate first and join later, avoiding fan-out.
+
+### Classic interview queries
+
+```sql
+-- Nth highest distinct salary
+SELECT DISTINCT salary FROM employees ORDER BY salary DESC OFFSET :n - 1 LIMIT 1;
+
+-- duplicates
+SELECT email FROM users GROUP BY email HAVING COUNT(*) > 1;
+
+-- customers who bought every product
+SELECT customer_id FROM purchases
+GROUP BY customer_id
+HAVING COUNT(DISTINCT product_id) = (SELECT COUNT(*) FROM products);
+```
+
+The last one is **relational division**: "for all" questions become "count matches equals count required".
+
+### Multi-level totals
+
+`GROUP BY ROLLUP(region, city)` adds subtotals per region and a grand total; `CUBE` adds every combination; `GROUPING SETS` lists exactly the groupings you want. `GROUPING(col)` tells which rows are subtotals.
+
+### Performance
+
+Aggregations over millions of rows scan a lot of data. Index the filter columns, pre-aggregate into summary tables or materialised views for dashboards, and consider approximate functions (HyperLogLog for `COUNT(DISTINCT)`) at very large scale.
+
+### Practice
+
+LeetCode SQL: Duplicate Emails, Second Highest Salary, Nth Highest Salary, Not Boring Movies, Average Selling Price, Percentage of Users Attended a Contest, Queries Quality and Percentage, Monthly Transactions I, Immediate Food Delivery II, Game Play Analysis IV, Customers Who Bought All Products, Count Salary Categories.
+
 ## Common mistakes
 
 - Selecting a column that isn't grouped or aggregated.

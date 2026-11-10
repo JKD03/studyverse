@@ -128,6 +128,44 @@ WebSockets and gRPC streams stay open for minutes or hours, so per-request balan
 - **Load shedding**: when overloaded, reject some requests early (with `503` and `Retry-After`) rather than slowing every request until all of them time out.
 - **Zone-aware routing**: prefer instances in the caller's availability zone to cut latency and cross-zone data costs, but fail over across zones.
 
+## In depth: from DNS to the backend
+
+### The layers of balancing
+
+1. **DNS / GeoDNS / anycast** steer users to a region or edge location.
+2. **L4 load balancers** (AWS NLB, IPVS, Maglev) forward TCP/UDP connections by IP and port at millions of packets per second.
+3. **L7 load balancers / reverse proxies** (Envoy, NGINX, HAProxy, ALB) terminate TLS, route by host, path or header, retry and enforce timeouts.
+4. **Client-side balancing** in service meshes or gRPC picks a backend from a registry without an extra hop.
+
+### Algorithms and when they fit
+
+| Algorithm | Good when | Weakness |
+| --- | --- | --- |
+| Round robin | uniform requests and servers | ignores load |
+| Weighted round robin | servers of different sizes | static weights |
+| Least connections / least outstanding requests | variable request durations | needs shared state per LB |
+| Power of two random choices | many LBs, no coordination | slight imbalance |
+| Consistent hashing (ring, Maglev, rendezvous) | cache affinity, sticky routing | uneven load without virtual nodes |
+| EWMA latency (peak-EWMA) | heterogeneous backends | tuning |
+
+"Power of two choices" (pick two random backends, send to the less loaded) gets exponentially better balance than one random choice, with no global state, which is why Envoy and Finagle use it.
+
+### Health and failure handling
+
+- **Active checks** probe `/health` periodically; **passive checks** (outlier detection) eject hosts that return consecutive 5xx.
+- **Readiness vs liveness**: a host that's alive but warming its cache should receive no traffic yet.
+- **Slow start** ramps a new host's weight over a minute so it isn't flattened with a cold cache.
+- **Connection draining** stops new requests to a host being removed while in-flight ones finish.
+- **Retries** only for idempotent requests, with a retry budget so retries can't multiply load during an outage.
+
+### Keep-alive and timeouts
+
+The backend's idle keep-alive timeout must be **longer** than the load balancer's, or the LB will reuse a connection the backend just closed and return intermittent 502s. Set timeouts at every hop, shrinking inward (LB 30 s > service 25 s > DB query 20 s), so the innermost call fails first and errors propagate cleanly.
+
+### The load balancer as a SPOF
+
+Run LBs in pairs or clusters per availability zone, use a floating virtual IP (VRRP/keepalived) or managed LBs, and spread backends across zones. Anycast plus ECMP lets many L4 LBs share one IP, each handling a slice of flows.
+
 ## Common mistakes
 
 - Putting a single load balancer in front of a redundant fleet: it becomes the single point of failure.

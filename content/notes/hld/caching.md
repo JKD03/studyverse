@@ -133,6 +133,38 @@ Track hit ratio (overall and per key prefix), latency (p50/p99), eviction rate, 
 - **Probabilistic early expiration**: each reader refreshes a key slightly before its TTL with a probability that rises as expiry approaches, so refreshes spread out instead of stampeding.
 - **Cache consistency in multi-region setups**: each region has its own cache; invalidations must be broadcast, or regions accept short, bounded staleness.
 
+## In depth: consistency, stampedes and sizing
+
+### Invalidation strategies, ranked by safety
+
+1. **Short TTL only**: simplest; staleness bounded by the TTL.
+2. **Delete on write** (cache-aside): update the DB, then delete the key; the next read refills. A race remains: a reader can read the old value from a lagging replica and write it back after your delete. **Delayed double delete** (delete again after a second) or versioned values close most of it.
+3. **Write-through**: write the cache and DB together; reads are fresh but writes are slower and the cache may hold data nobody reads.
+4. **CDC-driven invalidation**: a consumer of the DB's change log deletes or updates keys, so every write path is covered, including ones that bypass the app (scripts, migrations).
+
+Facebook's Memcache paper adds **leases**: a miss hands out a token, and only the holder of a fresh token may fill the key, which prevents both stale sets and stampedes.
+
+### Stampedes and hot keys
+
+- **Request coalescing** (single-flight): concurrent misses for one key wait on one recomputation.
+- **Probabilistic early expiration**: refresh a key slightly before it expires, with probability rising as expiry approaches, so refreshes are spread out.
+- **Stale-while-revalidate**: serve the old value while one request refreshes it in the background.
+- **Jitter TTLs** so keys created together don't expire together.
+- **Hot keys**: replicate the key under several names (`key#1..8`) or keep a small in-process cache on each app server for the hottest items.
+
+### Penetration and avalanche
+
+- **Cache penetration**: lookups for keys that don't exist always miss and hit the DB. Cache negative results briefly or check a Bloom filter first.
+- **Cache avalanche**: the cache cluster restarts or many keys expire together and the DB is overwhelmed. Warm the cache before taking traffic, rate-limit refills, and keep the DB protected with load shedding.
+
+### Eviction policies
+
+LRU suits recency-heavy workloads; LFU (or W-TinyLFU, used by Caffeine) handles skewed popularity better and resists one-off scans that would flush an LRU cache. Redis approximates LRU/LFU by sampling keys. Always set `maxmemory` and a policy, or the cache will fail writes when full.
+
+### Sizing
+
+Working set × object size × overhead (Redis uses roughly 50–100 bytes of overhead per key). Measure the hit-ratio curve: past a point, doubling memory adds little. A 90% → 99% improvement cuts database reads 10×, which is often worth far more than the memory.
+
 ## Common mistakes
 
 - Caching without an invalidation plan ("we'll just use a TTL" for data that must be fresh).

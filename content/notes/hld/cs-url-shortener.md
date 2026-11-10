@@ -164,3 +164,46 @@ Simplicity vs. unguessable codes; 302 analytics vs. 301 caching; synchronous vs.
 - The redirect path with cache, and analytics off the critical path.
 - 301 vs 302.
 - Sharding by code, multi-region reads, abuse handling.
+
+## In depth: the details that separate good answers
+
+### ID generation options
+
+| Approach | Pros | Cons |
+| --- | --- | --- |
+| Auto-increment + base62 | short, no collisions | central counter, guessable |
+| Pre-allocated ranges per server (ticket server) | no per-request coordination | gaps if a server dies |
+| Snowflake-style 64-bit IDs | decentralised, time-sortable | 11 base62 characters |
+| Hash of URL (truncated MD5/SHA) | same URL → same code | collisions must be detected and retried |
+| Random 7-char code + uniqueness check | unguessable | collision retries as the space fills |
+
+62⁷ ≈ 3.5 × 10¹² codes: at 100 M new links a month, that lasts thousands of years. Shuffle sequential IDs with a reversible permutation (e.g. a small Feistel cipher) before encoding if codes mustn't be enumerable.
+
+```python
+ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+def base62(n):
+    out = []
+    while True:
+        n, r = divmod(n, 62)
+        out.append(ALPHABET[r])
+        if n == 0:
+            return "".join(reversed(out))
+```
+
+### The read path is everything
+
+Redirects outnumber creations 100:1 or more. Serve them from a cache (Redis or an in-process LRU) and even from the CDN edge for viral links. The mapping is immutable after creation (unless edited or expired), which makes caching unusually safe: long TTLs, invalidate only on edit or delete.
+
+### Redirect status
+
+301 (permanent) lets browsers cache the redirect and skip your servers on repeat clicks: lower load, less analytics. 302/307 sends every click through you: accurate analytics, more traffic. Many shorteners use 302 for that reason.
+
+### Analytics without slowing redirects
+
+Emit a click event (code, timestamp, referrer, country, user agent) to a queue after sending the redirect, aggregate in a stream processor into per-link counters, and store raw events in cheap columnar storage for later queries.
+
+### Abuse and lifecycle
+
+Scan submitted URLs against malware and phishing blocklists, rate-limit creation per user and IP, support takedowns, and expire links with an `expires_at` column checked on read plus a background cleanup job. Custom aliases need a unique constraint and a reserved-word list (`/admin`, `/api`).
+

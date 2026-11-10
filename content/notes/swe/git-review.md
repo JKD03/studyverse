@@ -193,6 +193,51 @@ Never commit passwords, API keys or `.env` files; add them to `.gitignore`. If a
 - **Signed commits** prove who made them; protected branches require reviews and passing CI before merging.
 - **Monorepos** keep many projects in one repository, with tooling (code owners, sparse checkout, build caching) to keep it fast.
 
+## In depth: history you can trust and reviews that matter
+
+### How git stores things
+
+Commits are snapshots (trees of blobs) with parent pointers and metadata, identified by hashes; branches and tags are just names pointing at commits. That's why rebasing "rewrites history": it creates new commits with new hashes. `git reflog` records where HEAD has been, so almost nothing is truly lost locally.
+
+### Everyday power tools
+
+```bash
+git switch -c feature/invoice-pdf      # new branch
+git add -p                             # stage hunks selectively
+git commit --fixup <sha>               # mark a fix for an earlier commit
+git rebase -i --autosquash main        # fold fixups in before review (local branches only)
+git push --force-with-lease            # safe force push of your own branch
+git log --oneline --graph --decorate --all
+git blame -w -C path/to/file           # ignore whitespace, follow moved code
+git worktree add ../hotfix main        # second checkout without stashing
+```
+
+### Merge strategies
+
+- **Merge commits** preserve exact history, including branch structure.
+- **Squash merges** give one commit per PR on main: clean and easy to revert.
+- **Rebase merges** keep individual commits linear.
+
+Teams choose one for consistency. Never rewrite branches others have pulled.
+
+### Writing a good PR
+
+Small and focused (a few hundred lines at most), a description with *why*, *what* and *how it was tested*, screenshots for UI, and notes on risky areas. Separate refactoring from behaviour changes. Use draft PRs for early feedback.
+
+### Reviewing well
+
+1. Understand the goal from the description.
+2. Check design and correctness first: edge cases, error handling, concurrency, security, data migrations, backward compatibility.
+3. Check tests: do they cover the change and would they fail without it?
+4. Then readability; leave formatting to automated tools.
+5. Label comments by severity ("blocking", "suggestion", "nit") and explain reasons.
+
+Review within a working day, approve when the change improves the codebase even if it isn't how you'd write it, and pair on large disagreements instead of long comment threads.
+
+### Branching models
+
+Trunk-based development (short-lived branches, frequent merges, feature flags) supports continuous delivery. GitFlow-style long-lived release branches suit products shipped in versions with long support windows.
+
 ## Common mistakes
 
 - Giant PRs mixing refactors, formatting and features.

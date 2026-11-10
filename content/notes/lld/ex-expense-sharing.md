@@ -231,6 +231,49 @@ Rounding policy, currency conversion, concurrency when two expenses update the s
 - **Currencies**: store the original currency on each expense; convert at a recorded rate when showing a combined balance, never mutate history.
 - **Concurrency**: two expenses added at once both update the same pair's balance; use a lock per group, a database transaction, or derive balances from the ledger instead of mutating them.
 
+## In depth: an expense-sharing app walkthrough
+
+### Model
+
+`User`, `Group`, `Expense(payer, amount, splits, currency, created_at)`, `Split(user, amount)`, `Settlement(from, to, amount)`. Store money as **integer minor units** (cents) or decimals, never floats.
+
+### Splits as strategies
+
+```python
+class EqualSplit:
+    def split(self, amount, users):
+        base, rem = divmod(amount, len(users))
+        # deterministic remainder: the first `rem` users pay one extra cent
+        return {u: base + (1 if i < rem else 0) for i, u in enumerate(users)}
+
+class PercentSplit:
+    def __init__(self, percents):
+        if sum(percents.values()) != 100:
+            raise ValueError("percentages must sum to 100")
+        self.percents = percents
+
+    def split(self, amount, users):
+        shares = {u: amount * self.percents[u] // 100 for u in users}
+        leftover = amount - sum(shares.values())
+        for u in users[:leftover]:
+            shares[u] += 1
+        return shares
+```
+
+Every strategy must return shares that sum exactly to the total; test the remainders.
+
+### Balances
+
+Keep a net balance per user (or per pair) updated in the same transaction as each expense, and keep the immutable expense log as the source of truth so balances can be recomputed and audited. Editing an expense applies the reverse of the old splits and the new splits atomically.
+
+### Simplifying debts
+
+Compute each user's net balance, then repeatedly match the largest creditor with the largest debtor (two heaps), transferring the smaller of the two amounts. This produces at most n − 1 transfers. The true minimum number of transfers is NP-hard in general (it's a subset-partition problem: Optimal Account Balancing on LeetCode uses backtracking for small n), so the greedy result is a good practical answer.
+
+### Other details
+
+Multiple currencies (store currency per expense and the rate used at settlement), groups vs one-to-one expenses, notifications when you're added to an expense (observer/events), and concurrency (two members adding expenses at once must not lose balance updates).
+
 ## Common mistakes
 
 - Floats for money.

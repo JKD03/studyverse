@@ -238,6 +238,70 @@ Atomic spot assignment, clock injection for fees, how to persist state (DB with 
 
 With persistence: a `parking_sessions(spot_id, vehicle_plate, entry_time, exit_time)` table with a unique index on `spot_id WHERE exit_time IS NULL` makes the database enforce "one active vehicle per spot", even across many gate servers. Lost tickets: look up the active session by plate. Gate hardware failures: the gate retries with the same request id, so a retry can't create a second ticket.
 
+## In depth: a parking lot design walkthrough
+
+### Requirements to confirm
+
+Multiple levels and entry/exit gates; spot types (motorcycle, compact, large, EV, accessible); which vehicles fit which spots; tickets with entry time; fees by duration with configurable rules; payment; a display of free spots per level and type. Out of scope unless asked: reservations, valet, licence-plate recognition.
+
+### Core model
+
+```python
+from enum import Enum
+import itertools, threading, time
+
+class VehicleType(Enum):
+    MOTORCYCLE = 1
+    CAR = 2
+    TRUCK = 3
+
+class SpotType(Enum):
+    SMALL = 1
+    COMPACT = 2
+    LARGE = 3
+
+FITS = {VehicleType.MOTORCYCLE: [SpotType.SMALL, SpotType.COMPACT, SpotType.LARGE],
+        VehicleType.CAR: [SpotType.COMPACT, SpotType.LARGE],
+        VehicleType.TRUCK: [SpotType.LARGE]}
+
+class ParkingLot:
+    def __init__(self, spots, pricing):
+        self._free = {t: [s for s in spots if s.type == t] for t in SpotType}
+        self._tickets = {}
+        self._ids = itertools.count(1)
+        self._pricing = pricing
+        self._lock = threading.Lock()
+
+    def park(self, vehicle):
+        with self._lock:
+            for spot_type in FITS[vehicle.type]:       # smallest fitting spot first
+                if self._free[spot_type]:
+                    spot = self._free[spot_type].pop()
+                    ticket_id = next(self._ids)
+                    self._tickets[ticket_id] = (spot, vehicle, time.time())
+                    return ticket_id
+        raise RuntimeError("lot full for this vehicle type")
+
+    def leave(self, ticket_id):
+        with self._lock:
+            spot, vehicle, entered = self._tickets.pop(ticket_id)
+            self._free[spot.type].append(spot)
+        return self._pricing.fee(vehicle, entered, time.time())
+```
+
+### Design choices to explain
+
+- **Fit rules in one table** rather than scattered `if`s; adding a vehicle type edits one place.
+- **Free-spot pools per type** make allocation O(1); a min-heap keyed by distance to the entrance supports "nearest spot".
+- **Pricing as a strategy** (hourly, flat-then-hourly, weekend, EV surcharge as a decorator).
+- **Thread safety**: allocation and release are atomic; multiple gates can call `park` concurrently. Per-level locks reduce contention.
+- **Observer** for displays: levels publish counts when spots change.
+- **Payment** behind an interface, so cash, card and app payments are separate implementations.
+
+### Edge cases
+
+Lost tickets (charge a policy fee, look up by plate), a vehicle leaving without paying, a spot out of service, a full lot (reject at the gate before the barrier opens), and clock changes (store UTC timestamps and use a monotonic clock for durations).
+
 ## Common mistakes
 
 - A `Car`/`Truck`/`Motorbike` class hierarchy with no behaviour differences.

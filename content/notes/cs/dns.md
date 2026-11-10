@@ -142,6 +142,32 @@ Other tools: `nslookup` (everywhere, including Windows), `host`, and online "DNS
 - **Split-horizon DNS** returns different answers inside and outside a network (internal IPs to employees, public IPs to everyone else).
 - **Zone transfers** (AXFR/IXFR) replicate a zone from primary to secondary authoritative servers; leave them restricted.
 
+## In depth: resolution, caching and operations
+
+### The resolution chain
+
+Stub resolver (your OS) → recursive resolver (ISP, 8.8.8.8, 1.1.1.1, or your VPC resolver) → root servers → TLD servers (`.com`) → authoritative servers for the domain. Every answer is cached for its TTL at each level, so most lookups are answered from cache in a millisecond. `dig +trace example.com` walks the chain yourself.
+
+### Records you'll configure
+
+A/AAAA (addresses), CNAME (alias; not allowed at the zone apex, so providers offer ALIAS/ANAME), MX (mail), TXT (SPF, DKIM, DMARC, domain verification), NS (delegation), SOA (zone metadata and negative-caching TTL), SRV (service host and port), CAA (which CAs may issue certificates), and PTR (reverse DNS, important for mail servers).
+
+### TTL strategy
+
+Long TTLs (hours) reduce load and latency but make changes slow to propagate. Before a migration, lower the TTL to 60–300 seconds a day ahead (wait for the old TTL to expire), switch, verify, then raise it again. Negative answers (NXDOMAIN) are cached too, using the SOA's minimum TTL.
+
+### DNS as a traffic tool
+
+Weighted records for gradual migrations, latency- or geo-based routing to the nearest region, and health-checked failover records. Because clients and resolvers cache answers (and some ignore TTLs), DNS failover takes minutes; use anycast or load balancers for faster failover.
+
+### Security
+
+DNSSEC signs records so resolvers can verify them (protecting against cache poisoning); DNS over HTTPS/TLS encrypts queries from clients to resolvers. Protect your registrar account with MFA and registry locks: domain hijacking through registrar compromise is a common real attack.
+
+### Debugging checklist
+
+`dig @8.8.8.8 example.com A` vs `dig @your-authoritative-server …` to separate caching from configuration; check NS delegation at the registrar matches your DNS provider; check for a stale local cache or `/etc/hosts` override; inside Kubernetes, check `ndots` and search domains, which multiply lookups.
+
 ## Common mistakes
 
 - Changing a record without lowering the TTL first, then waiting a day for the change to take effect.

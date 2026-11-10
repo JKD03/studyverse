@@ -222,6 +222,63 @@ If moving a pointer doesn't monotonically change the quantity (e.g., subarray su
 - **Sliding window is a special case** of same-direction pointers where you track an aggregate (sum, counts) of everything between them. See the next topic.
 - **Linked lists** have their own two-pointer forms (fast/slow for cycles and middles, a gap of k for "kth from the end").
 
+## In depth: why two pointers are correct
+
+### The elimination argument
+
+For Two Sum II on a sorted array, with `l` at the start and `r` at the end:
+
+- If `a[l] + a[r] > target`, then `a[r]` plus *anything* at index ≥ l is too big, so index r can never be part of an answer: drop it (`r −= 1`).
+- If the sum is too small, `a[l]` plus anything at index ≤ r is too small: drop l.
+
+Each step discards one index that provably can't be in a solution, so after at most n steps you've either found the pair or proven none exists. Container With Most Water uses the same argument: moving the taller wall inward can only shrink the width without raising the limiting height, so always move the shorter one.
+
+### Three shapes
+
+1. **Opposite ends, moving inward**: pair sums, palindromes, container, trapping rain water.
+2. **Same direction, fast and slow**: in-place filtering, merging, dedupe.
+3. **One pointer per array**: merging sorted lists, intersection of sorted arrays, is-subsequence.
+
+### k-Sum
+
+Sort once, then fix the first k − 2 elements with loops and finish with a two-pointer scan: 3Sum is O(n²), 4Sum O(n³). Skipping duplicates at every level is what makes the output unique:
+
+```python
+def three_sum(a):
+    a.sort()
+    out = []
+    for i in range(len(a) - 2):
+        if i and a[i] == a[i - 1]:
+            continue                      # same first value → same triples
+        l, r = i + 1, len(a) - 1
+        while l < r:
+            s = a[i] + a[l] + a[r]
+            if s < 0:
+                l += 1
+            elif s > 0:
+                r -= 1
+            else:
+                out.append([a[i], a[l], a[r]])
+                l += 1
+                while l < r and a[l] == a[l - 1]:
+                    l += 1
+    return out
+```
+
+An early exit (`if a[i] > 0: break`) is a cheap constant-factor win.
+
+### Dutch national flag
+
+Sort Colors partitions into three regions with three pointers: `low` (end of 0s), `mid` (current), `high` (start of 2s). Swapping a 2 to `high` doesn't advance `mid`, because the swapped-in value hasn't been examined yet. The same idea gives three-way quicksort partitioning.
+
+### When two pointers don't apply
+
+They need a **monotonic** relationship: moving a pointer must change the quantity in a predictable direction. With negative numbers, "subarray sum equals k" breaks that, so you need prefix sums + hashing instead.
+
+### Problem ladder
+
+Foundation: Valid Palindrome, Two Sum II, Squares of a Sorted Array, Move Zeroes. Core: 3Sum, Container With Most Water, Sort Colors, Remove Duplicates from Sorted Array II, Boats to Save People. Advanced: 4Sum, 3Sum Closest, Trapping Rain Water, Minimum Window Subsequence-style merges, Number of Subsequences That Satisfy the Given Sum Condition.
+
 ## Common mistakes
 
 - Forgetting to sort first (or sorting when indices must be preserved).

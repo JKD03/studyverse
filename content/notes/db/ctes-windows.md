@@ -219,6 +219,68 @@ The pattern "flag the start of each group with `LAG`, then a running `SUM` of th
 - Several windows with the same `OVER (…)` share one sort; define it once with `WINDOW w AS (…)` and use `OVER w`.
 - Recursive CTEs over big graphs can explode; add depth limits.
 
+## In depth: window functions as a problem-solving tool
+
+### Anatomy
+
+`fn(...) OVER (PARTITION BY a ORDER BY b ROWS BETWEEN x AND y)`: partition into groups, order within each group, and optionally restrict the frame of rows the function sees. Unlike `GROUP BY`, every row stays.
+
+### Patterns you'll use repeatedly
+
+```sql
+-- top N per group
+SELECT * FROM (
+  SELECT e.*, DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rnk
+  FROM employees e
+) ranked
+WHERE rnk <= 3;
+
+-- running total and 7-day moving average
+SELECT day,
+       SUM(amount) OVER (ORDER BY day) AS running_total,
+       AVG(amount) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS avg_7d
+FROM daily_sales;
+
+-- change since the previous row
+SELECT day, price, price - LAG(price) OVER (PARTITION BY item ORDER BY day) AS delta
+FROM prices;
+
+-- gaps and islands: consecutive login streaks
+WITH numbered AS (
+  SELECT user_id, login_date,
+         login_date - (ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date))::int AS grp
+  FROM (SELECT DISTINCT user_id, login_date FROM logins) d
+)
+SELECT user_id, MIN(login_date) AS start_day, MAX(login_date) AS end_day, COUNT(*) AS days
+FROM numbered
+GROUP BY user_id, grp;
+```
+
+In the islands query, consecutive dates minus their row number give a constant, so each streak shares a group key.
+
+### Frames, carefully
+
+With `ORDER BY` and no explicit frame, the default is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, which includes **all ties** of the current row's value. `ROWS` counts physical rows. `LAST_VALUE` with the default frame returns the current row, a common surprise; use `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`.
+
+### Recursive CTEs
+
+An anchor query plus a recursive part joined to the CTE itself, combined with `UNION ALL`, until no new rows appear. Use them for org charts, category trees, bill of materials and graph reachability; guard against cycles with a depth limit or a visited path array.
+
+```sql
+WITH RECURSIVE chain AS (
+  SELECT id, manager_id, name, 1 AS depth FROM employees WHERE id = :start
+  UNION ALL
+  SELECT e.id, e.manager_id, e.name, c.depth + 1
+  FROM employees e JOIN chain c ON e.id = c.manager_id
+  WHERE c.depth < 20
+)
+SELECT * FROM chain;
+```
+
+### Practice
+
+LeetCode SQL: Rank Scores, Consecutive Numbers, Department Top Three Salaries, Last Person to Fit in the Bus (running sum), Restaurant Growth (moving average), Game Play Analysis III, Human Traffic of Stadium (islands), Find the Start and End Number of Continuous Ranges, Exchange Seats, Movie Rating.
+
 ## Common mistakes
 
 - Filtering on a window result in the same `WHERE`.

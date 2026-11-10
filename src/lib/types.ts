@@ -105,6 +105,8 @@ export interface Resource {
 export interface Problem {
   id: string;
   title: string;
+  /** Where the statement lives: "leetcode", "gfg" or "dsamaster". */
+  platform: string;
   url: string;
   difficulty: Difficulty;
   pattern: string;

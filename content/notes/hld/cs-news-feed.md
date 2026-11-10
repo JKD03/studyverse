@@ -139,3 +139,35 @@ Write amplification vs. read latency; freshness vs. cost; chronological vs. rank
 - Feeds store ids; hydrate in batches from caches.
 - Cursor pagination by score.
 - Inactive users, deletes, blocks and cache rebuilds handled.
+
+## In depth: fan-out, ranking and freshness
+
+### Fan-out strategies in numbers
+
+Suppose the average user has 200 followers and posts once a day, but some accounts have 50 million followers.
+
+- **Push (fan-out on write)**: each post writes 200 feed entries on average. Reads are a single list fetch. A celebrity post means 50 M writes, which takes minutes and floods storage.
+- **Pull (fan-out on read)**: reading the feed merges recent posts from every followed account (hundreds of queries). Writes are free; reads are expensive.
+- **Hybrid**: push for normal accounts; for accounts above a follower threshold, skip fan-out and merge their recent posts at read time. Also skip fan-out to inactive users and build their feeds when they return.
+
+### Feed storage
+
+Store per-user feeds as capped lists of post IDs (e.g. 500 most recent) in Redis sorted sets or a wide-column store. Hydrate post bodies, authors and counters from separate caches in batch. Deleted or hidden posts are filtered at hydration time.
+
+### Ranking pipeline
+
+1. **Candidate generation**: pushed IDs + pulled celebrity posts + recommendations (a few thousand).
+2. **Filtering**: blocked users, seen posts, policy violations.
+3. **Scoring**: a lightweight model first, then a heavier model on the top few hundred, using features such as affinity with the author, recency, engagement velocity and content type.
+4. **Diversity and business rules**: don't show five posts from one author in a row; insert ads.
+
+Precompute features offline where possible and keep the online path under its latency budget (e.g. 200 ms p99).
+
+### Pagination and freshness
+
+Rank a page set once and paginate it with a cursor so users don't see duplicates or jumps; re-rank on pull-to-refresh. A "new posts" banner polls a cheap count instead of refetching the feed.
+
+### Counters
+
+Like and view counts are high-write, low-precision data: increment sharded counters or buffer increments in memory and flush periodically. Show approximate numbers ("1.2 M").
+

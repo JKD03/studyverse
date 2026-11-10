@@ -181,6 +181,59 @@ On multicore CPUs, a write by one thread isn't necessarily visible to another im
 | Hand work between threads | a blocking queue |
 | Wait for N tasks to finish | latch / barrier / `join` |
 
+## In depth: building correct synchronisation
+
+### From hardware up
+
+Atomic instructions (compare-and-swap, fetch-and-add, load-linked/store-conditional) plus **memory barriers** are the foundation. Mutexes are built from an atomic flag plus a way to sleep: Linux **futexes** stay entirely in user space when uncontended and only enter the kernel to sleep or wake waiters.
+
+### Condition variables, the right way
+
+A condition variable lets a thread sleep until a predicate *might* be true. Always wait in a loop (spurious wakeups, and another thread may have consumed the item first), and change the predicate while holding the lock:
+
+```python
+import threading
+from collections import deque
+
+class BoundedQueue:
+    def __init__(self, capacity):
+        self.items, self.capacity = deque(), capacity
+        self.lock = threading.Lock()
+        self.not_empty = threading.Condition(self.lock)
+        self.not_full = threading.Condition(self.lock)
+
+    def put(self, x):
+        with self.not_full:
+            while len(self.items) >= self.capacity:
+                self.not_full.wait()
+            self.items.append(x)
+            self.not_empty.notify()
+
+    def get(self):
+        with self.not_empty:
+            while not self.items:
+                self.not_empty.wait()
+            x = self.items.popleft()
+            self.not_full.notify()
+            return x
+```
+
+### Semaphores
+
+A counting semaphore limits concurrent access to N (connection slots, rate limits); a binary semaphore can signal between threads (unlike a mutex, any thread may release it). Classic exercises: ordering threads (Print in Order), alternating output (Print FooBar Alternately), and building H₂O molecules with barriers.
+
+### Readers–writers
+
+Shared/exclusive locks let many readers proceed together. Reader-preferring locks can starve writers; writer-preferring ones block new readers once a writer waits. Copy-on-write snapshots and RCU (read-copy-update, used in the Linux kernel) make reads lock-free by publishing new versions atomically.
+
+### Lock-free structures
+
+Built on CAS loops: read the current value, compute the new one, CAS; retry on failure. They avoid blocking but face the **ABA problem** (fix with version tags) and memory reclamation challenges (hazard pointers, epoch-based reclamation). Use well-tested library implementations (`ConcurrentLinkedQueue`, `AtomicLong`, Go channels) rather than writing your own.
+
+### Memory models
+
+Without synchronisation, compilers and CPUs reorder reads and writes, and other threads may see stale values. Language memory models (Java's happens-before, C++ `std::atomic` orderings) define when writes become visible: unlocking a mutex happens-before the next lock of it; a `volatile`/atomic write happens-before subsequent reads of it.
+
 ## Common mistakes
 
 - Waiting on a condition with `if` instead of `while`.

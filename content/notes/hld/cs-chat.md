@@ -146,3 +146,36 @@ Persist-before-ack (durability) vs. latency; push presence vs. polling; storing 
 - Data model partitioned by conversation, sorted by time-ordered id.
 - Reconnect sync by cursor, so real-time push can fail safely.
 - Presence and receipts as cheap, throttled, cursor-based state.
+
+## In depth: delivery guarantees and fan-out
+
+### Connection layer
+
+Clients hold a WebSocket (or MQTT on mobile) to a **gateway** fleet. A session registry (Redis, or a consistent-hash ring) maps `user_id → gateway`. Gateways are stateless apart from their open sockets, so deploys must drain gradually and clients must reconnect with jittered backoff to avoid a reconnect storm.
+
+### Message flow with guarantees
+
+1. Client sends `{client_msg_id, conversation_id, body}`.
+2. The chat service dedupes on `client_msg_id`, assigns a per-conversation **sequence number**, and writes the message durably.
+3. Only then it acks the sender ("sent").
+4. It publishes to the recipients' gateways (via pub/sub keyed by user or conversation). Online recipients get it immediately; their device acks ("delivered").
+5. Offline recipients get a push notification; on reconnect, each device sends its last sequence number per conversation and syncs the gap.
+
+Per-conversation sequence numbers give ordering and gap detection without global clocks; client message IDs make retries safe.
+
+### Storage
+
+A wide-column table keyed by `conversation_id`, clustered by sequence descending, serves "latest N messages" in one partition read. Very active conversations may need time-bucketed partitions (`conversation_id + month`) so partitions don't grow forever. Media goes to object storage; the message holds a reference.
+
+### Group fan-out
+
+Small groups: fan out on write to each member's inbox. Large groups and channels (thousands of members): store messages once per group and let members read the group stream (fan-out on read), pushing real-time events only to online members. Read receipts in large groups are aggregated or dropped.
+
+### Presence and typing
+
+Presence is heartbeats with TTL keys, published only to contacts who are currently online and subscribed, and rate-limited (people with thousands of contacts would otherwise generate a storm). Typing indicators are ephemeral, never stored, and throttled.
+
+### Multi-device and encryption
+
+Each device has its own sync cursor. With end-to-end encryption (Signal protocol), the server stores only ciphertext per device; search, previews and spam detection move to the client, and adding a new device needs key distribution.
+

@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useDeferredValue, useMemo, useState } from "react";
 import { ExternalLink, Search, SearchX } from "lucide-react";
 import { Badge, Button, DifficultyBadge, EmptyState, cn, inputClass, selectClass } from "@/components/ui/primitives";
+import { platformLabel } from "@/lib/format";
 
 export interface ProblemRow {
-  id: string; title: string; difficulty: "easy" | "medium" | "hard"; pattern: string; minutes: number; url: string;
+  id: string; title: string; difficulty: "easy" | "medium" | "hard"; pattern: string; minutes: number; url: string; platform: string;
   topicId: string; topicTitle: string; trackId: string; set: string; status: "new" | "tried" | "helped" | "solo"; lastAttempt: string | null;
 }
 
@@ -101,7 +102,7 @@ export function ProblemLibrary({ rows, tracks }: { rows: ProblemRow[]; tracks: {
                   <td className="px-3 py-2.5"><DifficultyBadge difficulty={r.difficulty} /></td>
                   <td className="hidden px-3 py-2.5 sm:table-cell"><Badge tone={STATUS[r.status].tone}>{STATUS[r.status].label}</Badge></td>
                   <td className="px-3 py-2.5 text-right">
-                    <a href={r.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${r.title} on LeetCode`} className="inline-flex rounded-full p-1.5 text-secondary-500 hover:bg-secondary-100">
+                    <a href={r.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${r.title} on ${platformLabel(r.platform)}`} className="inline-flex rounded-full p-1.5 text-secondary-500 hover:bg-secondary-100">
                       <ExternalLink className="size-4" />
                     </a>
                   </td>

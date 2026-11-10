@@ -167,6 +167,49 @@ More:
 - **Iterators and generators** (Python `yield`, Java `Iterator`, C++ ranges) let you process sequences lazily without building them in memory.
 - **Standard library source** is readable and instructive: Python's `heapq` and `bisect` are short pure-Python modules.
 
+## In depth: collections and semantics that interviews probe
+
+### Complexity of everyday operations
+
+| Operation | Python | Java |
+| --- | --- | --- |
+| Index / append to dynamic array | `list[i]` O(1), `append` amortised O(1) | `ArrayList.get` O(1), `add` amortised O(1) |
+| Insert/delete at front | `list.insert(0, x)` O(n); use `deque` | `ArrayList.add(0, x)` O(n); use `ArrayDeque` |
+| Membership | `x in list` O(n), `x in set` O(1) avg | `contains` O(n) / `HashSet` O(1) avg |
+| Sorted map ops | no built-in (`bisect`, `sortedcontainers`) | `TreeMap` O(log n) |
+| Heap push/pop | `heapq` O(log n), min-heap | `PriorityQueue` O(log n) |
+| String concat in a loop | O(n²); use `''.join` | O(n²); use `StringBuilder` |
+
+### Hash-based collections
+
+Keys must have consistent equality and hashing, and must not change while stored. Java's `HashMap` resizes at load factor 0.75 and turns long collision chains into trees; iteration order is unspecified (use `LinkedHashMap` for insertion order). Python dicts keep insertion order (3.7+) and randomise string hashes per process.
+
+### Value vs reference semantics
+
+Python and Java pass references by value: mutating an argument's contents is visible to the caller; rebinding the parameter isn't. Copying is shallow by default (`list(a)`, `a.copy()`, `clone()`); nested structures need deep copies. Java primitives are values; boxed types (`Integer`) are objects with `==` comparing identity (with a small cache from −128 to 127).
+
+### Python traps
+
+```python
+def add_item(item, bucket=None):         # not bucket=[]: defaults are evaluated once
+    bucket = [] if bucket is None else bucket
+    bucket.append(item)
+    return bucket
+
+grid = [[0] * 3 for _ in range(3)]       # not [[0] * 3] * 3, which repeats one row object
+funcs = [lambda i=i: i for i in range(3)]  # bind loop variable now, or every lambda sees the last i
+```
+
+Also: `is` vs `==`, integer division `//` rounds toward −∞ (Java's `/` truncates toward zero), and floating point (`0.1 + 0.2 != 0.3`; use `Decimal` or integer cents for money).
+
+### Java traps
+
+Integer overflow is silent (`Math.addExact` throws), `equals` without `hashCode` breaks hash maps, `ConcurrentModificationException` when removing during iteration (use an iterator's `remove` or `removeIf`), and checked exceptions in lambdas.
+
+### Generics and types
+
+Java generics are erased at runtime; Python type hints are checked only by tools (mypy, pyright). Both still pay off: they document intent and catch whole classes of bugs before runtime.
+
 ## Common mistakes
 
 - Hand-writing a heap or sorted map the library already provides.

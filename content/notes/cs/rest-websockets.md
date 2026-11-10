@@ -172,6 +172,40 @@ Create **one client per process** and reuse it; creating a new client per reques
 - **gRPC streaming** (server, client or bidirectional streams over HTTP/2) is the internal-service equivalent of WebSockets.
 - **CRDTs and operational transforms** power collaborative editors on top of WebSockets, merging concurrent edits without conflicts.
 
+## In depth: long-lived connections at scale
+
+### Picking a real-time transport
+
+| Need | Use |
+| --- | --- |
+| Server → client updates only | Server-Sent Events (simple, auto-reconnect, works through HTTP/2) |
+| Bidirectional, low latency | WebSockets |
+| Peer-to-peer media/data | WebRTC |
+| Fallback through restrictive proxies | long polling |
+| Service-to-service streaming | gRPC streams |
+
+### WebSocket lifecycle
+
+An HTTP `GET` with `Upgrade: websocket` gets `101 Switching Protocols`, then both sides exchange frames (text, binary, ping/pong, close). Authenticate during the handshake (cookie or token), and re-check authorisation for each subscription. Use `wss://` always.
+
+### Keeping connections healthy
+
+- Heartbeats (ping/pong every 20–30 s) detect dead peers and keep NAT and proxy mappings open.
+- Load balancers need WebSocket support and idle timeouts longer than your heartbeat interval.
+- Each connection costs memory (buffers, TLS state): budget per server and test with realistic connection counts.
+
+### Scaling out
+
+Connections pin users to a specific server, so a message for user X must reach whichever server holds X's socket. Use a pub/sub backplane (Redis, NATS, Kafka) or a routing registry. Slow consumers need bounded send buffers: drop, coalesce or disconnect clients that can't keep up rather than letting memory grow.
+
+### Reconnects and resume
+
+Clients reconnect with exponential backoff plus jitter (avoid synchronised reconnect storms after a deploy), then resume from the last event ID they saw. SSE has this built in (`Last-Event-ID`); for WebSockets, include sequence numbers in your protocol.
+
+### REST hygiene for the rest of the API
+
+Stateless requests, resource-oriented URLs, correct methods and status codes, pagination, idempotency keys for unsafe retries, and HTTP caching where data allows. Use HTTP/2 connection reuse from clients and pooled connections between services; set connect, read and overall timeouts on every client.
+
 ## Common mistakes
 
 - Keeping server-side session state in memory and then load-balancing without sticky sessions.

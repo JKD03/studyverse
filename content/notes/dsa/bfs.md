@@ -208,6 +208,59 @@ O(V + E) time and O(V) space. For grids, V = rows × cols. State-space BFS costs
 - **Iterative deepening DFS** gets BFS's shortest-path guarantee with DFS's O(depth) memory by running depth-limited DFS with limits 0, 1, 2, …; useful for huge state spaces.
 - **Counting shortest paths**: when you discover v from u at `dist[u] + 1`, add `ways[u]` to `ways[v]`; when you find v again at the same distance, add again.
 
+## In depth: BFS variants
+
+### Correctness in one sentence
+
+BFS pops nodes in non-decreasing distance order, because the queue always holds at most two consecutive distance levels: everything at distance d before anything at d + 1. So the first time a node is reached, it's by a shortest path (in edges).
+
+### Level-by-level processing
+
+Process `len(queue)` items per iteration when you need the level number (minimum steps, rotting oranges minutes, right side view):
+
+```python
+from collections import deque
+
+def shortest_path_grid(grid, start, goal):
+    R, C = len(grid), len(grid[0])
+    q, seen, steps = deque([start]), {start}, 0
+    while q:
+        for _ in range(len(q)):
+            r, c = q.popleft()
+            if (r, c) == goal:
+                return steps
+            for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                if 0 <= nr < R and 0 <= nc < C and grid[nr][nc] == 0 and (nr, nc) not in seen:
+                    seen.add((nr, nc))          # mark on enqueue, not on dequeue
+                    q.append((nr, nc))
+        steps += 1
+    return -1
+```
+
+### Multi-source BFS
+
+Push every source at distance 0. The result is each cell's distance to its *nearest* source, computed in one O(V + E) pass: 01 Matrix, Rotting Oranges, Walls and Gates, As Far from Land as Possible, Map of Highest Peak.
+
+### 0-1 BFS
+
+When edge weights are only 0 or 1, use a deque: push 0-weight neighbours to the front and 1-weight neighbours to the back. It's Dijkstra without the heap: O(V + E). Minimum Cost to Make at Least One Valid Path in a Grid and Minimum Obstacle Removal are this.
+
+### Bidirectional BFS
+
+Search from both ends and stop when the frontiers meet. With branching factor b and distance d, the work drops from about bᵈ to 2·b^(d/2). Always expand the smaller frontier. Word Ladder becomes dramatically faster.
+
+### State-space BFS
+
+Put everything that affects future moves into the state: `(r, c, keys)` for Shortest Path to Get All Keys, `(r, c, eliminations_left)` for Shortest Path in a Grid with Obstacles Elimination, `(node, visited_mask)` for Shortest Path Visiting All Nodes. The visited set is over states, and the state count is your complexity.
+
+### BFS on trees
+
+Level order traversal, zigzag order, right side view, maximum width (track positional indices `2i` and `2i + 1`, normalised per level to avoid huge numbers) and minimum depth (BFS stops at the first leaf, which DFS can't).
+
+### Problem ladder
+
+Core: Binary Tree Level Order Traversal, Rotting Oranges, 01 Matrix, Shortest Path in Binary Matrix, Open the Lock, Nearest Exit from Entrance in Maze, Snakes and Ladders, Minimum Genetic Mutation. Advanced: Word Ladder, Word Ladder II, Shortest Path to Get All Keys, Shortest Path in a Grid with Obstacles Elimination, Bus Routes, Shortest Path Visiting All Nodes, Minimum Cost to Make at Least One Valid Path in a Grid, Sliding Puzzle.
+
 ## Common mistakes
 
 - Marking visited on dequeue → the same node is enqueued many times.

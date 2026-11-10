@@ -6,6 +6,7 @@
  *   npm run seed:check         # validate only
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { assignPools, poolSizes, POOL_MIN } from "../content/pools";
 import path from "node:path";
 import {
   achievements, avatars, challengeTemplates, cosmetics, mockPrompts, problems, trackResources, tracks,
@@ -111,6 +112,8 @@ for (const p of problems) {
   problemSlugs.add(p.slug);
   if (!topicIds.has(p.topic)) fail(`problem ${p.slug} references unknown topic ${p.topic}`);
   if (!/^[a-z0-9-]+$/.test(p.slug)) fail(`bad slug ${p.slug}`);
+  if (p.url && !p.url.startsWith("https://")) fail(`non-https problem url for ${p.slug}`);
+  if (p.platform && p.platform !== "leetcode" && !p.url) fail(`problem ${p.slug} on ${p.platform} needs a url`);
   problemsByTopic.set(p.topic, (problemsByTopic.get(p.topic) ?? 0) + 1);
 }
 
@@ -153,6 +156,10 @@ for (const t of tracks) for (const topic of t.topics) {
 
 for (const t of tracks) for (const topic of t.topics) {
   if (topic.quiz.length < MIN_QUESTIONS) fail(`topic ${topic.id} has ${topic.quiz.length} questions; needs at least ${MIN_QUESTIONS}`);
+  // Quick, topic and mastery tests draw from disjoint pools; each must be bigger than one attempt.
+  const sizes = poolSizes(topic.id, topic.quiz);
+  for (const pool of ["quick", "topic", "mastery"] as const)
+    if (sizes[pool] < POOL_MIN[pool]) fail(`topic ${topic.id}: ${pool} pool has ${sizes[pool]} auto-graded questions; needs ${POOL_MIN[pool]}`);
   topic.quiz.forEach((q, i) => validateQuestion(q, `${topic.id}#${i + 1}`));
   if (!(topic.resources ?? []).length) fail(`topic ${topic.id} has no resources`);
   for (const r of topic.resources ?? []) if (!r.url.startsWith("https://")) fail(`non-https resource in ${topic.id}`);
@@ -225,7 +232,7 @@ sql += `delete from public.learning_resources where id not in (${resRows.map((r)
 sql += upsert("learning_resources", ["id", "topic_id", "track_id", "kind", "title", "url", "instructor", "platform", "language", "description", "playlist_title", "is_primary", "verification_status", "verified_at", "sort_order"], resRows);
 
 sql += upsert("problems", ["id", "title", "platform", "url", "difficulty", "pattern", "tags", "estimated_minutes", "hint", "is_premium"],
-  problems.map((p) => [lit(p.slug), lit(p.title), lit("leetcode"), lit(`https://leetcode.com/problems/${p.slug}/`), `${lit(p.difficulty)}::public.difficulty`,
+  problems.map((p) => [lit(p.slug), lit(p.title), lit(p.platform ?? "leetcode"), lit(p.url ?? `https://leetcode.com/problems/${p.slug}/`), `${lit(p.difficulty)}::public.difficulty`,
     lit(p.pattern), arr([p.pattern, topicTrack.get(p.topic) ?? ""]), lit(p.minutes), lit(p.hint ?? null), lit(!!p.premium)]));
 
 const order = new Map<string, number>();
@@ -240,7 +247,9 @@ const quizRows: unknown[][] = [];
 const keyRows: unknown[][] = [];
 const typeCounts: Record<string, number> = {};
 const diffCounts: Record<string, number> = {};
-for (const t of tracks) for (const topic of t.topics) topic.quiz.forEach((q, i) => {
+for (const t of tracks) for (const topic of t.topics) {
+  const pools = assignPools(topic.id, topic.quiz);
+  topic.quiz.forEach((q, i) => {
   const id = `${topic.id}:q${i + 1}`;
   const type = q.type ?? "single";
   // Legacy single-choice questions: recall is easy, applied kinds are medium.
@@ -261,13 +270,14 @@ for (const t of tracks) for (const topic of t.topics) topic.quiz.forEach((q, i) 
   }
   quizRows.push([lit(id), lit(topic.id), lit(q.kind ?? "concept"), lit(q.q), json(options), lit(i + 1), lit(type), lit(difficulty),
     lit(q.context ?? null), arr(q.concepts ?? []), json(q.hints ?? []), lit(q.minutes ?? DEFAULT_MINUTES[type]),
-    arr(q.related ?? []), lit(q.source ?? null)]);
+    arr(q.related ?? []), lit(q.source ?? null), lit(pools.get(id))]);
   keyRows.push([lit(id), lit(type === "single" ? q.answer : null), lit(q.why), json(answer), json(q.notes ?? []),
     lit(q.model ?? null), json(q.rubric ?? [])]);
-});
+  });
+}
 sql += `delete from public.quiz_questions where topic_id in (${[...topicIds].map(lit).join(", ")}) and id not in (${quizRows.map((r) => r[0]).join(", ")});\n`;
 sql += upsert("quiz_questions", ["id", "topic_id", "kind", "prompt", "options", "sort_order", "qtype", "difficulty", "context",
-  "concepts", "hints", "minutes", "related_topics", "source"], quizRows);
+  "concepts", "hints", "minutes", "related_topics", "source", "pool"], quizRows);
 sql += upsert("quiz_answer_keys", ["question_id", "correct_index", "explanation", "answer", "option_notes", "model_answer", "rubric"],
   keyRows, "question_id");
 

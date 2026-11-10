@@ -156,6 +156,46 @@ That paragraph, with its numbers, is one of the strongest things you can say in 
 - Delete stale docs; wrong documentation is worse than none.
 - Link runbooks from alerts, so they're found exactly when needed.
 
+## In depth: documentation that impresses reviewers
+
+### README structure
+
+1. One-line description and a live demo link or GIF.
+2. Features, written as user outcomes.
+3. Architecture diagram and tech stack with one-line reasons.
+4. Quick start in three commands or fewer.
+5. Configuration (environment variables table).
+6. Testing, linting and deployment commands.
+7. Design decisions and trade-offs (link ADRs).
+8. Known limitations and future work.
+
+### Performance write-ups that are credible
+
+State the scenario, the method and the numbers:
+
+```text
+Scenario: GET /feed?limit=20 for a user following 500 accounts, 2 M posts in the database
+Tool: k6, 50 virtual users, constant 200 req/s for 5 minutes, staging (2 vCPU, 4 GB)
+
+Before: p50 310 ms, p95 820 ms, p99 1.4 s, 0.3% errors (DB connection timeouts)
+Cause:  sequential scan on posts(author_id) + N+1 author lookups (EXPLAIN ANALYZE attached)
+Change: composite index (author_id, created_at DESC), batched author fetch, Redis cache (60 s TTL)
+After:  p50 38 ms, p95 95 ms, p99 160 ms, 0% errors; DB CPU 85% → 22%
+Trade-off: feed may be up to 60 s stale; cache invalidated on new post by followed authors
+```
+
+### API documentation
+
+Generate an OpenAPI spec from code (FastAPI, springdoc, tsoa) and publish Swagger/Redoc. Include authentication instructions, example requests and responses, error codes and rate limits.
+
+### Operational docs
+
+A runbook per known failure ("queue backlog growing", "database CPU high"), a deployment and rollback guide, and an architecture overview for a new contributor. Keep them in the repo so they're reviewed and versioned with the code.
+
+### Writing style
+
+Short sentences, concrete numbers, diagrams (Mermaid renders on GitHub), and honesty about limitations. Reviewers trust a project more when it says what it doesn't do.
+
 ## Common mistakes
 
 - A README that only says how to install dependencies.

@@ -171,4 +171,25 @@ describe("assessments", () => {
     const r = await t.rpc<{ scorePct: number; total: number }>(ana, "submit_quiz", { p_topic: "arrays", p_answers: [0, 1, 0, 0, 0] });
     expect(r).toMatchObject({ scorePct: 100, total: 5 });
   });
+  it("draws quick, topic and mastery tests from disjoint pools with sizes 5, 15 and 20", async () => {
+    const rows: string[] = [];
+    const pools: [string, number][] = [["quick", 7], ["topic", 18], ["mastery", 24]];
+    for (const [pool, n] of pools)
+      for (let i = 0; i < n; i++) rows.push(`('pool-${pool}-${i}', 'arrays', 'Pool question ${pool} ${i}', '["a","b"]', ${100 + rows.length}, 'single', 'medium', '[]', 1, '${pool}')`);
+    await t.db.exec(`insert into public.quiz_questions (id, topic_id, prompt, options, sort_order, qtype, difficulty, hints, minutes, pool) values ${rows.join(",")};
+      insert into public.quiz_answer_keys (question_id, correct_index, explanation, answer, rubric, model_answer)
+      select id, 0, 'a', '{"index":0}', '[]', null from public.quiz_questions where id like 'pool-%';
+      delete from public.quiz_answer_keys where question_id not like 'pool-%' and question_id in (select id from public.quiz_questions where topic_id = 'arrays');
+      delete from public.quiz_questions where topic_id = 'arrays' and id not like 'pool-%';`);
+    const seen = new Map<string, string>();
+    for (const [mode, size] of [["quick", 5], ["topic", 15], ["mastery", 20]] as const) {
+      const a = await t.rpc<Attempt>(ana, "start_assessment", { p_mode: mode, p_topic: "arrays", p_seed: 11 });
+      expect(a.questions).toHaveLength(size);
+      for (const q of a.questions) {
+        expect(q.id.startsWith(`pool-${mode}-`)).toBe(true);
+        expect(seen.has(q.id)).toBe(false);
+        seen.set(q.id, mode);
+      }
+    }
+  });
 });

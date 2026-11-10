@@ -236,6 +236,61 @@ def test_no_spot_is_assigned_twice():
     assert len(assigned) == 10 and len(set(assigned)) == 10
 ```
 
+## In depth: thread-safe designs
+
+### Choose the simplest safe strategy
+
+1. **Don't share**: confine state to one thread, or pass messages through queues.
+2. **Share immutable data**: no synchronisation needed.
+3. **Use thread-safe building blocks**: concurrent maps, atomic counters, blocking queues.
+4. **Lock**: protect compound invariants with a lock, keeping critical sections short.
+
+### Check-then-act races
+
+`if seat not in booked: booked[seat] = user` is two steps; two threads can both pass the check. Make the compound action atomic: a lock around both, a `putIfAbsent`/`setdefault`-style atomic operation, or a database unique constraint.
+
+```python
+import threading
+
+class SeatMap:
+    def __init__(self, seats):
+        self._owner = {s: None for s in seats}
+        self._lock = threading.Lock()
+
+    def book(self, seat, user):
+        with self._lock:                         # check and set as one step
+            if self._owner[seat] is not None:
+                return False
+            self._owner[seat] = user
+            return True
+
+    def book_many(self, seats, user):
+        with self._lock:                         # all-or-nothing for a group
+            if any(self._owner[s] is not None for s in seats):
+                return False
+            for s in seats:
+                self._owner[s] = user
+            return True
+```
+
+For fine-grained locking (one lock per seat), acquire multiple locks in a **fixed global order** (sorted seat IDs) to avoid deadlock.
+
+### Producer–consumer
+
+A bounded `queue.Queue` / `BlockingQueue` decouples producers from consumers and provides backpressure: `put` blocks when full, `get` blocks when empty. Shut down with a poison pill per consumer or a cancellation flag plus timeouts.
+
+### Thread pools and futures
+
+Submit tasks to an executor sized for the workload (CPU-bound: about the number of cores; I/O-bound: more), collect futures, and handle exceptions from each. Never block a pool thread waiting for another task in the same small pool (pool-induced deadlock).
+
+### Common LLD concurrency problems
+
+Print in order, FooBar alternately, H2O, dining philosophers, bounded blocking queue, thread-safe LRU cache, rate limiter, web crawler with a worker pool, ticket booking, bank transfers. Each tests the same ideas: atomic compound operations, ordering with conditions or semaphores, and avoiding deadlock.
+
+### Testing concurrent code
+
+Stress tests with many threads and randomised timing, deterministic schedulers where available, race detectors (Go's `-race`, ThreadSanitizer), and invariants checked at the end (total money conserved, no seat double-booked).
+
 ## Common mistakes
 
 - Making the check thread-safe and the act thread-safe separately, but not the pair.

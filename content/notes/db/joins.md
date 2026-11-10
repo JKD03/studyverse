@@ -208,6 +208,49 @@ You see which one was chosen in `EXPLAIN` output (see Query optimisation). A slo
 - **Join elimination**: some planners drop a join entirely if no columns from that table are used and a foreign key guarantees a match.
 - **Distributed joins**: in sharded databases, joining on the shard key keeps joins local; joining across shards requires shuffling data between nodes, which is why schemas are often designed so the hottest joins are co-located.
 
+## In depth: join semantics and algorithms
+
+### Semantics checklist
+
+- **INNER**: matching pairs only.
+- **LEFT**: every left row; right columns NULL when unmatched. Conditions on the right table belong in `ON`, or they turn it into an inner join.
+- **FULL**: everything from both sides.
+- **CROSS**: every pair; useful to generate combinations (dates × products) before a LEFT JOIN to fill gaps.
+- **SEMI** (`EXISTS`): left rows with at least one match, each once. **ANTI** (`NOT EXISTS`): left rows with none.
+- **LATERAL**: the right side is a subquery that can reference the left row (top-N per group).
+
+```sql
+-- three most recent orders per customer
+SELECT c.id, o.id AS order_id, o.created_at
+FROM customers c
+CROSS JOIN LATERAL (
+  SELECT id, created_at FROM orders
+  WHERE customer_id = c.id
+  ORDER BY created_at DESC
+  LIMIT 3
+) o;
+```
+
+### Fan-out bugs
+
+Joining a parent to two independent child tables multiplies rows (orders × payments × shipments) and inflates `SUM`s. Aggregate each child in a subquery or CTE first, then join the aggregates.
+
+### How databases execute joins
+
+- **Nested loop**: for each outer row, look up matches; fast when the outer side is small and the inner side has an index on the join key.
+- **Hash join**: build a hash table on the smaller input, probe with the larger; best for large unsorted equality joins; needs memory (`work_mem`) or spills to disk.
+- **Merge join**: both inputs sorted on the key (often via indexes), walked together; good for large pre-sorted inputs and some range joins.
+
+The planner chooses by estimated row counts, so bad statistics produce bad join choices. `EXPLAIN ANALYZE` shows estimated vs actual rows per node; large mismatches are the first thing to fix.
+
+### Self joins and inequality joins
+
+Self joins relate rows of the same table (employee → manager, consecutive days: `t1.day = t2.day + 1`). Inequality joins (`t1.start < t2.end AND t2.start < t1.end`) find overlaps but can be expensive; range types with GiST indexes help in Postgres.
+
+### Practice
+
+LeetCode SQL: Combine Two Tables, Employees Earning More Than Their Managers, Customers Who Never Order, Rising Temperature, Average Time of Process per Machine, Students and Examinations (cross join + left join), Managers with at Least 5 Direct Reports, Confirmation Rate, Department Highest Salary, Trips and Users.
+
 ## Common mistakes
 
 - Filtering the right table of a `LEFT JOIN` in `WHERE`.

@@ -179,6 +179,51 @@ More:
 - **Index-only scans** in PostgreSQL also need the *visibility map* to know rows are visible to all transactions; frequent `VACUUM` keeps them effective.
 - **Statistics and the planner**: the planner estimates selectivity from histograms of column values collected by `ANALYZE`. Correlated columns (city and postcode) can fool it; extended statistics help.
 
+## In depth: B-trees, composite indexes and plans
+
+### What a B-tree index stores
+
+Sorted keys with pointers to rows (heap TIDs in Postgres; the primary key in InnoDB secondary indexes, since InnoDB tables are clustered by primary key). Lookups, range scans and ordered output all walk the sorted structure in O(log n) plus the matching rows.
+
+### Composite index rules
+
+For `INDEX (a, b, c)`:
+
+- Usable for `a = ?`, `a = ? AND b = ?`, `a = ? AND b > ?`, `a = ? ORDER BY b`.
+- Not (efficiently) usable for `b = ?` alone; the leading column must be constrained (some engines have skip scans).
+- Put **equality columns first, then the range or sort column**. A range on b stops c from being used for seeking.
+
+```sql
+-- serves: WHERE user_id = ? AND status = 'open' ORDER BY created_at DESC LIMIT 20
+CREATE INDEX orders_user_status_created ON orders (user_id, status, created_at DESC);
+
+-- covering: answer from the index alone (index-only scan)
+CREATE INDEX orders_user_created_inc ON orders (user_id, created_at) INCLUDE (total_cents);
+
+-- partial: index only the rows queries care about
+CREATE INDEX jobs_pending ON jobs (run_at) WHERE status = 'pending';
+
+-- expression: make case-insensitive lookups indexable
+CREATE INDEX users_email_lower ON users (lower(email));
+```
+
+### Other index types (Postgres)
+
+GIN for `jsonb` containment, arrays and full-text search; GiST for ranges, geometry and nearest-neighbour; BRIN for huge, naturally ordered tables (time-series), storing min/max per block range in a tiny index; hash indexes for pure equality.
+
+### Reading a plan
+
+`EXPLAIN (ANALYZE, BUFFERS)` shows each node with estimated and actual rows, loops, time and buffer reads. Look for:
+
+- **Seq Scan** on a large table with a selective filter (missing index or non-sargable predicate).
+- **Rows estimate far from actual** (stale statistics, correlated columns: run `ANALYZE`, add extended statistics).
+- **Sort** or **Hash** spilling to disk (raise `work_mem` for that query, or add an index that provides order).
+- **Nested Loop** with many outer rows (should probably be a hash join).
+
+### Costs of indexes
+
+Every index slows writes, uses memory and disk, and adds WAL. Drop unused ones (`pg_stat_user_indexes.idx_scan = 0`), avoid duplicates (an index on `(a)` is redundant with `(a, b)` for most queries), and create indexes on live tables with `CREATE INDEX CONCURRENTLY`.
+
 ## Common mistakes
 
 - Indexing every column "just in case".

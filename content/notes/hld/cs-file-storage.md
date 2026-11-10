@@ -136,3 +136,35 @@ Chunk size (dedupe granularity vs. metadata overhead), conflict copies vs. mergi
 - A per-user change log with device cursors for sync.
 - Optimistic concurrency with conflicted copies.
 - Durability through replication/erasure coding, versioning and careful garbage collection.
+
+## In depth: chunking, sync and durability
+
+### Chunking
+
+Split files into chunks (fixed 4 MB, or **content-defined chunking** using a rolling hash so inserting bytes near the start only changes nearby chunks). Each chunk is named by its SHA-256 hash:
+
+- **Deduplication**: an identical chunk is stored once, across files and users.
+- **Resumable uploads**: the client asks which chunks the server lacks and uploads only those.
+- **Delta sync**: editing a large file re-uploads only changed chunks.
+
+A file version is just an ordered list of chunk hashes in the metadata database.
+
+### Metadata service
+
+Stores the namespace tree (folders, files, versions, permissions) and is the real bottleneck: millions of small, strongly consistent operations. Shard it by user or namespace ID, keep each user's tree on one shard, and give every change a monotonically increasing journal ID per namespace so clients can ask "what changed since journal 18 442?".
+
+### Sync protocol
+
+1. Device A uploads missing chunks, then commits the new file version (with the version it was based on).
+2. If the base version is stale, the commit is rejected as a conflict and the client saves a "conflicted copy".
+3. The notification service pushes "namespace changed" to other devices (long poll or WebSocket).
+4. Device B fetches the journal entries since its cursor and downloads missing chunks.
+
+### Durability and cost
+
+Object stores achieve 11 nines through replication or **erasure coding** (e.g. 10 data + 4 parity fragments spread across failure domains: survives any 4 losses at 1.4× overhead instead of 3×). Lifecycle policies move cold data to cheaper tiers. Deleted chunks are garbage-collected by reference counting or mark-and-sweep, after a grace period that supports undelete.
+
+### Sharing and security
+
+Permissions live in metadata and are checked on every access. Downloads use short-lived presigned URLs or a CDN with signed URLs, so file bytes never pass through app servers. Per-user encryption keys enable crypto-shredding but prevent cross-user deduplication; decide which matters more.
+

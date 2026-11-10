@@ -204,6 +204,50 @@ parking/
 tests/         core logic + one edge case each
 ```
 
+## In depth: readable, robust, extensible code
+
+### Functions
+
+- Do one thing at one level of abstraction; extract the rest into named helpers.
+- Prefer few parameters; group related ones into a value object.
+- Avoid flag arguments (`render(True)`); write two functions.
+- Return early on invalid input (guard clauses) to keep the happy path unindented.
+- Command–query separation: a function either changes state or returns information, not both.
+
+### Errors
+
+- Validate at the boundary and fail fast with a clear message; inside the domain, assume valid data.
+- Raise specific exceptions (`InsufficientFunds`, `SeatAlreadyBooked`), not generic ones.
+- Never swallow exceptions; if you catch, either recover, translate with context, or re-raise.
+- Clean up resources with `with` / try-with-resources / `defer`.
+- Make illegal states unrepresentable with types (an `Email` value object can't hold an invalid string).
+
+```python
+class SeatUnavailable(Exception):
+    def __init__(self, show_id, seat):
+        super().__init__(f"seat {seat} for show {show_id} is already booked")
+        self.show_id, self.seat = show_id, seat
+
+def book(show, seat, user):
+    if seat not in show.seats:
+        raise ValueError(f"unknown seat {seat}")
+    if show.booked.get(seat):
+        raise SeatUnavailable(show.id, seat)
+    show.booked[seat] = user
+```
+
+### Naming
+
+Names should reveal intent and use the domain's language (`overdue_loans`, not `list2`). Booleans read as predicates (`is_active`, `has_expired`). Avoid abbreviations except universal ones (`id`, `url`).
+
+### Extensibility without speculation
+
+Make the code easy to change where change is likely and simple everywhere else. Put variation behind interfaces (strategy, plugins, configuration) when a second case is real or clearly coming. YAGNI and the rule of three keep you from building frameworks for one use.
+
+### Smells to fix in review
+
+Long functions, large classes, duplicated logic that drifts apart, primitive obsession, feature envy (a method using another class's data more than its own), shotgun surgery (one change touches many files), long parameter lists, comments explaining confusing code instead of fixing it, and dead code.
+
 ## Common mistakes
 
 - Clever one-liners that save a line and cost a minute of reading.

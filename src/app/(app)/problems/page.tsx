@@ -23,7 +23,7 @@ export default async function ProblemsPage() {
     const topic = cur.topicById.get(topicId);
     const link = cur.problemsByTopic[topicId]?.find((l) => l.problem_id === p.id);
     return {
-      id: p.id, title: p.title, difficulty: p.difficulty, pattern: p.pattern, minutes: p.estimated_minutes, url: p.url,
+      id: p.id, title: p.title, difficulty: p.difficulty, pattern: p.pattern, minutes: p.estimated_minutes, url: p.url, platform: p.platform,
       topicId, topicTitle: topic?.title ?? "", trackId: topic?.track_id ?? "", set: link?.problem_set ?? "core",
       status: status.get(p.id) ?? "new", lastAttempt: lastAt.get(p.id) ?? null,
     };
@@ -35,8 +35,8 @@ export default async function ProblemsPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Practice" title="LeetCode problem library"
-        subtitle={`${rows.length} curated problems. Statements and submissions live on LeetCode; log your attempts here (Studyverse doesn't sync with LeetCode automatically).`} />
+      <PageHeader eyebrow="Practice" title="Problem library"
+        subtitle={`${rows.length} curated problems. Statements and submissions live on LeetCode, GeeksforGeeks or DSAMaster; log your attempts here (Studyverse doesn't sync with them automatically).`} />
       <ProblemLibrary rows={rows} tracks={cur.tracks.map((t) => ({ id: t.id, title: t.title }))} />
     </>
   );

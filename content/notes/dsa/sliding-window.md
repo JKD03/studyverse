@@ -231,6 +231,53 @@ Each index enters once and leaves once: **O(n)** time. State is O(1) for fixed a
 - **"Shrinkable" vs "non-shrinkable" windows.** For longest-window problems, you can replace the `while` with an `if`: the window never shrinks, it only slides once it reaches the best length so far. Longest Repeating Character Replacement relies on this, which is why a stale `maxFreq` is harmless.
 - **Two windows at once.** Some problems compare a window in each of two strings or use the "at most" trick twice; keep each window's state separate.
 
+## In depth: the two window templates and their invariants
+
+### Variable window: shrink while invalid
+
+Use this for "longest window satisfying X". Grow `right` every step; while the window breaks the rule, shrink from `left`; then the window is valid and you record its length.
+
+```python
+def longest_with_at_most_k_distinct(s, k):
+    count, left, best = {}, 0, 0
+    for right, ch in enumerate(s):
+        count[ch] = count.get(ch, 0) + 1
+        while len(count) > k:                 # invariant broken → shrink
+            out = s[left]
+            count[out] -= 1
+            if count[out] == 0:
+                del count[out]
+            left += 1
+        best = max(best, right - left + 1)    # window is valid here
+    return best
+```
+
+For "shortest window satisfying X" the loop flips: grow until valid, then shrink *while still valid*, recording the length inside the inner loop (Minimum Window Substring, Minimum Size Subarray Sum).
+
+### Fixed window
+
+Add the incoming element, remove the outgoing one once the window reaches size k, and evaluate. Find All Anagrams and Permutation in String compare two 26-slot counts, or better, track how many letters currently match so each step is O(1).
+
+### Exactly k = at most k − at most (k − 1)
+
+"Count subarrays with exactly k distinct values" is hard to do with one window because shrinking doesn't keep the count monotonic. But counting "at most k" is easy (every valid window ending at `right` contributes `right − left + 1` subarrays), and exactly-k is the difference of two at-most counts. Subarrays with K Different Integers and Count Number of Nice Subarrays use this.
+
+### Why it's O(n)
+
+Each index enters the window once (via `right`) and leaves at most once (via `left`), so the inner while loop runs at most n times *in total*, even though it's nested.
+
+### When a window fails
+
+The window needs monotonicity: extending must never make an invalid window valid again by shrinking *more*. With negative numbers in a sum problem this breaks; use prefix sums with a hash map, or a monotonic deque over prefix sums (Shortest Subarray with Sum at Least K).
+
+### Character replacement trick
+
+In Longest Repeating Character Replacement, the window is valid if `length − maxFreq ≤ k`. You never need to *decrease* `maxFreq` when shrinking: the answer only improves when a larger `maxFreq` appears, so a stale value just stops the window from growing, which is safe.
+
+### Problem ladder
+
+Foundation: Maximum Average Subarray I, Contains Duplicate II. Core: Longest Substring Without Repeating Characters, Permutation in String, Find All Anagrams, Longest Repeating Character Replacement, Minimum Size Subarray Sum, Fruit Into Baskets, Max Consecutive Ones III. Advanced: Minimum Window Substring, Sliding Window Maximum, Subarrays with K Different Integers, Substring with Concatenation of All Words, Minimum Window Subsequence.
+
 ## Common mistakes
 
 - Using a window when values can be negative and the condition is a sum — not monotonic.

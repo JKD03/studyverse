@@ -128,6 +128,35 @@ More:
 - **Write-heavy workloads** may suit log-structured stores (Cassandra, ScyllaDB) better than tuning a relational primary.
 - **Hot rows** (a global counter, a popular product's stock) can bottleneck even a big server; shard the counter into N rows summed on read, or batch updates in memory.
 
+## In depth: a scaling path for a growing database
+
+### Stage 1: one primary, done well
+
+Correct indexes, keyset pagination, connection pooling (PgBouncer), sensible `work_mem`/`shared_buffers`, healthy autovacuum, and query fixes from `pg_stat_statements`. Most products never need more than this plus a large instance.
+
+### Stage 2: replicas and caching
+
+- **Read replicas** for read-heavy endpoints and reporting; route reads that can tolerate lag, and handle read-your-writes for the user who just wrote.
+- **Caching** (Redis) for hot, rarely changing data.
+- **High availability**: a synchronous or semi-synchronous standby with automatic failover (Patroni, RDS Multi-AZ), tested regularly.
+
+### Stage 3: partitioning and offloading
+
+- **Declarative partitioning** by time or tenant: queries prune partitions, indexes stay small, and dropping a month of data is instant.
+- **Move workloads off the primary**: analytics to a warehouse via CDC, search to Elasticsearch, blobs to object storage, queues to a broker.
+- **Archive** cold rows to cheap storage.
+
+### Stage 4: sharding
+
+When write throughput or data size exceeds one primary, shard by a key that keeps most queries on one shard (tenant ID, user ID). Options: application-level routing, Citus (Postgres), Vitess (MySQL), or a distributed SQL database (CockroachDB, Spanner, YugabyteDB) that shards and replicates automatically at the cost of higher write latency.
+
+### Operational essentials at every stage
+
+- **Backups** with point-in-time recovery (base backups + archived WAL), restore-tested.
+- **Monitoring**: replication lag, connection count, cache hit ratio, slow queries, bloat, disk growth and transaction ID wraparound in Postgres.
+- **Zero-downtime migrations** (expand → migrate → contract) because schema changes get riskier as tables grow.
+- **Capacity planning**: track growth and know which limit you'll hit first (CPU, IOPS, connections, storage).
+
 ## Common mistakes
 
 - Sharding before fixing queries, adding indexes, pooling and caching.

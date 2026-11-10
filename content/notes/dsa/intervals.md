@@ -206,6 +206,54 @@ Sorting dominates: O(n log n). Sweeps with a heap (Minimum Interval to Include E
 - **Weighted interval scheduling** (each interval has a profit; maximise total profit) is no longer greedy: sort by end, then DP with binary search for the last compatible interval: `dp[i] = max(dp[i−1], profit[i] + dp[last_compatible(i)])`. That's Maximum Profit in Job Scheduling.
 - **Coordinate compression**: when coordinates are huge but there are few distinct ones, map them to 0..k−1 first so arrays or segment trees fit.
 
+## In depth: sweep lines and interval data structures
+
+### Sort by start or by end?
+
+- **Merging or inserting**: sort by start. Overlaps can only happen between neighbours in start order.
+- **Choosing a maximum set of non-overlapping intervals** (or minimum removals, or minimum arrows): sort by **end**. Picking the interval that finishes first leaves the most room; an exchange argument shows any optimal solution can be rewritten to start with it.
+- **Counting overlaps at any time**: don't sort intervals at all; sort their endpoints (sweep line).
+
+### The sweep line
+
+Turn every interval into two events, `(start, +1)` and `(end, −1)`, sort them, and keep a running count. The maximum count is the number of rooms, platforms or CPUs needed.
+
+```python
+def min_meeting_rooms(intervals):
+    events = []
+    for s, e in intervals:
+        events.append((s, 1))
+        events.append((e, -1))
+    events.sort()            # (t, -1) sorts before (t, +1): a meeting ending at t frees its room
+    cur = best = 0
+    for _, delta in events:
+        cur += delta
+        best = max(best, cur)
+    return best
+```
+
+Whether an end and a start at the same time overlap depends on whether intervals are closed or half-open; the tie order in the sort encodes that decision. Say which you're assuming.
+
+The heap version of Meeting Rooms II (keep end times in a min-heap, reuse the earliest-ending room) is equivalent and generalises to "which room does each meeting get" (Meeting Rooms III).
+
+### Weighted interval scheduling
+
+When intervals have values (Maximum Profit in Job Scheduling), greedy fails. Sort by end time, and for each job binary search the last job that ends before it starts: `dp[i] = max(dp[i − 1], profit[i] + dp[p(i)])`. O(n log n).
+
+### Dynamic sets of intervals
+
+- **My Calendar I**: keep booked intervals in a sorted structure; a new booking only needs to check its predecessor and successor.
+- **My Calendar III / Range Module / Count Integers in Intervals**: a sorted map of boundary → delta (a dynamic sweep line), or a segment tree over compressed coordinates.
+- **Interval trees** store intervals in a balanced BST keyed by start, with each node also storing the maximum end in its subtree, so "find all intervals overlapping a point" takes O(log n + k).
+
+### Coordinate compression
+
+When coordinates go up to 10⁹ but there are only n intervals, map the 2n distinct endpoints to 0..2n − 1 first, then use arrays, difference arrays or segment trees on the compressed indices. The Skyline Problem combines a sweep over x-coordinates with a max-heap (or sorted multiset) of active heights.
+
+### Problem ladder
+
+Foundation: Meeting Rooms, Summary Ranges. Core: Merge Intervals, Insert Interval, Non-overlapping Intervals, Minimum Number of Arrows to Burst Balloons, Meeting Rooms II, Interval List Intersections, Car Pooling, Remove Covered Intervals. Advanced: Employee Free Time, My Calendar I/II/III, Maximum Profit in Job Scheduling, Data Stream as Disjoint Intervals, Range Module, The Skyline Problem, Minimum Interval to Include Each Query.
+
 ## Common mistakes
 
 - Inclusive vs. half-open boundaries: does `[1,2]` overlap `[2,3]`? Ask.

@@ -227,6 +227,56 @@ Expiring holds if not collected, renewals, lost-item handling, and persistence w
 - **Persistence**: `loans(item_barcode, member_id, issued_at, due_at, returned_at)` with a unique index on `item_barcode WHERE returned_at IS NULL` makes the database reject a second active loan of the same copy, even across servers.
 - **Scaling the design**: a single global lock is fine in memory; with a database, row-level conditional updates (`UPDATE items SET status='LOANED' WHERE barcode=? AND status='AVAILABLE'`) replace it.
 
+## In depth: a library management walkthrough
+
+### Model
+
+- `Book` (ISBN, title, authors) vs `BookCopy` (barcode, status, location): one title, many physical copies.
+- `Member` with a `MembershipType` that defines borrow limits and loan periods.
+- `Loan(copy, member, borrowed_at, due_at, returned_at)` and `Reservation(book, member, created_at, status)`.
+- `FinePolicy` as a strategy (per day, capped, waived for faculty).
+
+### Checkout and return as transactions
+
+```python
+class Library:
+    def checkout(self, member, copy, now):
+        if not member.active:
+            raise PermissionError("membership inactive")
+        if len(member.loans) >= member.type.max_loans:
+            raise ValueError("borrow limit reached")
+        if copy.status == "on_hold" and copy.held_for != member.id:
+            raise ValueError("copy is held for another member")
+        if copy.status not in ("available", "on_hold"):
+            raise ValueError("copy not available")
+        copy.status, copy.held_for = "loaned", None
+        loan = Loan(copy, member, now, now + member.type.loan_days * 86400)
+        member.loans.append(loan)
+        return loan
+
+    def return_copy(self, loan, now):
+        loan.returned_at = now
+        loan.member.loans.remove(loan)
+        fine = self.fine_policy.fine(loan, now)
+        nxt = self.reservations.pop_next(loan.copy.book)   # FIFO per title
+        if nxt:
+            loan.copy.status, loan.copy.held_for = "on_hold", nxt.member.id
+            self.notifier.notify(nxt.member, f"{loan.copy.book.title} is ready")
+        else:
+            loan.copy.status = "available"
+        return fine
+```
+
+In a real system each method runs in a database transaction with a row lock on the copy, so two librarians can't lend the same copy.
+
+### Rules worth stating
+
+Renewals refused if someone has reserved the title or the renewal limit is reached; holds expire after N days and pass to the next reservation (a scheduled job); lost books charge a replacement fee and update inventory; fines block borrowing above a threshold.
+
+### Extensions
+
+Search by title, author or ISBN (indexes or a search engine), multiple branches with transfers, e-books with licence counts, and reporting from the loan history (most borrowed titles, overdue rates).
+
 ## Common mistakes
 
 - One `Book` class for both titles and copies, so holds and loans get tangled.

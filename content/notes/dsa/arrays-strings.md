@@ -243,6 +243,75 @@ The loop stops once `nums2` is used up; whatever is left of `nums1` is already i
 - **Difference arrays.** To add v to every element in a range `[l, r]` many times, record `diff[l] += v`, `diff[r+1] -= v`, then take one prefix sum at the end: each update is O(1). (See the prefix sums topic.)
 - **Dutch National Flag.** Sorting an array of only 0s, 1s and 2s in one pass uses three pointers (`low`, `mid`, `high`): an in-place partition, the same idea quick sort uses.
 
+## In depth: array and string techniques at full strength
+
+### In-place transformations
+
+Many array problems forbid extra memory. The standard moves:
+
+- **Reverse three times** to rotate by k: reverse all, reverse first k, reverse the rest. O(n) time, O(1) space.
+- **Write pointer**: a slow index marks where the next kept element goes (Remove Element, Move Zeroes, Remove Duplicates from Sorted Array).
+- **Index as hash**: when values are in 1..n, mark presence by negating `a[v − 1]` or by cyclic-sorting each value to index v − 1 (First Missing Positive, Find All Duplicates).
+
+```python
+def first_missing_positive(a):
+    n = len(a)
+    for i in range(n):
+        while 1 <= a[i] <= n and a[a[i] - 1] != a[i]:
+            j = a[i] - 1
+            a[i], a[j] = a[j], a[i]         # cyclic sort: put v at index v - 1
+    for i in range(n):
+        if a[i] != i + 1:
+            return i + 1
+    return n + 1
+```
+
+Each swap places one value permanently, so the while loop runs at most n times in total: O(n).
+
+### Matrix manipulation
+
+- **Rotate 90° clockwise** in place = transpose, then reverse each row.
+- **Spiral order**: keep four boundaries (top, bottom, left, right) and shrink after each side.
+- **Set Matrix Zeroes** in O(1) space: use the first row and column as markers, with one extra flag for the first column.
+- Diagonals share `r − c` (top-left to bottom-right) or `r + c` (anti-diagonals).
+
+### String internals that bite
+
+- Strings are immutable in Python and Java; repeated `+=` copies. Use `''.join(parts)` or `StringBuilder`.
+- Comparing strings is O(length), so a "hash map of strings" costs O(L) per operation.
+- Unicode: `len("é")` may be 1 or 2 depending on normalisation; interview problems usually say ASCII or lowercase letters, which lets you use a 26-slot array instead of a map.
+
+### Pattern matching beyond brute force
+
+Brute-force substring search is O(n·m). **KMP** precomputes, for every prefix of the pattern, the length of its longest proper prefix that's also a suffix, so the text pointer never moves backwards: O(n + m).
+
+```python
+def kmp_search(text, pat):
+    lps, k = [0] * len(pat), 0
+    for i in range(1, len(pat)):
+        while k and pat[i] != pat[k]:
+            k = lps[k - 1]
+        if pat[i] == pat[k]:
+            k += 1
+        lps[i] = k
+    hits, k = [], 0
+    for i, ch in enumerate(text):
+        while k and ch != pat[k]:
+            k = lps[k - 1]
+        if ch == pat[k]:
+            k += 1
+        if k == len(pat):
+            hits.append(i - k + 1)
+            k = lps[k - 1]
+    return hits
+```
+
+The **Z-algorithm** and **Rabin–Karp** (rolling hash) solve the same problem; Rabin–Karp generalises to many patterns and 2D search. **Manacher's algorithm** finds the longest palindromic substring in O(n) by reusing mirror information around the current centre.
+
+### Problem ladder
+
+Foundation: Best Time to Buy and Sell Stock, Merge Sorted Array, Valid Anagram, Rotate Array. Core: Product of Array Except Self, Spiral Matrix, Rotate Image, Set Matrix Zeroes, Encode and Decode Strings, Longest Common Prefix. Advanced: First Missing Positive, Find the Index of the First Occurrence (implement KMP), Shortest Palindrome, Longest Palindromic Substring (expand, then Manacher), Text Justification.
+
 ## Common mistakes
 
 - Off-by-one on inclusive/exclusive bounds — decide on `[lo, hi)` or `[lo, hi]` and stick to it.

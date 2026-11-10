@@ -201,6 +201,56 @@ O(V + E) time, O(V) space (visited + recursion stack). For grids, O(R·C).
 - **Euler paths** (use every edge exactly once): Hierholzer's algorithm is a DFS that adds vertices to the path in post-order (Reconstruct Itinerary).
 - **DFS on implicit huge spaces** needs a depth limit or memoisation, or it can wander forever.
 
+## In depth: DFS timestamps, cycles and connectivity
+
+### Discovery and finish times
+
+Record a counter when DFS enters a node (`tin`) and leaves it (`tout`). Then:
+
+- u is an ancestor of v in the DFS tree iff `tin[u] < tin[v]` and `tout[v] < tout[u]`.
+- In a directed graph, an edge to a node that's been entered but not finished (grey) is a **back edge**, meaning a cycle.
+- Reverse finish order is a topological order of a DAG.
+
+### Three colours for directed cycles
+
+```python
+def has_cycle(n, adj):
+    WHITE, GREY, BLACK = 0, 1, 2
+    colour = [WHITE] * n
+    def dfs(u):
+        colour[u] = GREY
+        for v in adj[u]:
+            if colour[v] == GREY:
+                return True                 # back edge
+            if colour[v] == WHITE and dfs(v):
+                return True
+        colour[u] = BLACK                   # fully explored, safe forever
+        return False
+    return any(colour[u] == WHITE and dfs(u) for u in range(n))
+```
+
+In an **undirected** graph you only need visited plus the parent: any visited neighbour that isn't the parent closes a cycle.
+
+### Bridges and articulation points (Tarjan)
+
+`low[u]` is the smallest `tin` reachable from u's subtree using at most one back edge. A tree edge (u, v) is a **bridge** if `low[v] > tin[u]`: v's subtree can't reach u or above any other way. u is an **articulation point** if some child v has `low[v] ≥ tin[u]` (and the root is one if it has two or more DFS children). One DFS, O(V + E): Critical Connections in a Network.
+
+### Strongly connected components
+
+Kosaraju: DFS once to get finish order; DFS the reversed graph in decreasing finish order; each tree is an SCC. Tarjan's algorithm finds them in one pass with a stack and low-links. Collapsing SCCs gives a DAG (the condensation), which turns many directed-graph problems into DAG problems.
+
+### Recursion depth in practice
+
+Python's default recursion limit is 1000, and a 1000×1000 grid DFS can go a million deep. Either raise the limit and run in a thread with a bigger stack, or write DFS iteratively with an explicit stack. Iterative DFS that pushes all neighbours at once visits nodes in a different order from recursive DFS; that's fine for connectivity but not for timestamps, where you need to push `(node, iterator)` pairs.
+
+### Flood fill and boundary tricks
+
+For "regions not connected to the border" (Surrounded Regions, Number of Enclaves, Number of Closed Islands), start DFS from the border cells and mark what they reach; everything unmarked is enclosed. For "cells reaching both oceans", DFS uphill from each ocean and intersect.
+
+### Problem ladder
+
+Core: Number of Islands, Max Area of Island, Flood Fill, Surrounded Regions, Pacific Atlantic Water Flow, Number of Enclaves, Clone Graph, Course Schedule, Find Eventual Safe States, All Paths From Source to Target. Advanced: Critical Connections in a Network, Longest Increasing Path in a Matrix (DFS + memo), Making A Large Island, Number of Distinct Islands, Count Sub Islands, Reconstruct Itinerary.
+
 ## Common mistakes
 
 - Forgetting to iterate over all nodes (disconnected graphs).

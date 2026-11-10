@@ -150,6 +150,39 @@ WHERE id = $2 AND version = $3;        -- 0 rows updated → someone else change
 - **Byzantine fault tolerance** handles nodes that lie, not just crash (blockchains); it needs 3f + 1 nodes to tolerate f faulty ones and is rarely needed inside one company.
 - **Multi-region**: strongly consistent writes across continents pay ~100 ms+ per commit; many systems keep a "home region" per user to keep writes local.
 
+## In depth: models, clocks and consensus
+
+### The ladder of guarantees
+
+From strongest to weakest for single objects: **linearisable** (behaves like one copy, in real-time order) → **sequential** (one global order consistent with each client's order) → **causal** (cause before effect) → **session guarantees** (read-your-writes, monotonic reads) → **eventual**. For transactions: **strict serializable** > **serializable** > **snapshot isolation** > **read committed**.
+
+Pick the weakest model that keeps the product correct, per feature: balances and inventory need strong guarantees; likes, view counts and presence don't.
+
+### Quorums
+
+With N replicas, writing to W and reading from R gives overlap when R + W > N, so a read sees at least one up-to-date copy. That's necessary but not sufficient for linearisability: concurrent writes and sloppy quorums (writing to substitute nodes during failures) still allow anomalies. Read repair and anti-entropy (Merkle tree comparison) converge replicas over time.
+
+### Ordering without perfect clocks
+
+- **Lamport clocks** give an order consistent with causality.
+- **Vector clocks / version vectors** detect *concurrent* updates so they can be merged instead of silently overwritten.
+- **Hybrid logical clocks** stay close to physical time while preserving causality (CockroachDB).
+- **TrueTime** (Spanner) exposes clock uncertainty bounds and waits them out at commit time to get external consistency.
+
+Last-write-wins with wall clocks loses data under clock skew; use it only where losing a concurrent update is acceptable.
+
+### Consensus in practice
+
+Raft elects a leader per term; the leader appends entries and commits once a majority has stored them. A 5-node cluster survives 2 failures. Reads are linearisable only if the leader confirms it's still leader (read index or leases). Consensus is expensive, so systems use it for **metadata** (who's leader, shard maps, config: etcd, ZooKeeper) and use cheaper replication for bulk data, or run one Raft group per shard (CockroachDB, TiKV).
+
+### Conflict resolution
+
+When multiple writers can update the same data (multi-leader, offline clients), options are: last-write-wins, application-level merge (show both, let the user choose), or **CRDTs** whose merge is mathematically guaranteed to converge (G-counters, OR-sets, sequence CRDTs for collaborative text).
+
+### Coordinating across services
+
+Two-phase commit gives atomicity but blocks if the coordinator fails mid-protocol. Microservices typically use **sagas**: a sequence of local transactions, each with a compensating action (refund, release seat) executed on failure, coordinated by events (choreography) or a workflow engine (orchestration, e.g. Temporal).
+
 ## Common mistakes
 
 - Treating CAP as "pick two" for the whole system.

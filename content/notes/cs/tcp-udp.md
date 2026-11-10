@@ -148,6 +148,35 @@ More:
 - **BBR** congestion control estimates bottleneck bandwidth and RTT instead of treating loss as the signal, which helps on lossy links.
 - **SCTP** offers multi-stream, message-oriented reliable transport; it's used in telecoms (and WebRTC data channels run SCTP over DTLS over UDP).
 
+## In depth: TCP's machinery
+
+### Reliability
+
+Every byte has a sequence number. The receiver sends cumulative ACKs (and **SACK** blocks for out-of-order data). The sender retransmits on a retransmission timeout (RTO, computed from smoothed RTT and its variance) or after three duplicate ACKs (fast retransmit).
+
+### Flow control vs congestion control
+
+- **Flow control** protects the receiver: it advertises a window of free buffer space.
+- **Congestion control** protects the network: the sender's congestion window (cwnd) grows exponentially in slow start, then linearly (congestion avoidance), and shrinks on loss. **CUBIC** (Linux default) grows as a cubic function of time since the last loss; **BBR** models bottleneck bandwidth and RTT instead of reacting to loss, which helps on lossy, long links.
+
+Throughput ≤ window ÷ RTT. A 64 KB window over a 100 ms RTT caps a connection at about 5 Mbps, which is why window scaling and large buffers matter on high bandwidth-delay paths.
+
+### Connection lifecycle costs
+
+The three-way handshake costs one RTT before data; TLS 1.3 adds another (or zero with resumption). Reusing connections (keep-alive, pooling, HTTP/2 multiplexing) removes both. The side that closes first enters **TIME_WAIT** for 2 × MSL; many short outgoing connections can exhaust ephemeral ports, another reason to pool.
+
+### Latency knobs
+
+Nagle's algorithm batches small writes; combined with delayed ACKs it can add up to ~200 ms to request/response protocols, so interactive protocols set `TCP_NODELAY`. Keepalives detect dead peers and keep NAT mappings alive.
+
+### UDP and QUIC
+
+UDP is just ports and a checksum: no handshake, no ordering, no retransmission, no congestion control. Applications that use it (DNS, games, VoIP, video) add only what they need. **QUIC** builds a reliable, encrypted, multiplexed transport on UDP: per-stream ordering (no cross-stream head-of-line blocking), 1-RTT or 0-RTT setup, and connection migration across networks via connection IDs. HTTP/3 runs on it.
+
+### Observing TCP
+
+`ss -ti` shows per-connection RTT, cwnd and retransmits; `tcpdump`/Wireshark show the handshake, window sizes and retransmissions; rising retransmission rates point at loss or congestion on the path.
+
 ## Common mistakes
 
 - Treating TCP reads as whole messages.

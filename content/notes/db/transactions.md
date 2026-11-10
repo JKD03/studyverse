@@ -184,6 +184,55 @@ When one business operation spans several databases or services, a single ACID t
 - **Snapshot isolation anomalies** were what led to Serializable Snapshot Isolation (SSI), which tracks read/write dependencies between concurrent transactions and aborts one when a cycle could form.
 - **Long transactions** in PostgreSQL prevent VACUUM from removing dead row versions anywhere in the database and can cause severe bloat; monitor `pg_stat_activity` for idle-in-transaction sessions.
 
+## In depth: isolation anomalies and how engines prevent them
+
+### The anomalies
+
+- **Dirty read**: seeing another transaction's uncommitted change.
+- **Non-repeatable read**: reading the same row twice and getting different values.
+- **Phantom**: re-running a range query and getting new rows.
+- **Lost update**: two read-modify-write cycles overwrite each other.
+- **Write skew**: two transactions read overlapping data, each makes a decision, and they write *different* rows, together violating a constraint (two on-call doctors both go off call).
+
+### What each level prevents
+
+| Level | Dirty | Non-repeatable | Phantom | Lost update | Write skew |
+| --- | --- | --- | --- | --- | --- |
+| Read Committed (Postgres default) | ✓ | ✗ | ✗ | ✗ | ✗ |
+| Repeatable Read / snapshot (Postgres) | ✓ | ✓ | ✓ | ✓ (aborts) | ✗ |
+| Serializable (Postgres SSI) | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+MySQL InnoDB's Repeatable Read uses snapshots for plain reads but next-key locks for locking reads, so its behaviour differs; always check your engine.
+
+### Preventing lost updates
+
+```sql
+-- 1. atomic update
+UPDATE accounts SET balance = balance - 100 WHERE id = 1 AND balance >= 100;
+
+-- 2. pessimistic lock
+BEGIN;
+SELECT balance FROM accounts WHERE id = 1 FOR UPDATE;
+UPDATE accounts SET balance = :new WHERE id = 1;
+COMMIT;
+
+-- 3. optimistic concurrency with a version column
+UPDATE documents SET body = :body, version = version + 1
+WHERE id = :id AND version = :expected_version;   -- 0 rows → someone else won; retry or report
+```
+
+### MVCC in Postgres
+
+Each row version carries the transaction IDs that created and deleted it. A snapshot sees versions committed before it started. Updates write new versions instead of overwriting, so readers never block writers. The cost: dead versions accumulate until **VACUUM** removes them, and long-running transactions hold back cleanup, causing bloat.
+
+### Serializable in practice
+
+SSI detects dangerous read/write dependency patterns and aborts one transaction with SQLSTATE `40001`. Applications must retry the whole transaction (with backoff), so keep serializable transactions short and free of external side effects such as sending emails.
+
+### Durability
+
+On commit, the WAL record is flushed (`fsync`) before success is reported. `synchronous_commit = off` trades a small window of possible loss for lower latency; synchronous replication extends durability to a standby.
+
 ## Common mistakes
 
 - Making HTTP calls or waiting for users inside a transaction.

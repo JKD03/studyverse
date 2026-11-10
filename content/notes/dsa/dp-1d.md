@@ -256,6 +256,56 @@ States × work per transition. Coin Change: O(amount × coins) time, O(amount) s
 - **Bitset optimisation**: subset sum's boolean array can be a big integer, shifted and OR-ed: `bits |= bits << x`. That's ~64× faster in practice.
 - **Convex hull trick / monotone queue**: transitions of the form `dp[i] = min(dp[j] + cost(j, i))` can sometimes drop from O(n²) to O(n log n) or O(n).
 
+## In depth: from recursion to optimal DP
+
+### The four-step method
+
+1. **State**: what does `dp[i]` mean, exactly, in words? ("the maximum money robbing houses 0..i").
+2. **Transition**: how does `dp[i]` depend on smaller states? (`max(dp[i − 1], dp[i − 2] + a[i])`).
+3. **Base cases** and **order**: smaller states must be computed first.
+4. **Answer**: which state (or max over states) is the result?
+
+If you can write the recursion with memoisation, you have a DP. Converting to a bottom-up table removes recursion overhead; keeping only the last few values reduces space.
+
+### Common 1D state families
+
+- **Linear choice**: House Robber, Climbing Stairs, Min Cost Climbing Stairs, Delete and Earn (turn into House Robber over values).
+- **Ending at i**: Maximum Subarray (`best ending at i`), Maximum Product Subarray (track min and max because a negative flips them), Longest Increasing Subsequence.
+- **Prefix of a string**: Decode Ways, Word Break (`dp[i]` = can the first i characters be segmented).
+- **Unbounded choices**: Coin Change (min coins), Coin Change II (count combinations), Perfect Squares, Combination Sum IV (count *ordered* sequences: amounts in the outer loop).
+- **State machines**: stock problems with cooldown or fees keep `hold`, `sold` and `rest` per day.
+
+### Loop order changes what you count
+
+```python
+def coin_combinations(coins, amount):      # Coin Change II: {1,2} and {2,1} counted once
+    ways = [1] + [0] * amount
+    for c in coins:                         # coins outer → combinations
+        for a in range(c, amount + 1):
+            ways[a] += ways[a - c]
+    return ways[amount]
+
+def ordered_sequences(nums, target):       # Combination Sum IV: order matters
+    ways = [1] + [0] * target
+    for t in range(1, target + 1):          # amounts outer → permutations
+        for x in nums:
+            if x <= t:
+                ways[t] += ways[t - x]
+    return ways[target]
+```
+
+### LIS in O(n log n)
+
+Keep `tails[k]` = the smallest possible tail of an increasing subsequence of length k + 1. For each x, binary search the first tail ≥ x and replace it (or append). `tails` stays sorted, and its length is the LIS length. Russian Doll Envelopes sorts by width ascending and height *descending*, then runs LIS on heights.
+
+### Recognising DP
+
+Signals: "number of ways", "minimum/maximum", "is it possible", choices at each step, and a brute force that recomputes the same subproblems. If a greedy choice can be proven, it's usually faster; if not, DP.
+
+### Problem ladder
+
+Foundation: Climbing Stairs, Min Cost Climbing Stairs, Fibonacci Number, N-th Tribonacci. Core: House Robber, House Robber II, Coin Change, Coin Change II, Decode Ways, Word Break, Maximum Product Subarray, Longest Increasing Subsequence, Partition Equal Subset Sum, Perfect Squares, Best Time to Buy and Sell Stock with Cooldown, Delete and Earn. Advanced: Russian Doll Envelopes, Number of Longest Increasing Subsequence, Combination Sum IV, Best Time to Buy and Sell Stock III, Frog Jump, Count Vowels Permutation.
+
 ## Common mistakes
 
 - Vague state definitions — the most common root cause of wrong DP.
