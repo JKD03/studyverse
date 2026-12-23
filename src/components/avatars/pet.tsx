@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 import { EyeOff, Settings2 } from "lucide-react";
 import { behaviorFor } from "@/lib/avatars/behaviors";
 import { useAvatarEvents } from "@/lib/avatars/events";
@@ -80,7 +81,7 @@ function Pet({ avatarId, accessory, reducedMotion, prefs, path }: {
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read the OS setting once mounted
-    setOsReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    setOsReduced(prefersReducedMotion());
     const update = () => setVisible(!document.hidden);
     document.addEventListener("visibilitychange", update);
     return () => document.removeEventListener("visibilitychange", update);

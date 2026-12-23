@@ -77,14 +77,14 @@ export function AssessmentReview({ a, scope, recommendations, topicTitles, backH
         </div>
       </Card>
 
-      <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.2fr_1fr]">
         <Card>
           <CardTitle>What to do next</CardTitle>
           {recommendations.length === 0 ? <p className="text-sm text-muted">Nothing urgent. Keep going with your roadmap.</p> : (
             <ol className="space-y-3">
               {recommendations.map((r) => (
                 <li key={r.title}>
-                  <Link href={r.href} className="group block rounded-2xl border border-line p-3.5 transition-[border-color,background-color] duration-150 hover:border-secondary-300 hover:bg-surface-2">
+                  <Link href={r.href} className="group block tile rounded-2xl p-4">
                     <p className="flex items-center justify-between gap-2 font-bold">{r.title}<ArrowRight className="size-4 text-muted transition-transform duration-150 group-hover:translate-x-0.5" /></p>
                     <p className="mt-1 text-xs text-muted">Because: {r.because.join(" · ")}</p>
                   </Link>
@@ -134,7 +134,7 @@ function ReviewItem({ q, n, answer, flagged, assessmentId }: { q: AssessmentQues
   const ok = q.outcome?.correct;
   return (
     <li>
-      <Card className={cn(ok === false && "border-coral-100 dark:border-coral-500/30")}>
+      <Card className={cn(ok === false && "tone-coral")}>
         <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
           <span className="font-bold text-muted">{n}.</span>
           {ok === true && <Badge tone="mint"><Check className="size-3" /> Correct</Badge>}
@@ -145,7 +145,7 @@ function ReviewItem({ q, n, answer, flagged, assessmentId }: { q: AssessmentQues
           {flagged && <Flag className="size-3.5 text-butter-500" aria-label="Flagged" />}
         </div>
         <div className="font-semibold"><Markdown source={q.prompt} /></div>
-        {q.context && <div className="mt-2 rounded-2xl bg-surface-2 p-3 text-sm"><Markdown source={q.context} /></div>}
+        {q.context && <div className="mt-2 well rounded-2xl p-3.5 text-sm"><Markdown source={q.context} /></div>}
         <div className="mt-3">{key && <AnswerDetail q={q} answer={answer} />}</div>
         {key && q.type !== "open" && (
           <div className="mt-3 rounded-2xl bg-secondary-50 p-3 text-sm dark:bg-secondary-700/15">
@@ -172,8 +172,8 @@ function AnswerDetail({ q, answer }: { q: AssessmentQuestion; answer: Answer }) 
           const isRight = right.includes(i);
           const picked = chosen.includes(i);
           return (
-            <li key={i} className={cn("rounded-xl border px-3 py-2 text-sm",
-              isRight ? "border-mint-300 bg-mint-100/60 dark:bg-mint-700/15" : picked ? "border-coral-100 bg-coral-100/50 dark:bg-coral-500/10" : "border-line")}>
+            <li key={i} className={cn("tile rounded-2xl px-3.5 py-2.5 text-sm",
+              isRight ? "tone-mint" : picked && "tone-coral")}>
               <div className="flex items-start gap-2">
                 {isRight ? <Check className="mt-0.5 size-4 shrink-0 text-mint-500" aria-label="Correct option" /> : picked ? <X className="mt-0.5 size-4 shrink-0 text-coral-500" aria-label="Your choice" /> : <span className="size-4 shrink-0" />}
                 <div className="min-w-0 flex-1"><InlineText text={o} />{picked && !isRight && <span className="ml-2 text-xs font-bold text-coral-500">Your answer</span>}</div>
@@ -191,7 +191,7 @@ function AnswerDetail({ q, answer }: { q: AssessmentQuestion; answer: Answer }) 
     return (
       <div className="grid gap-3 text-sm sm:grid-cols-2">
         <div><p className="mb-1 font-bold text-muted">Your order</p><ol className="list-decimal space-y-0.5 pl-5">{mine.length ? mine.map((i) => <li key={i}>{q.options[i]}</li>) : <li className="list-none text-muted">Not answered</li>}</ol></div>
-        <div><p className="mb-1 font-bold text-mint-700">Correct order</p><ol className="list-decimal space-y-0.5 pl-5">{correct.map((i) => <li key={i}>{q.options[i]}</li>)}</ol></div>
+        <div><p className="mb-1 font-bold text-mint-700 dark:text-mint-300">Correct order</p><ol className="list-decimal space-y-0.5 pl-5">{correct.map((i) => <li key={i}>{q.options[i]}</li>)}</ol></div>
       </div>
     );
   }
@@ -199,13 +199,13 @@ function AnswerDetail({ q, answer }: { q: AssessmentQuestion; answer: Answer }) 
     const expected = q.type === "numeric" ? `${k.value}${k.tolerance ? ` (±${k.tolerance})` : ""}` : (k.accept ?? []).join(" / ");
     return (
       <p className="text-sm"><span className="text-muted">Your answer:</span> <strong>{isAnswered(answer) ? String(answer) : "Not answered"}</strong>
-        <span className="ml-3 text-muted">Accepted:</span> <strong className="text-mint-700">{expected}</strong></p>
+        <span className="ml-3 text-muted">Accepted:</span> <strong className="text-mint-700 dark:text-mint-300">{expected}</strong></p>
     );
   }
   return (
     <div className="text-sm">
       <p className="mb-1 font-bold text-muted">Your answer</p>
-      <p className="whitespace-pre-wrap rounded-2xl bg-surface-2 p-3">{typeof answer === "string" && answer.trim() ? answer : "Not answered"}</p>
+      <p className="whitespace-pre-wrap well rounded-2xl p-3.5">{typeof answer === "string" && answer.trim() ? answer : "Not answered"}</p>
     </div>
   );
 }
@@ -228,7 +228,7 @@ function OpenReview({ q, assessmentId }: { q: AssessmentQuestion; assessmentId: 
         <p className="font-bold text-secondary-700 dark:text-secondary-100">Model answer</p>
         <Markdown source={q.key!.modelAnswer ?? q.key!.explanation} />
       </div>
-      <fieldset className="rounded-2xl border border-line p-3 text-sm">
+      <fieldset className="well rounded-2xl p-3.5 text-sm">
         <legend className="px-1 font-bold">Rubric: tick what your answer covered</legend>
         <ul className="space-y-1.5">
           {rubric.map((r, i) => (
@@ -242,7 +242,7 @@ function OpenReview({ q, assessmentId }: { q: AssessmentQuestion; assessmentId: 
           ))}
         </ul>
         {saved !== null
-          ? <p className="mt-3 font-bold text-mint-700">Self-review saved: {saved}/{rubric.length}{saved * 2 < rubric.length ? ". It's in your revision queue." : "."}</p>
+          ? <p className="mt-3 font-bold text-mint-700 dark:text-mint-300">Self-review saved: {saved}/{rubric.length}{saved * 2 < rubric.length ? ". It's in your revision queue." : "."}</p>
           : <Button size="sm" className="mt-3" onClick={save} pending={pending}>Save self-review ({ticked.size}/{rubric.length})</Button>}
       </fieldset>
     </div>

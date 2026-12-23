@@ -127,7 +127,7 @@ export function StudyRoom({ groupId, me, partner, mySession, partnerSession, rec
   const recentByUser = useMemo(() => recent.slice(0, 6), [recent]);
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+    <div className="grid items-start grid-cols-1 gap-5 lg:grid-cols-[1.4fr_1fr]">
       {/* The room */}
       <Card className="relative overflow-hidden p-0">
         <div className="relative h-[340px] bg-gradient-to-b from-[#f9e9ef] to-[#f3e7dc] dark:from-[#2b2233] dark:to-[#241e29]">
@@ -136,27 +136,27 @@ export function StudyRoom({ groupId, me, partner, mySession, partnerSession, rec
               {/* The companion walks to the desk while you focus and naps on the cushion during breaks. */}
               <AvatarStage avatarId={me.avatarId ?? "bunny"} variant="room" mode={mySession ? "study" : onBreak ? "rest" : "idle"} decor={me.decor ?? []}
                 height={340} animated={me.enable3d} reducedMotion={me.reducedMotion} className="absolute inset-0" />
-              <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-surface/90 px-3 py-0.5 text-xs font-bold shadow-soft">You · {mySession ? "focusing" : onBreak ? "on a break" : "here"}</span>
+              <span className="pointer-events-none absolute bottom-3 left-3 glass-chip rounded-full px-3 py-1 text-xs font-semibold">You · {mySession ? "focusing" : onBreak ? "on a break" : "here"}</span>
             </>
           ) : (
             <>
               <RoomBackdrop night={mounted && (new Date(now).getHours() >= 19 || new Date(now).getHours() < 6)} />
               <div className="absolute bottom-10 left-[12%] flex flex-col items-center">
                 <CharacterSvg id={me.avatarId} size={140} mood={myMood} accessory={mySession ? "headphones" : me.accessory} animated={!me.reducedMotion && !mySession} />
-                <span className="mt-1 rounded-full bg-surface/90 px-3 py-0.5 text-xs font-bold shadow-soft">You · {mySession ? "focusing" : onBreak ? "on a break" : "here"}</span>
+                <span className="mt-1 glass-chip rounded-full px-3 py-1 text-xs font-semibold">You · {mySession ? "focusing" : onBreak ? "on a break" : "here"}</span>
               </div>
             </>
           )}
           {partner && (
             <div className={cn("pointer-events-none absolute flex flex-col items-center", show3d ? "bottom-3 right-3" : "bottom-10 right-[12%]")}>
               <CharacterSvg id={partner.avatarId} size={show3d ? 84 : 130} mood={partnerMood} accessory={partnerStatus === "focus" ? "headphones" : partner.accessory} animated={!me.reducedMotion && partnerStatus !== "focus"} />
-              <span className="mt-1 rounded-full bg-surface/90 px-3 py-0.5 text-xs font-bold shadow-soft">
+              <span className="mt-1 glass-chip rounded-full px-3 py-1 text-xs font-semibold">
                 {partner.name} · {partnerStatus === "focus" ? `focusing${partnerEndsAt ? ` (${fmt(partnerEndsAt - now)})` : ""}` : partnerStatus === "break" ? "on a break" : partnerPresence ? "online" : "away"}
               </span>
             </div>
           )}
           {celebrate && !me.reducedMotion && <Confetti />}
-          <button type="button" onClick={() => setShow3d((v) => !v)} className="absolute left-3 top-3 z-10 rounded-full bg-surface/80 px-3 py-1 text-xs font-bold text-ink-soft shadow-soft hover:bg-surface">
+          <button type="button" onClick={() => setShow3d((v) => !v)} className="absolute left-3 top-3 z-10 glass-chip glass-press rounded-full px-3.5 py-1.5 text-xs font-semibold text-ink">
             {show3d ? "2D view" : "3D view"}
           </button>
         </div>
@@ -200,7 +200,7 @@ export function StudyRoom({ groupId, me, partner, mySession, partnerSession, rec
               <div role="radiogroup" aria-label="Duration" className="flex gap-2">
                 {PRESETS.map((m) => (
                   <button key={m} type="button" role="radio" aria-checked={minutes === m} onClick={() => setMinutes(m)}
-                    className={cn("flex-1 rounded-xl border py-2.5 font-bold", minutes === m ? "border-secondary-300 bg-secondary-100 text-secondary-700 dark:bg-secondary-700/25 dark:text-secondary-100" : "border-line")}>{m} min</button>
+                    className={cn("tile flex-1 rounded-2xl py-3 font-semibold", minutes === m && "tone-primary text-primary-700 dark:text-primary-100")}>{m} min</button>
                 ))}
               </div>
               <Field label="Goal" htmlFor="goal"><input id="goal" maxLength={200} value={goal} onChange={(e) => setGoal(e.target.value)} className={inputClass} placeholder="e.g. Finish 2 sliding-window problems" /></Field>

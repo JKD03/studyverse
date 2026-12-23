@@ -27,7 +27,7 @@ export default async function RevisePage({ params }: PageProps<"/topics/[topicId
   const now = nowMs();
 
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
       <Card>
         <CardTitle>Upcoming revisions</CardTitle>
         {t.revisions.length === 0 ? <EmptyState title="Nothing scheduled">Revisions appear after attempts and when you complete the topic.</EmptyState> : (
@@ -36,7 +36,7 @@ export default async function RevisePage({ params }: PageProps<"/topics/[topicId
               const title = r.problem_id ? t.cur.problemById.get(r.problem_id)?.title : "Whole-topic review (retake the assessment)";
               const due = new Date(r.due_at).getTime() <= now;
               return (
-                <li key={r.id} className="flex items-center justify-between gap-2 rounded-xl border border-line px-3 py-2">
+                <li key={r.id} className="flex items-center justify-between gap-2 tile rounded-2xl px-3.5 py-2.5">
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-bold">{title}</span>
                     <span className="text-xs text-muted">Step {r.step + 1} · {r.reason === "failed" ? "missed earlier" : r.reason === "hinted" ? "needed help" : r.reason === "topic_review" ? "retention check" : "spaced review"}</span>
@@ -85,7 +85,7 @@ export default async function RevisePage({ params }: PageProps<"/topics/[topicId
         {withNotes.length === 0 ? <p className="text-sm text-muted">Add notes when logging attempts — they&apos;ll be collected here.</p> : (
           <ul className="space-y-2.5">
             {withNotes.map((a) => (
-              <li key={a.id} className="rounded-xl bg-surface-2 p-3 text-sm">
+              <li key={a.id} className="tile rounded-2xl p-3.5 text-sm">
                 <p className="mb-1 text-xs font-bold text-muted">{t.cur.problemById.get(a.problem_id)?.title} · {shortDate(a.attempted_at)}</p>
                 <p className="whitespace-pre-wrap text-ink-soft">{a.notes}</p>
               </li>

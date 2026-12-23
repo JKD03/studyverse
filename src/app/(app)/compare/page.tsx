@@ -41,12 +41,12 @@ export default async function ComparePage({ searchParams }: PageProps<"/compare"
       <nav aria-label="Track" className="mb-4 flex flex-wrap gap-1.5">
         {cur.tracks.map((t) => (
           <Link key={t.id} href={`/compare?track=${t.id}`} aria-current={t.id === trackFilter ? "page" : undefined}
-            className={`rounded-full px-3 py-1.5 text-sm font-bold ${t.id === trackFilter ? "bg-ink text-bg" : "bg-surface-2 text-ink-soft hover:text-ink"}`}>
+            className={`rounded-full px-3.5 py-2 text-sm font-semibold transition-colors ${t.id === trackFilter ? "accent-fill" : "bg-surface-2 text-ink-soft hover:text-ink"}`}>
             {t.code} · {t.title}
           </Link>
         ))}
       </nav>
-      <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
+      <div className="sheet overflow-x-auto rounded-[var(--radius-card)]">
         <table className="w-full min-w-[640px] text-sm">
           <thead className="bg-surface-2 text-left text-xs font-bold text-muted">
             <tr>

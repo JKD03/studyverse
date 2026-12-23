@@ -32,10 +32,10 @@ export function NotesPanel({ topicId, problemId, notes, meId, partnerName }: {
         <textarea id={`note-${topicId ?? problemId}`} value={content} onChange={(e) => setContent(e.target.value)} rows={4} maxLength={10000}
           placeholder="Key insight, a mistake to avoid, a template…" className={cn(inputClass, "resize-y text-sm")} />
         <div className="flex items-center justify-between gap-2">
-          <div className="flex rounded-full border border-line p-0.5 text-xs font-bold" role="radiogroup" aria-label="Visibility">
+          <div className="flex well rounded-full p-[3px] text-xs font-semibold" role="radiogroup" aria-label="Visibility">
             {(["private", "group"] as const).map((v) => (
               <button key={v} type="button" role="radio" aria-checked={visibility === v} onClick={() => setVisibility(v)}
-                className={cn("flex items-center gap-1 rounded-full px-2.5 py-1", visibility === v ? "bg-ink text-bg" : "text-muted")}>
+                className={cn("flex items-center gap-1 rounded-full px-2.5 py-1", visibility === v ? "drop text-ink" : "text-muted")}>
                 {v === "private" ? <Lock className="size-3" /> : <Users className="size-3" />}{v === "private" ? "Private" : `Share${partnerName ? ` with ${partnerName}` : ""}`}
               </button>
             ))}
@@ -46,7 +46,7 @@ export function NotesPanel({ topicId, problemId, notes, meId, partnerName }: {
       <ul className="mt-4 space-y-2.5">
         {notes.length === 0 && <li className="text-sm text-muted">No notes yet.</li>}
         {notes.map((n) => (
-          <li key={n.id} className={cn("rounded-xl border p-3 text-sm", n.user_id === meId ? "border-line bg-surface-2/60" : "border-secondary-200 bg-secondary-50 dark:bg-secondary-700/15")}>
+          <li key={n.id} className={cn("tile rounded-2xl p-3.5 text-sm", n.user_id !== meId && "tone-secondary")}>
             <p className="whitespace-pre-wrap text-ink-soft">{n.content}</p>
             <div className="mt-2 flex items-center justify-between text-xs text-muted">
               <span className="flex items-center gap-1">

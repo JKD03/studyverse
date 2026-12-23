@@ -77,9 +77,9 @@ export function OnboardingWizard({ initialStep, profile, avatars, joinPath, pref
         <ol className="mb-8 flex gap-2" aria-label="Onboarding progress">
           {STEPS.map((s, i) => (
             <li key={s.id} aria-current={s.id === step ? "step" : undefined}
-              className={cn("flex flex-1 items-center gap-2 rounded-full border px-3 py-2 text-sm font-bold",
-                i < stepIndex ? "border-mint-300 bg-mint-100 text-mint-700" : i === stepIndex ? "border-primary-300 bg-primary-100 text-primary-700" : "border-line text-muted")}>
-              <span className="grid size-6 place-items-center rounded-full bg-surface text-xs">{i + 1}</span>
+              className={cn("flex flex-1 items-center gap-2 tile rounded-full px-2 py-1.5 text-sm font-semibold",
+                i < stepIndex ? "tone-mint text-mint-700 dark:text-mint-100" : i === stepIndex ? "tone-primary text-primary-700 dark:text-primary-100" : "text-muted")}>
+              <span className="grid drop size-7 place-items-center rounded-full text-xs">{i + 1}</span>
               <span className="hidden sm:inline">{s.label}</span>
             </li>
           ))}
@@ -97,8 +97,8 @@ export function OnboardingWizard({ initialStep, profile, avatars, joinPath, pref
               <p className="mb-2 text-xs text-muted">Code examples default to this language. You can change it later.</p>
               <div className="flex flex-wrap gap-2">
                 {["python", "java", "cpp", "javascript", "go"].map((l) => (
-                  <label key={l} className={cn("cursor-pointer rounded-full border px-4 py-2 text-sm font-bold",
-                    language === l ? "border-secondary-300 bg-secondary-100 text-secondary-700 dark:bg-secondary-700/25 dark:text-secondary-100" : "border-line text-ink-soft")}>
+                  <label key={l} className={cn("tile cursor-pointer rounded-full px-4 py-2 text-sm font-semibold",
+                    language === l ? "tone-primary text-primary-700 dark:text-primary-100" : "text-ink-soft")}>
                     <input type="radio" name="language" value={l} checked={language === l} onChange={() => setLanguage(l)} className="sr-only" />
                     {LANGUAGE_LABEL[l]}
                   </label>
@@ -116,7 +116,7 @@ export function OnboardingWizard({ initialStep, profile, avatars, joinPath, pref
       )}
 
       {step === "group" && (
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <Card>
             <h2 className="flex items-center gap-2 font-display text-title-3 font-semibold"><Users className="size-5 text-primary-500" /> Create a study group</h2>
             <p className="mt-1 text-sm text-muted">You&apos;ll get a private invite link for your partner. Groups have exactly two members.</p>

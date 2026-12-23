@@ -48,7 +48,7 @@ export default async function HistoryPage() {
         <div className="grid grid-flow-col grid-rows-7 gap-1 overflow-x-auto" role="img" aria-label="Activity calendar">
           {days.map((d) => (
             <span key={d} title={`${d}${xpByDay.get(d) ? ` · ${xpByDay.get(d)} XP` : ""}`}
-              className={`size-3.5 rounded-[4px] ${active.has(d) ? ((xpByDay.get(d) ?? 0) >= 50 ? "bg-primary-500" : "bg-primary-300") : "bg-surface-2 ring-1 ring-line ring-inset"}`} />
+              className={`size-3.5 rounded-[5px] ${active.has(d) ? ((xpByDay.get(d) ?? 0) >= 50 ? "bg-primary-500" : "bg-primary-300") : "bg-surface-2"}`} />
           ))}
         </div>
       </Card>
@@ -56,7 +56,7 @@ export default async function HistoryPage() {
         <div className="space-y-5">
           {[...groups.entries()].slice(0, 30).map(([day, list]) => (
             <Card key={day}>
-              <div className="mb-3 flex items-center justify-between"><h2 className="font-display text-title-3 font-semibold">{shortDate(day + "T12:00:00Z")}</h2>{xpByDay.get(day) ? <span className="text-sm font-bold text-butter-700">+{xpByDay.get(day)} XP</span> : null}</div>
+              <div className="mb-3 flex items-center justify-between"><h2 className="font-display text-title-3 font-semibold">{shortDate(day + "T12:00:00Z")}</h2>{xpByDay.get(day) ? <span className="text-sm font-bold text-butter-700 dark:text-butter-300">+{xpByDay.get(day)} XP</span> : null}</div>
               <ul className="space-y-2">
                 {list.map((it, i) => {
                   const I = Icon[it.icon];

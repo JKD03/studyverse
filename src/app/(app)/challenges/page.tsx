@@ -30,13 +30,13 @@ export default async function ChallengesPage() {
     <>
       <PageHeader eyebrow="Together" title="Weekly challenges"
         subtitle={<>New challenges every Monday. {endsAt && <>This week ends {relativeTime(endsAt)}.</>} Rewards can be claimed up to two days after a week ends.</>} />
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {challenges.map((c) => {
           const mine = c.members.find((m) => m.userId === ctx.me.id);
           const progress = c.scope === "shared" ? c.groupProgress : mine?.progress ?? 0;
           const complete = progress >= c.target;
           return (
-            <Card key={c.id} className={complete ? "border-mint-300" : undefined}>
+            <Card key={c.id} className={complete ? "tone-mint" : undefined}>
               <div className="mb-2 flex items-center justify-between gap-2">
                 <Badge tone={c.scope === "shared" ? "primary" : "sky"}>{c.scope === "shared" ? <><Users className="size-3" /> Together</> : <><User className="size-3" /> Solo</>}</Badge>
                 <Badge tone="butter">+{c.xpReward} XP</Badge>

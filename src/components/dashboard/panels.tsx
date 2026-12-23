@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { ArrowRight, CalendarClock, Check, Clock, Flame, Swords, Target, Trophy, Users } from "lucide-react";
-import { CharacterSvg } from "@/components/characters/character-svg";
+import { PlayfulPet } from "@/components/characters/playful-pet";
+import { CountUp } from "@/components/ui/count-up";
 import { AchievementIcon } from "@/components/icons";
 import { ButtonLink, Card, CardTitle, EmptyState, ProgressBar, StateBadge, cn } from "@/components/ui/primitives";
 import type { DashboardData } from "./types";
 
 const more = (href: string, label: string) => (
-  <Link href={href} className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-footnote font-bold text-primary-500 transition-colors hover:bg-primary-100 hover:text-primary-700 dark:hover:bg-primary-500/15 dark:hover:text-primary-300">
+  <Link href={href} className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-footnote font-semibold text-primary-500 transition-colors hover:bg-primary-300/25">
     {label}<ArrowRight className="size-3.5" aria-hidden />
   </Link>
 );
@@ -16,17 +17,17 @@ export function Greeting({ d }: { d: DashboardData }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="text-balance font-display text-title-1 font-semibold text-ink">{d.greeting}, {d.me.name}</h1>
-        <p className="mt-1 text-pretty text-callout text-ink-soft" data-testid="motivation">{d.motivation}</p>
+        <h1 className="text-balance font-display text-title-1 font-semibold text-ink sm:text-display">{d.greeting}, {d.me.name}</h1>
+        <p className="mt-1.5 text-pretty text-[1.0625rem] text-ink-soft" data-testid="motivation">{d.motivation}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         {d.studying && (
-          <Link href="/study-room" className="glass-tinted inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-footnote font-bold text-ink">
+          <Link href="/study-room" className="glass-tinted inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-footnote font-semibold text-ink">
             <span className="size-2 animate-pulse rounded-full bg-mint-500" aria-hidden />Focus session running
           </Link>
         )}
-        <span className="glass-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-footnote font-bold text-ink">
-          <Flame className="size-4 text-coral-500" aria-hidden />{d.streak.current}-day streak
+        <span className="glass-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-footnote font-semibold text-ink">
+          <Flame className="flicker size-4 fill-coral-300 text-coral-500" aria-hidden />{d.streak.current}-day streak
         </span>
       </div>
     </header>
@@ -36,15 +37,15 @@ export function Greeting({ d }: { d: DashboardData }) {
 export function QuickStats({ d }: { d: DashboardData }) {
   return (
     <section aria-label="Your statistics" className="@container">
-      <ul className="grid grid-cols-2 gap-3 @lg:grid-cols-4 @5xl:grid-cols-8">
+      <ul className="stagger grid grid-cols-2 gap-3 @lg:grid-cols-4 @7xl:grid-cols-8">
         {d.stats.map(({ label, value, hint, href, icon: Icon }) => (
           <li key={label}>
-            <Link href={href} className="group flex h-full flex-col rounded-[var(--radius-card)] border border-line/80 bg-surface p-3.5 shadow-soft transition-[transform,box-shadow,border-color] duration-(--dur-base) ease-out-strong hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-lift active:scale-[0.98] dark:hover:border-primary-500/40">
-              <span className="flex items-center justify-between text-caption font-bold text-muted">
+            <Link href={href} data-tilt className="tile group flex h-full flex-col rounded-[1.375rem] p-4">
+              <span className="flex items-center justify-between gap-2 text-caption font-semibold text-muted">
                 {label}
-                <Icon className="size-4 text-primary-500 transition-transform duration-(--dur-base) group-hover:scale-110" aria-hidden />
+                <span className="app-icon size-7 shrink-0 rounded-[0.6rem]"><Icon className="size-4" aria-hidden /></span>
               </span>
-              <span className="mt-1.5 font-display text-title-2 font-semibold tabular-nums text-ink">{value}</span>
+              <span className="mt-1.5 font-display text-title-2 font-semibold tabular-nums text-ink"><CountUp text={value} /></span>
               <span className="mt-auto truncate pt-0.5 text-caption text-muted">{hint}</span>
             </Link>
           </li>
@@ -65,7 +66,7 @@ export function DailyGoals({ d }: { d: DashboardData }) {
             <li key={q.label}>
               <Link href={q.href} className="group block rounded-xl">
                 <span className="flex items-center justify-between gap-3 text-callout">
-                  <span className={cn("flex items-center gap-2 font-bold", done ? "text-mint-700 dark:text-mint-300" : "text-ink group-hover:text-primary-500")}>
+                  <span className={cn("flex items-center gap-2 font-semibold", done ? "text-mint-700 dark:text-mint-300" : "text-ink group-hover:text-primary-500")}>
                     <span className={cn("grid size-5 place-items-center rounded-full border transition-[background-color,border-color] duration-(--dur-base)",
                       done ? "border-mint-500 bg-mint-500 text-white" : "border-line-strong")}>
                       {done && <Check className="size-3 animate-[medal_var(--spring-bouncy-dur)_var(--spring-bouncy)_both]" strokeWidth={3} aria-hidden />}
@@ -99,8 +100,8 @@ export function ContinueLearning({ d }: { d: DashboardData }) {
   return (
     <Card className="flex min-w-0 flex-col" data-testid="continue-learning">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <p className="text-footnote font-bold text-muted">Continue learning</p>
-        {n.track && <span className="rounded-md px-1.5 py-0.5 text-caption font-extrabold text-[#2d2433]" style={{ background: n.track.color }}>{n.track.code} · {n.track.title}</span>}
+        <p className="text-footnote font-semibold text-muted">Continue learning</p>
+        {n.track && <span className="rounded-full px-2.5 py-0.5 text-caption font-semibold text-[#22304a]" style={{ background: n.track.color }}>{n.track.code} · {n.track.title}</span>}
       </div>
       <h2 className="mt-2 text-balance font-display text-title-2 font-semibold text-ink">{n.title}</h2>
       {n.reason && <p className="mt-1 text-footnote text-ink-soft">{n.reason}</p>}
@@ -121,13 +122,13 @@ export function ContinueLearning({ d }: { d: DashboardData }) {
 /** Floating glass shortcuts for the actions people reach for most. */
 export function QuickActions({ d }: { d: DashboardData }) {
   return (
-    <nav aria-label="Quick actions" className="-mx-4 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:mx-0 sm:px-0">
-      <ul className="flex min-w-max gap-2 sm:min-w-0 sm:flex-wrap">
+    <nav aria-label="Quick actions" className="-mx-4 -my-4 overflow-x-auto px-4 py-5 [scrollbar-width:none]">
+      <ul className="stagger flex min-w-max gap-2 sm:min-w-0 sm:flex-wrap">
         {d.quick.map(({ href, icon: Icon, label }) => (
           <li key={label}>
-            <Link href={href} className="glass glass-press specular inline-flex min-h-11 items-center gap-2 rounded-full py-1.5 pl-1.5 pr-4 text-footnote font-bold text-ink">
-              <span className="relative z-[1] grid size-8 place-items-center rounded-full bg-primary-500 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25)]"><Icon className="size-4" aria-hidden /></span>
-              <span className="relative z-[1]">{label}</span>
+            <Link href={href} className="glass-chip glass-press inline-flex min-h-12 items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-5 text-footnote font-semibold text-ink">
+              <span className="accent-fill grid size-9 place-items-center rounded-full"><Icon className="size-4" aria-hidden /></span>
+              {label}
             </Link>
           </li>
         ))}
@@ -177,9 +178,9 @@ export function PartnerPanel({ d }: { d: DashboardData }) {
         </EmptyState>
       ) : (
         <>
-          <div className="flex items-center gap-3 rounded-2xl bg-surface-2/80 p-3">
+          <div className="flex items-center gap-3 well rounded-[1.25rem] p-3">
             <span className="relative">
-              <CharacterSvg id={p.avatarId} size={44} mood={p.studying ? "focus" : "idle"} accessory={p.accessory} />
+              <PlayfulPet id={p.avatarId} size={44} mood={p.studying ? "focus" : "idle"} accessory={p.accessory} label={`Wave at ${p.name}`} />
               {p.studying && <span className="absolute -right-0.5 bottom-1 size-3 rounded-full bg-mint-500 ring-2 ring-surface" aria-hidden />}
             </span>
             <div className="min-w-0">
@@ -229,8 +230,8 @@ export function AchievementsPanel({ d }: { d: DashboardData }) {
       ) : (
         <ul className="space-y-2.5">
           {d.achievements.map((a) => (
-            <li key={a.key} className="flex items-center gap-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-butter-100 to-primary-50 text-butter-700 shadow-[inset_0_1px_0_rgb(255_255_255/0.8)] dark:from-butter-700/30 dark:to-primary-700/20 dark:text-butter-100">
+            <li key={a.key} className="group flex items-center gap-3">
+              <span className="medallion grid size-10 shrink-0 place-items-center rounded-[0.8rem] bg-gradient-to-br from-butter-300/60 to-butter-300/25 text-butter-700 shadow-[var(--bevel-soft)] dark:from-butter-500/35 dark:to-butter-500/15 dark:text-butter-100">
                 <AchievementIcon name={a.icon} className="size-4" />
               </span>
               <span className="min-w-0 flex-1">

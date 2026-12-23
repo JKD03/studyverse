@@ -23,7 +23,7 @@ function Podium({ rows, metric, title, subtitle, meId, unit = "XP", display }: {
       <p className="-mt-3 mb-4 text-xs text-muted">{subtitle}</p>
       <ol className="space-y-3">
         {sorted.map((r) => (
-          <li key={r.user_id} className={cn("flex items-center gap-3 rounded-2xl border p-3", leader === r.user_id ? "border-butter-300 bg-butter-100/50 dark:bg-butter-700/15" : "border-line")}>
+          <li key={r.user_id} className={cn("tile flex items-center gap-3 rounded-[1.25rem] p-3.5", leader === r.user_id && "tone-butter")}>
             <div className="relative">
               {leader === r.user_id && <Crown className="absolute -top-3 left-1/2 size-5 -translate-x-1/2 fill-butter-300 text-butter-500" aria-label="Leader" />}
               <CharacterSvg id={r.avatar_id} size={48} accessory={r.cosmetics?.accessory} mood={leader === r.user_id ? "cheer" : "idle"} />
@@ -50,7 +50,7 @@ export default async function LeaderboardPage() {
   return (
     <>
       <PageHeader eyebrow="Together" title="Leaderboard" subtitle="Weekly standings reset every Monday (UTC). Lifetime totals never reset." />
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <Podium rows={board} metric={(r) => r.weekly_xp} title="This week" subtitle="XP earned since Monday" meId={ctx.me.id} />
         <Podium rows={board} metric={(r) => r.lifetime_xp} title="Lifetime" subtitle="All XP ever earned" meId={ctx.me.id} />
         <Podium rows={board} metric={(r) => r.topics_mastered * 1000 + r.topics_completed} title="Mastery" subtitle="Topics mastered, then completed (not XP)" meId={ctx.me.id}

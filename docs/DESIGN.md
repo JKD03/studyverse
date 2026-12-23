@@ -5,21 +5,26 @@ components in `src/components/ui/`.
 
 ## Principles
 
-- **Glass floats, content stays solid.** Glass is for navigation, menus, toasts, bubbles and controls over scenes.
-  Lessons, questions, code and results sit on the solid `Card`. Never stack light glass on light glass.
+- **Two layers.** Floating chrome (navigation, header capsules, menus, toasts, controls over scenes) is real glass: it
+  blurs, and on Chromium bends, what passes behind it. Content (`Card`, tiles) is a translucent *sheet* that lets the
+  wallpaper tint it but never blurs. Never put a `.glass*` surface inside another.
 - **One bold moment per page.** On the dashboard it's the companion's study corner beside the next action.
 - **Motion answers people.** Critically damped springs for UI (`--spring`), a little bounce only for celebrations
   (`--spring-bouncy`). Exits are faster than entrances. Celebrations fire only on server-confirmed events.
+- **Glass answers the pointer.** Light pools under the cursor, some cards lean towards it and presses ripple. All of it
+  is feedback on what you're touching, never decoration that competes with reading.
 - **Reduced motion and transparency are first-class.** Movement stops and surfaces cross-fade; with reduced
-  transparency every material turns solid.
+  transparency every material turns solid. Both can be overridden per device (see Glass and motion settings).
 
 ## Tokens
 
 | Group | Tokens |
 |---|---|
 | Colour | `--sv-*` semantic (bg, surface, ink, muted, border, ring), brand scales `pink/lav/sky/mint/butter/coral` |
-| Materials | `.glass-chip` (thin), `.glass` (regular), `.glass-strong` / `.glass-thick` (menus, sheets), `.glass-clear`, `.glass-tinted`, `.glass-dark`, `.glass-bubble`, plus `.specular` (light-catching rim, no extra blur) |
-| Type | `text-display`, `text-title-1/2/3`, `text-callout`, `text-footnote`, `text-caption` (Fraunces for display, Nunito for text) |
+| Floating glass | `.glass-chip` (thin), `.glass` (regular), `.glass-strong` / `.glass-thick` (menus, dialogs), `.glass-clear`, `.glass-tinted`, `.glass-dark`, `.glass-bubble`; add `<LiquidLens />` inside for refraction on a few small bars |
+| Content surfaces | `.sheet` (cards), `.tile` (items on or beside a card), `.tone-primary/secondary/mint/butter/coral` to tint either |
+| Controls | `.well` (groove) + `.drop` (the bead that slides in it), `.accent-fill` (primary buttons), `.app-icon`, `.dock`, `.scroll-edge` (content dissolving under the header) |
+| Type | `text-display`, `text-title-1/2/3`, `text-callout`, `text-footnote`, `text-caption`. Display is `ui-rounded` (SF Rounded on Apple devices) then Nunito; text is the Apple system font then Inter |
 | Radius | `--radius-item` < `--radius-menu` < `--radius-card` < `--radius-panel` < `--radius-hero` |
 | Shadow | `shadow-soft`, `shadow-lift`, `shadow-float` |
 | Layers | `z-(--z-raised/sticky/nav/pet/popover/toast/dialog/tooltip)` |
@@ -38,9 +43,31 @@ components in `src/components/ui/`.
 | `LinkTabs` (`tabs.tsx`) | Route tabs with a pill that springs between tabs. |
 | Toasts (`useToast`, `useRewardToast`) | Pause on hover/focus, swipe to dismiss, achievement reveal with sparks. |
 | `usePresence` | Keeps a surface mounted for its exit; pair with `.presence`, `.presence-sheet`, `.presence-fade`, `.presence-toast`. |
-| `Sparkburst` | One-shot CSS particles for real milestones; hidden under reduced motion. |
+| `Sparkburst` | One-shot CSS particles for real milestones and poked pets; hidden under reduced motion. |
+| `LiquidLens` | SVG displacement map behind a floating bar. Chromium only; other browsers keep the plain blur. |
+| `LiveSurfaces` | Mounted once in the root layout. Document-level listeners write `--mx/--my/--glow` on the surface under the pointer and `--rx/--ry` on `[data-tilt]`, and send ripples out from presses. |
+| `CountUp`, `Orbs` | Numbers that count up on first view; slow drifting light behind the landing and login pages. |
+| `PlayfulPet`, `PetDock` | A pet that hops when poked; the landing page's dock, which magnifies under the pointer. |
 | `Button` | `pending` shows a spinner, blocks repeats and sets `aria-busy`. Variants: primary, secondary, soft, glass, ghost, danger. |
 | `Field` | Label, control, then the error (announced) or hint. Pair inputs with `aria-invalid`. |
+
+## Motion
+
+Everything is CSS, driven by classes in `globals.css`: `.page-enter` (the `(app)` template), `.stagger` (short lists),
+scroll-driven reveals on `.sheet` and `li > .tile`, and data that draws itself in (`.bar-fill`, `.ring-fill`,
+`.radar-shape`, `.heat-cell`). Changing theme spreads the new one out from the control (`spreadTheme`).
+
+Scripts must ask `prefersReducedMotion()` (`src/lib/motion.ts`), not `matchMedia`, so the setting below is honoured.
+Don't use Tailwind's `motion-safe:`/`motion-reduce:` for the same reason.
+
+## Glass and motion settings
+
+Settings > Appearance has two choices stored per device in `localStorage`, because the operating system's own
+transparency and animation switches are per device too:
+
+- **Glass** (`sv-glass`, `html[data-glass]`): Automatic follows `prefers-reduced-transparency`; Clear and Solid override it.
+- **Motion** (`sv-motion-device`, `html[data-motion="full"]`): Automatic follows `prefers-reduced-motion`; Always on
+  overrides it. The profile's "Reduce motion" (`data-motion="reduced"`) always wins over both.
 
 ## Companion
 

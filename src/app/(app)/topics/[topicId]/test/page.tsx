@@ -58,24 +58,24 @@ export default async function TestPage({ params }: PageProps<"/topics/[topicId]/
   ];
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="space-y-4">
         {active && (
-          <Card className="flex flex-wrap items-center justify-between gap-3 border-secondary-300">
+          <Card className="flex flex-wrap items-center justify-between gap-3 tone-secondary">
             <div>
               <p className="font-bold">You have a {MODES[active.mode as AssessmentMode].label.toLowerCase()} in progress</p>
               <p className="text-sm text-muted">Your answers are saved. Pick up where you left off.</p>
             </div>
-            <Link href={`/assess/${active.id}`} className="inline-flex h-10 items-center rounded-full bg-ink px-4 font-semibold text-bg transition-transform duration-150 active:scale-[0.97]">Resume</Link>
+            <Link href={`/assess/${active.id}`} className="inline-flex h-10 items-center accent-fill rounded-full px-5 font-semibold transition-transform duration-150 active:scale-[0.96]">Resume</Link>
           </Card>
         )}
         {dueReview && (
-          <Card className="border-butter-300 bg-butter-100/60">
-            <p className="font-bold text-butter-700">Topic review due</p>
+          <Card className="tone-butter">
+            <p className="font-bold text-butter-700 dark:text-butter-300">Topic review due</p>
             <p className="text-sm text-ink-soft">Passing a topic test now counts as your spaced review and extends the interval.</p>
           </Card>
         )}
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {modes.map((m) => (
             <Card key={m.mode} className="flex flex-col">
               <p className="font-display text-title-3 font-semibold">{MODES[m.mode].label}</p>
@@ -129,7 +129,7 @@ export default async function TestPage({ params }: PageProps<"/topics/[topicId]/
                   <Link href={`/assess/${h.id}`} className="flex justify-between gap-2 rounded-lg px-1 py-0.5 hover:bg-surface-2">
                     <span className="text-muted">{shortDate(h.started_at)} · {MODES[h.mode as AssessmentMode].label}</span>
                     {h.status === "active" ? <span className="font-bold text-secondary-500">In progress</span>
-                      : <span className={(h.score_pct ?? 0) >= pass ? "font-bold text-mint-700" : "font-bold text-coral-500"}>{h.score_pct ?? "–"}%</span>}
+                      : <span className={(h.score_pct ?? 0) >= pass ? "font-bold text-mint-700 dark:text-mint-300" : "font-bold text-coral-500"}>{h.score_pct ?? "–"}%</span>}
                   </Link>
                 </li>
               ))}

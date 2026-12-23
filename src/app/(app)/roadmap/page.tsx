@@ -32,7 +32,7 @@ export default async function RoadmapPage() {
         <span className="flex items-center gap-1.5"><Lock className="size-3" /> prerequisites pending</span>
       </div>
 
-      <div className="space-y-8">
+      <div className="space-y-10">
         {cur.tracks.map((t) => {
           const topics = cur.topicsByTrack(t.id);
           const count = topics.filter((x) => done(mine[x.id])).length;
@@ -40,7 +40,7 @@ export default async function RoadmapPage() {
             <section key={t.id} aria-labelledby={`track-${t.id}`}>
               <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
                 <Link href={`/tracks/${t.id}`} className="group flex items-center gap-3">
-                  <span className="grid size-10 place-items-center rounded-2xl font-display text-title-3 font-semibold text-[#2d2433]" style={{ background: t.color }}>{t.code}</span>
+                  <span className="grid size-12 place-items-center rounded-[1.05rem] font-display text-title-3 font-semibold text-[#22304a] shadow-[var(--bevel),var(--drop-shadow)]" style={{ background: t.color }}>{t.code}</span>
                   <div>
                     <h2 id={`track-${t.id}`} className="font-display text-title-3 font-semibold group-hover:text-primary-500">{t.title}</h2>
                     <p className="text-xs text-muted">{topics.length} topics · ~{Math.round(t.estimated_hours)}h</p>
@@ -48,15 +48,15 @@ export default async function RoadmapPage() {
                 </Link>
                 <div className="w-48"><ProgressBar value={count} max={topics.length} tone="secondary" size="sm" label={`${t.title} progress`} /><p className="mt-1 text-right text-xs text-muted">{count}/{topics.length} complete</p></div>
               </div>
-              <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {topics.map((topic, i) => {
                   const unlocked = isUnlocked(topic.id, cur.prereqs, mine);
                   const pre = (cur.prereqs[topic.id] ?? []).map((p) => cur.topicById.get(p)?.title).filter(Boolean);
                   return (
                     <li key={topic.id}>
-                      <Link href={`/topics/${topic.id}`}
-                        className={cn("flex h-full flex-col rounded-2xl border bg-surface p-3.5 transition hover:-translate-y-0.5 hover:shadow-lift",
-                          done(mine[topic.id]) ? "border-mint-300/80" : "border-line", !unlocked && "opacity-75")}>
+                      <Link href={`/topics/${topic.id}`} data-tilt
+                        className={cn("tile flex h-full flex-col rounded-[1.375rem] p-4",
+                          done(mine[topic.id]) && "tone-mint", !unlocked && "opacity-75")}>
                         <div className="flex items-start justify-between gap-2">
                           <span className="text-xs font-bold text-muted">{t.code}{i + 1}{topic.kind === "case_study" ? " · case study" : topic.kind === "exercise" ? " · exercise" : ""}</span>
                           {!unlocked && <Lock className="size-3.5 text-muted" aria-label="Prerequisites pending" />}

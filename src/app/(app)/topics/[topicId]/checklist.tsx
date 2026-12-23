@@ -34,9 +34,9 @@ export function Checklist({ topicId, items, checked }: { topicId: string; items:
         return (
           <li key={i}>
             <button type="button" role="checkbox" aria-checked={on} onClick={() => toggle(i)}
-              className={cn("flex w-full items-start gap-3 rounded-xl border px-3 py-2.5 text-left text-sm transition",
-                on ? "border-mint-300 bg-mint-100/60 dark:bg-mint-700/15" : "border-line hover:border-secondary-300")}>
-              <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border",
+              className={cn("flex w-full items-start gap-3 tile rounded-2xl px-3.5 py-3 text-left text-sm",
+                on && "tone-mint")}>
+              <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border",
                 on ? "border-mint-500 bg-mint-500 text-white" : "border-line-strong")}>{on && <Check className="size-3.5" />}</span>
               <span className={on ? "text-ink" : "text-ink-soft"}><span className="mr-1 font-bold text-muted">{i + 1}.</span>{item}</span>
             </button>

@@ -27,7 +27,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
       {!q ? null : hits.length === 0 ? (
         <EmptyState icon={<SearchX />} title="Nothing matches that">Try a pattern (“sliding window”), a concept (“consistent hashing”) or a problem title.</EmptyState>
       ) : (
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           {GROUPS.map(({ kind, title, icon: Icon }) => {
             const list = by(kind);
             if (!list.length) return null;

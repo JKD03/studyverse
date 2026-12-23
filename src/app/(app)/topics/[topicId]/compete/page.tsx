@@ -26,12 +26,12 @@ export default async function CompetePage({ params }: PageProps<"/topics/[topicI
   return (
     <div className="space-y-5">
       {!t.ctx.partner && <EmptyState title="Invite your partner to compete">Topic battles need two players.</EmptyState>}
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {standings.map((s, i) => {
           const p = people.get(s.user_id);
           const isLeader = leader === s.user_id;
           return (
-            <Card key={s.user_id} className={cn(isLeader && "border-butter-300 shadow-lift ring-2 ring-butter-100 dark:ring-butter-700/30")}>
+            <Card key={s.user_id} className={cn(isLeader && "tone-butter")}>
               <div className="flex items-center gap-4">
                 <div className="relative">
                   {isLeader && <Crown className="absolute -top-4 left-1/2 size-7 -translate-x-1/2 fill-butter-300 text-butter-500" aria-label="Topic leader" />}
@@ -44,12 +44,12 @@ export default async function CompetePage({ params }: PageProps<"/topics/[topicI
                 </div>
               </div>
               <dl className="mt-4 grid grid-cols-3 gap-2 text-center text-sm">
-                <div className="rounded-xl bg-surface-2 p-2"><dt className="text-xs text-muted">XP</dt><dd className="font-bold">{s.xp}</dd></div>
-                <div className="rounded-xl bg-surface-2 p-2"><dt className="text-xs text-muted">Attempted</dt><dd className="font-bold">{s.attempted}</dd></div>
-                <div className="rounded-xl bg-surface-2 p-2"><dt className="text-xs text-muted">Solved</dt><dd className="font-bold">{s.solved}</dd></div>
-                <div className="rounded-xl bg-surface-2 p-2"><dt className="text-xs text-muted">Solo rate</dt><dd className="font-bold">{s.solved >= 3 ? `${pct(s.independent_solved, s.solved)}%` : "—"}</dd></div>
-                <div className="rounded-xl bg-surface-2 p-2"><dt className="text-xs text-muted">Quiz best</dt><dd className="font-bold">{s.quiz_best_pct ?? "—"}{s.quiz_best_pct !== null ? "%" : ""}</dd></div>
-                <div className="rounded-xl bg-surface-2 p-2"><dt className="text-xs text-muted">Mastery</dt><dd className="font-bold">{s.mastery_score}</dd></div>
+                <div className="tile rounded-2xl p-3"><dt className="text-xs text-muted">XP</dt><dd className="font-bold">{s.xp}</dd></div>
+                <div className="tile rounded-2xl p-3"><dt className="text-xs text-muted">Attempted</dt><dd className="font-bold">{s.attempted}</dd></div>
+                <div className="tile rounded-2xl p-3"><dt className="text-xs text-muted">Solved</dt><dd className="font-bold">{s.solved}</dd></div>
+                <div className="tile rounded-2xl p-3"><dt className="text-xs text-muted">Solo rate</dt><dd className="font-bold">{s.solved >= 3 ? `${pct(s.independent_solved, s.solved)}%` : "—"}</dd></div>
+                <div className="tile rounded-2xl p-3"><dt className="text-xs text-muted">Quiz best</dt><dd className="font-bold">{s.quiz_best_pct ?? "—"}{s.quiz_best_pct !== null ? "%" : ""}</dd></div>
+                <div className="tile rounded-2xl p-3"><dt className="text-xs text-muted">Mastery</dt><dd className="font-bold">{s.mastery_score}</dd></div>
               </dl>
               {s.core_total > 0 && <ProgressBar value={s.solved} max={s.core_total} tone="mint" size="sm" className="mt-3" label="Core problems" />}
             </Card>

@@ -40,23 +40,23 @@ export default async function AchievementsPage() {
         return (
           <section key={cat} className="mb-6">
             <h2 className="mb-3 text-sm font-bold text-muted">{CATEGORY[cat]}</h2>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((d) => {
                 const who = got.get(d.id);
                 const mine = who?.get(ctx.me.id);
                 return (
-                  <Card key={d.id} className={cn("flex gap-3", !mine && "bg-surface-2/60 shadow-none")}>
+                  <Card key={d.id} data-tilt className={cn("group flex gap-3", !mine && "opacity-80 shadow-none")}>
                     <span className={cn("relative grid size-12 shrink-0 place-items-center rounded-2xl",
-                      mine ? "bg-gradient-to-br from-butter-100 to-primary-100 text-butter-700 shadow-[inset_0_1px_0_rgb(255_255_255/0.8),0_2px_8px_-2px_rgb(217_160_44/0.35)] dark:from-butter-700/40 dark:to-primary-700/30 dark:text-butter-100"
+                      mine ? "medallion bg-gradient-to-br from-butter-300/70 to-butter-300/25 text-butter-700 shadow-[var(--bevel),0_4px_12px_-4px_rgb(217_160_44/0.5)] dark:from-butter-500/40 dark:to-butter-500/15 dark:text-butter-100"
                         : "border border-dashed border-line-strong text-muted")}>
                       <AchievementIcon name={d.icon} className="size-6" />
-                      {!mine && <span className="absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full bg-surface text-muted shadow-soft"><Lock className="size-3" aria-label="Locked" /></span>}
+                      {!mine && <span className="absolute -bottom-1 -right-1 grid size-5 place-items-center drop rounded-full text-muted"><Lock className="size-3" aria-label="Locked" /></span>}
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="font-bold">{d.title}</p>
                       <p className="text-sm text-muted">{d.description}</p>
                       <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted">
-                        <span className="font-bold text-butter-700">+{d.xp_reward} XP</span>
+                        <span className="font-bold text-butter-700 dark:text-butter-300">+{d.xp_reward} XP</span>
                         {ctx.members.map((m) => who?.get(m.id) ? (
                           <span key={m.id} className="flex items-center gap-1"><CharacterSvg id={m.avatar_id} size={18} />{m.id === ctx.me.id ? "You" : m.display_name} · {shortDate(who.get(m.id)!)}</span>
                         ) : null)}

@@ -46,7 +46,7 @@ export function SkillsRadar({ players, tracks }: { players: Competitor[]; tracks
               );
             })}
             {players.map((p, pi) => (
-              <g key={p.id}>
+              <g key={p.id} className="radar-shape" style={{ transformOrigin: `${C}px ${C}px`, animationDelay: `${pi * 120}ms` }}>
                 <polygon points={p.skills.map((v, i) => pt(i, v).join(",")).join(" ")} fill={COLORS[pi]} fillOpacity={0.14} stroke={COLORS[pi]} strokeWidth={2} strokeLinejoin="round" />
                 {p.skills.map((v, i) => {
                   const [x, y] = pt(i, v);

@@ -26,7 +26,7 @@ export function TopicNotebook({ topic, marks, notes, resources, compact = false 
         {highlights.length === 0 ? <p className="text-callout text-muted">Nothing highlighted yet. Select text while reading to collect it here.</p> : (
           <ol className="space-y-2.5">
             {highlights.map((m) => (
-              <li key={m.id} className="flex gap-2.5 rounded-xl bg-surface-2/70 p-3">
+              <li key={m.id} className="flex gap-2.5 tile rounded-2xl p-3">
                 <span aria-hidden className={cn("w-1 shrink-0 rounded-full", BAR[m.color])} />
                 <div className="min-w-0">
                   <PaintedQuote color={m.color}>
@@ -49,7 +49,7 @@ export function TopicNotebook({ topic, marks, notes, resources, compact = false 
               {videos.map((m) => {
                 const r = m.resource_id ? resources.get(m.resource_id) : undefined;
                 return (
-                  <li key={m.id} className="rounded-xl bg-surface-2/70 p-3 text-callout">
+                  <li key={m.id} className="tile rounded-2xl p-3 text-callout">
                     <a href={r ? atTime(r.url, m.timestamp_seconds) : "#"} target="_blank" rel="noopener noreferrer" className="group flex items-start gap-2">
                       <PlayCircle className="mt-0.5 size-4 shrink-0 text-coral-500" aria-hidden />
                       <span className="min-w-0">
@@ -68,7 +68,7 @@ export function TopicNotebook({ topic, marks, notes, resources, compact = false 
           <section aria-label={`Your notes for ${topic.title}`}>
             <h3 className="mb-2 text-footnote font-bold text-muted">Your notes</h3>
             <ul className="space-y-2">
-              {notes.map((n) => <li key={n.id} className="whitespace-pre-wrap rounded-xl bg-surface-2/70 p-3 text-callout text-ink">{n.content}</li>)}
+              {notes.map((n) => <li key={n.id} className="whitespace-pre-wrap tile rounded-2xl p-3 text-callout text-ink">{n.content}</li>)}
             </ul>
           </section>
         )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 import { Palette, Shirt, Sparkles } from "lucide-react";
 import { behaviorFor } from "@/lib/avatars/behaviors";
 import { registerStage, useAvatarEvents } from "@/lib/avatars/events";
@@ -87,7 +88,7 @@ export function AvatarStage({
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read the OS setting once mounted
-    setOsReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    setOsReduced(prefersReducedMotion());
   }, []);
 
   /** Walks to a spot in the room; the pedestal has nowhere to go. */
@@ -221,7 +222,7 @@ export function AvatarStage({
             <MenuTrigger>
               {(t) => (
                 <button {...t} onPointerDown={stop} aria-label={`${c.name} options`}
-                  className="glass glass-press grid size-11 place-items-center rounded-full text-primary-500 data-[state=open]:bg-white/85 data-[state=open]:text-primary-700 dark:data-[state=open]:bg-white/20">
+                  className="glass glass-press grid size-11 place-items-center rounded-full text-primary-500">
                   <Sparkles className="size-[18px]" aria-hidden />
                 </button>
               )}

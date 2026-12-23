@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 import { characterById, type Mood } from "@/lib/characters";
 import { cn } from "@/components/ui/primitives";
 import { PetSprite, fitBox } from "./pet-sprite";
@@ -11,7 +12,7 @@ export function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read motion preferences once mounted
-    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduced");
+    setReduced(prefersReducedMotion());
   }, []);
   return reduced;
 }

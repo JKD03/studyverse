@@ -7,7 +7,7 @@ import type { Competitor } from "@/lib/competition-view";
 import type { HeatDay } from "@/lib/competition";
 
 // Sequential: one hue, light to dark, from the active theme's accent ramp. Level 0 is the empty well.
-const LEVELS = ["bg-surface-2 ring-1 ring-inset ring-line", "bg-primary-100", "bg-primary-200", "bg-primary-300", "bg-primary-500"];
+const LEVELS = ["bg-surface-2", "bg-primary-300/35", "bg-primary-300/70", "bg-primary-300", "bg-primary-500"];
 const level = (d: HeatDay) => (d.attempts === 0 && d.points === 0 ? 0 : d.attempts <= 1 ? 1 : d.attempts <= 3 ? 2 : d.attempts <= 5 ? 3 : 4);
 const fmt = (iso: string) => new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(iso));
 const ROWS = ["Mon", "", "Wed", "", "Fri", "", ""];
@@ -31,7 +31,11 @@ export function ActivityHeatmap({ players, weeks }: { players: Competitor[]; wee
       const d = days[c * 7];
       if (!d) continue;
       const m = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(new Date(d.day));
-      if (m !== last) { out.push({ col: c, label: m }); last = m; }
+      if (m === last) continue;
+      last = m;
+      // A month with only a column or two before the next has no room for its label.
+      if (out.length && c - out[out.length - 1].col < 3) out.pop();
+      out.push({ col: c, label: m });
     }
     return out;
   }, [days, weeks]);
@@ -73,7 +77,7 @@ export function ActivityHeatmap({ players, weeks }: { players: Competitor[]; wee
             className="grid grid-flow-col grid-rows-7 gap-[3px] rounded-sm">
             {days.map((x, i) => (
               <span key={x.day} aria-hidden onPointerEnter={() => setActive(i)}
-                className={cn("size-3 rounded-[3px] transition-transform duration-(--dur-fast)", LEVELS[level(x)], i === active && "scale-125 outline-2 outline-offset-1 outline-ring")} />
+                className={cn("heat-cell size-3 rounded-[3.5px] transition-transform duration-(--dur-fast)", LEVELS[level(x)], i === active && "scale-150 outline-2 outline-offset-1 outline-ring")} style={{ animationDelay: `${Math.floor(i / 7) * 16 + (i % 7) * 12}ms` }} />
             ))}
           </div>
         </div>

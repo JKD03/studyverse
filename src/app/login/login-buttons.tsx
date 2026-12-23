@@ -38,7 +38,7 @@ export function LoginButtons({ next }: { next: string }) {
     <div className="mt-8 flex flex-col gap-3">
       {/* Google brand guidelines: white button, Google "G", "Continue with Google". */}
       <button type="button" onClick={() => signIn("google")} disabled={pending !== null}
-        className={cn("flex h-12 items-center justify-center gap-3 rounded-full border border-[#dadce0] bg-white px-5 font-semibold text-[#1f1f1f] shadow-soft transition hover:bg-[#f8f9fa] disabled:opacity-60")}>
+        className={cn("flex h-13 items-center justify-center gap-3 rounded-full border border-[#dadce0] bg-white px-5 font-semibold text-[#1f1f1f] shadow-soft transition-[background-color,transform] duration-(--dur-fast) hover:bg-[#f8f9fa] active:scale-[0.97] disabled:opacity-60")}>
         <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden>
           <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
           <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
@@ -49,7 +49,7 @@ export function LoginButtons({ next }: { next: string }) {
       </button>
 
       {error && (
-        <div role="alert" className="rounded-2xl bg-coral-100/70 px-4 py-3 text-sm font-semibold text-coral-500">
+        <div role="alert" className="tile tone-coral rounded-2xl px-4 py-3 text-sm font-medium text-coral-700 dark:text-coral-100">
           {error} <button type="button" className="underline" onClick={() => setError(null)}>Dismiss</button>
         </div>
       )}

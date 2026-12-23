@@ -8,7 +8,7 @@ const COLORS = ["var(--color-primary-300)", "var(--color-secondary-300)", "var(-
  */
 export function Sparkburst({ count = 12, radius = 34, className }: { count?: number; radius?: number; className?: string }) {
   return (
-    <span aria-hidden className={cn("pointer-events-none absolute inset-0 motion-reduce:hidden [[data-motion=reduced]_&]:hidden", className)}>
+    <span aria-hidden className={cn("pointer-events-none absolute inset-0 sparks", className)}>
       {Array.from({ length: count }, (_, i) => {
         const a = (i / count) * Math.PI * 2 + (i % 2) * 0.3;
         const r = radius * (0.75 + ((i * 37) % 10) / 25);

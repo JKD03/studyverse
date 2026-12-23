@@ -57,7 +57,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
         <section className="space-y-4">
           <CardTitle className="mb-0">Profile</CardTitle>
           <Field label="Display name" htmlFor="dn" error={shown("dn")}><input id="dn" value={displayName} maxLength={40} onChange={(e) => setName(e.target.value)} onBlur={blur("dn")} aria-invalid={!!shown("dn")} autoComplete="nickname" className={inputClass} required /></Field>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Interview language" htmlFor="lang">
               <select id="lang" value={language} onChange={(e) => setLanguage(e.target.value as Profile["preferred_language"])} className={inputClass}>
                 {Object.entries(LANGUAGE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -73,7 +73,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
 
         <section className="space-y-4">
           <CardTitle className="mb-0">Goals</CardTitle>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Daily study goal (minutes)" htmlFor="dg" error={shown("dg")}><input id="dg" type="number" inputMode="numeric" min={15} max={600} value={dailyGoalMinutes} onChange={(e) => setDaily(Number(e.target.value))} onBlur={blur("dg")} aria-invalid={!!shown("dg")} className={inputClass} /></Field>
             <Field label="Weekly problems goal" htmlFor="wg" error={shown("wg")}><input id="wg" type="number" inputMode="numeric" min={1} max={100} value={weeklyProblemGoal} onChange={(e) => setWeekly(Number(e.target.value))} onBlur={blur("wg")} aria-invalid={!!shown("wg")} className={inputClass} /></Field>
           </div>

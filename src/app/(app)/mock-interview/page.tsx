@@ -23,11 +23,11 @@ export default async function MockListPage() {
       <PageHeader eyebrow="Interview readiness" title="Mock interviews"
         subtitle="Timed, realistic practice. Score yourself with the rubric — and ask your partner to review for stronger evidence." />
       {active && (
-        <Link href={`/mock-interview/${active.id}`} className="mb-5 block rounded-2xl border border-butter-300 bg-butter-100/70 px-4 py-3 font-bold text-butter-700">
+        <Link href={`/mock-interview/${active.id}`} className="mb-5 block tile tone-butter rounded-2xl px-4 py-3.5 font-semibold text-butter-700 dark:text-butter-100">
           You have a {MOCK_TITLE[active.kind]} in progress — continue →
         </Link>
       )}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {MOCK_KINDS.map((k) => (
           <Card key={k.kind}>
             <div className="mb-2 flex items-center justify-between"><Mic className="size-5 text-primary-500" /><Badge><Clock className="size-3" /> {k.minutes} min</Badge></div>
@@ -39,11 +39,11 @@ export default async function MockListPage() {
       </div>
 
       {toReview.length > 0 && (
-        <Card className="mt-5 border-secondary-300">
+        <Card className="mt-5 tone-secondary">
           <CardTitle>Waiting for your review</CardTitle>
           <ul className="space-y-2">
             {toReview.map((m) => (
-              <li key={m.id}><Link href={`/mock-interview/${m.id}`} className="flex justify-between rounded-xl border border-line px-3 py-2 font-bold hover:border-secondary-300">
+              <li key={m.id}><Link href={`/mock-interview/${m.id}`} className="flex justify-between tile rounded-2xl px-3.5 py-2.5 font-semibold">
                 <span>{ctx.partner?.display_name}&apos;s {MOCK_TITLE[m.kind]}</span><span className="text-sm text-muted">{m.ended_at ? shortDate(m.ended_at) : ""}</span>
               </Link></li>
             ))}
