@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { deviceWantsFullMotion } from "@/lib/motion";
 import { applyTheme, type ThemeId } from "@/lib/theme";
 
 /** Keeps the document's theme/motion attributes in sync with saved preferences. */
@@ -11,6 +12,7 @@ export function ThemeSync({ theme, reducedMotion }: { theme: ThemeId; reducedMot
     const d = document.documentElement;
     applyTheme(theme);
     if (reducedMotion) d.dataset.motion = "reduced";
+    else if (deviceWantsFullMotion()) d.dataset.motion = "full";
     else delete d.dataset.motion;
     try {
       localStorage.setItem("sv-motion", reducedMotion ? "reduced" : "full");

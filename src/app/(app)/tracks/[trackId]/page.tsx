@@ -31,7 +31,7 @@ export default async function TrackPage({ params }: PageProps<"/tracks/[trackId]
       <p className="mb-2 text-sm"><Link href="/roadmap" className="font-bold text-secondary-500">← Roadmap</Link></p>
       <PageHeader eyebrow={`Track ${track.code}`} title={track.title} subtitle={track.summary} />
 
-      <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.6fr_1fr]">
         <Card>
           <CardTitle>Overview</CardTitle>
           <Markdown source={track.overview_md} preferredLanguage={ctx.me.preferred_language} />
@@ -51,7 +51,7 @@ export default async function TrackPage({ params }: PageProps<"/tracks/[trackId]
             <ul className="space-y-1.5 text-sm text-ink-soft">
               {track.objectives.map((o) => <li key={o} className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-mint-500" />{o}</li>)}
             </ul>
-            <p className="mt-4 rounded-xl bg-surface-2 p-3 text-xs text-muted"><strong className="text-ink">Completion criteria: </strong>{track.completion_criteria}</p>
+            <p className="mt-4 well rounded-2xl p-3.5 text-xs text-muted"><strong className="text-ink">Completion criteria: </strong>{track.completion_criteria}</p>
           </Card>
         </div>
       </div>

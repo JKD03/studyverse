@@ -57,7 +57,7 @@ export function CharacterPicker({
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
       <div onKeyDown={onKey}>
         {COLLECTIONS.map(({ id: col, label }) => (
           <fieldset key={col} className="mb-6">
@@ -67,12 +67,12 @@ export function CharacterPicker({
                 const a = avatars.find((x) => x.id === c.id);
                 const isSel = selected === c.id;
                 return (
-                  <button key={c.id} id={`char-${c.id}`} type="button" role="radio" aria-checked={isSel} tabIndex={isSel ? 0 : -1}
+                  <button key={c.id} data-tilt id={`char-${c.id}`} type="button" role="radio" aria-checked={isSel} tabIndex={isSel ? 0 : -1}
                     onClick={() => setSelected(c.id)}
-                    className={cn("group relative flex flex-col items-center gap-1 rounded-3xl bg-surface p-3 text-center transition-[transform,box-shadow] duration-200",
-                      isSel ? "shadow-lift ring-2 ring-primary-300" : "shadow-soft hover:-translate-y-0.5 hover:shadow-lift")}>
+                    className={cn("group relative flex flex-col items-center gap-1 tile rounded-[var(--radius-card)] p-4 text-center",
+                      isSel && "tone-primary")}>
                     {saved === c.id && <span className="absolute left-2.5 top-2.5 rounded-full bg-mint-100 px-2 py-0.5 text-[0.65rem] font-bold text-mint-700">Yours</span>}
-                    {isSel && <span className="absolute right-2.5 top-2.5 grid size-6 place-items-center rounded-full bg-primary-500 text-white"><Check className="size-3.5" /></span>}
+                    {isSel && <span className="absolute right-2.5 top-2.5 grid size-6 place-items-center accent-fill rounded-full"><Check className="size-3.5" /></span>}
                     <CharacterSvg id={c.id} size={84} mood={isSel ? "happy" : "idle"} className="transition-transform duration-300 group-hover:scale-105" />
                     <span className="text-sm font-bold text-ink">{a?.name ?? c.name}</span>
                     <span className="line-clamp-1 text-xs text-muted">{a?.tagline}</span>
@@ -84,7 +84,7 @@ export function CharacterPicker({
         ))}
       </div>
 
-      <aside className="overflow-hidden rounded-[2rem] bg-gradient-to-b from-primary-50 via-surface to-secondary-50 shadow-lift lg:sticky lg:top-6 lg:self-start dark:from-primary-700/10 dark:via-surface dark:to-secondary-700/10" aria-live="polite">
+      <aside className="overflow-hidden sheet rounded-[var(--radius-hero)] lg:sticky lg:top-20 lg:self-start" aria-live="polite">
         <AvatarStage key={selected} avatarId={selected} variant="pedestal" height={320} animated={enable3d} reducedMotion={reducedMotion}
           listen={false} greet actions={false} />
         <div className="px-5 pb-5">

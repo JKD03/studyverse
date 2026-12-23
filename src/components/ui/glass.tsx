@@ -4,13 +4,14 @@ import { cloneElement, isValidElement, useEffect, useId, useRef, useState, type 
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "./primitives";
+import { squish } from "./squish";
 import { usePresence } from "./use-presence";
 
 /**
- * Liquid Glass building blocks. The material lives in globals.css (.glass-chip thin, .glass regular,
+ * Liquid Glass building blocks. The materials live in globals.css (.glass-chip thin, .glass regular,
  * .glass-strong / .glass-thick heavy) so server components can use the classes directly too.
- * Glass is for things that float: navigation, controls, menus, bubbles, toasts. Reading surfaces
- * (lessons, questions, code) stay on the solid Card.
+ * Glass is for things that float: navigation, controls, menus, bubbles, toasts. Content sits on
+ * sheets and tiles, and controls inside any surface use a well and a drop.
  */
 export function GlassPanel({ strong, className, ...props }: ComponentProps<"div"> & { strong?: boolean }) {
   return <div className={cn(strong ? "glass-strong" : "glass", "rounded-[var(--radius-panel)]", className)} {...props} />;
@@ -19,7 +20,7 @@ export function GlassPanel({ strong, className, ...props }: ComponentProps<"div"
 /** A pill row of floating controls. Arrow keys move between them, like a native toolbar. */
 export function FloatingActionBar({ className, label, onKeyDown, ...props }: ComponentProps<"div"> & { label: string }) {
   return (
-    <div role="toolbar" aria-label={label} className={cn("glass flex items-center gap-1 rounded-full p-1", className)}
+    <div role="toolbar" aria-label={label} className={cn("glass relative flex items-center gap-1 rounded-full p-1", className)}
       onKeyDown={(e) => {
         onKeyDown?.(e);
         if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -34,34 +35,41 @@ export function FloatingActionBar({ className, label, onKeyDown, ...props }: Com
 
 export interface SegmentOption<T extends string> { value: T; label: ReactNode; icon?: ReactNode }
 
-/** Radio-style segmented control with a glass thumb that springs between options. */
+/** Radio-style segmented control: a glass drop that glides along its groove, stretching as it goes. */
 export function GlassSegmentedControl<T extends string>({ label, options, value, onChange, className, size = "md" }: {
   label: string; options: SegmentOption<T>[]; value: T; onChange: (v: T) => void; className?: string; size?: "sm" | "md";
 }) {
   const index = Math.max(0, options.findIndex((o) => o.value === value));
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const drop = useRef<HTMLSpanElement>(null);
+  const choose = (next: number) => {
+    if (next !== index) squish(drop.current);
+    onChange(options[next].value);
+  };
   const move = (dir: number) => {
     const next = (index + dir + options.length) % options.length;
-    onChange(options[next].value);
+    choose(next);
     refs.current[next]?.focus();
   };
   return (
     <div role="radiogroup" aria-label={label}
-      className={cn("glass relative grid rounded-full p-1", className)}
+      className={cn("well relative grid rounded-full p-[3px]", className)}
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
       onKeyDown={(e) => {
         if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); move(1); }
         if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); move(-1); }
       }}>
-      <span aria-hidden className="absolute inset-y-1 left-1 rounded-full bg-surface shadow-[0_1px_2px_rgb(60_40_70/0.08),0_2px_8px_-2px_rgb(60_40_70/0.18)] transition-transform duration-(--spring-dur) ease-spring dark:bg-white/15"
-        style={{ width: `calc((100% - 0.5rem) / ${options.length})`, transform: `translateX(${index * 100}%)` }} />
+      <span aria-hidden className="absolute inset-y-[3px] left-[3px] transition-transform duration-(--spring-dur) ease-spring"
+        style={{ width: `calc((100% - 6px) / ${options.length})`, transform: `translateX(${index * 100}%)` }}>
+        <span ref={drop} className="drop block size-full rounded-full" />
+      </span>
       {options.map((o, i) => {
         const on = o.value === value;
         return (
           <button key={o.value} ref={(el) => { refs.current[i] = el; }} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1}
-            onClick={() => onChange(o.value)}
-            className={cn("relative z-10 flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-bold transition-[color,transform] duration-(--dur-fast) active:scale-[0.96] pointer-coarse:min-h-10",
-              size === "sm" ? "px-2.5 py-1 text-xs" : "px-3.5 py-1.5 text-sm",
+            onClick={() => choose(i)}
+            className={cn("relative z-10 flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-semibold transition-[color,transform] duration-(--dur-fast) active:scale-[0.96] pointer-coarse:min-h-10",
+              size === "sm" ? "px-3 py-1.5 text-xs" : "px-4 py-2 text-sm",
               on ? "text-ink" : "text-muted hover:text-ink")}>
             {o.icon}{o.label}
           </button>
@@ -102,7 +110,7 @@ export function GlassTooltip({ tip, children, className, side = "top" }: { tip: 
       {isValidElement(children) ? cloneElement(children as ReactElement<{ "aria-describedby"?: string }>, { "aria-describedby": open ? id : undefined }) : children}
       {open && (
         <span id={id} role="tooltip"
-          className={cn("glass-thick pointer-events-none absolute left-1/2 z-(--z-tooltip) -translate-x-1/2 whitespace-nowrap rounded-full px-2.5 py-1 text-caption font-bold text-ink",
+          className={cn("glass-thick pointer-events-none absolute left-1/2 z-(--z-tooltip) -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1.5 text-caption font-semibold text-ink",
             side === "top" ? "bottom-full mb-2" : "top-full mt-2", !instant && "animate-[fade_125ms_ease-out]")}>
           {tip}
         </span>
@@ -158,7 +166,7 @@ export function GlassDialog({ open, onClose, title, description, children, actio
   if (!mounted || typeof document === "undefined") return null;
   return createPortal(
     <div className="fixed inset-0 z-(--z-dialog) grid items-end justify-items-center sm:place-items-center sm:p-4">
-      <div aria-hidden data-state={state} className="presence-fade absolute inset-0 bg-(--scrim) backdrop-blur-[2px]" onClick={dismissible ? onClose : undefined} />
+      <div aria-hidden data-state={state} className="presence-fade absolute inset-0 bg-(--scrim) backdrop-blur-[3px]" onClick={dismissible ? onClose : undefined} />
       <div ref={panel} role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1} data-state={state}
         className={cn("glass-thick presence-sheet relative max-h-[calc(100dvh-2rem)] w-full overflow-y-auto overscroll-contain rounded-t-[var(--radius-panel)] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] outline-none [--sheet-from:24px] sm:rounded-[var(--radius-panel)] sm:pb-6 sm:[--sheet-from:10px]",
           { sm: "sm:max-w-md", md: "sm:max-w-xl", lg: "sm:max-w-3xl" }[size])}>
@@ -167,7 +175,7 @@ export function GlassDialog({ open, onClose, title, description, children, actio
           <h2 id={id} className="flex-1 font-display text-title-3 font-semibold text-ink">{title}</h2>
           {dismissible && (
             <button type="button" data-close="true" onClick={onClose} aria-label="Close"
-              className="-mr-2 -mt-1 grid size-9 shrink-0 place-items-center rounded-full text-muted transition-[background-color,color,transform] duration-(--dur-fast) hover:bg-ink/[0.06] hover:text-ink active:scale-95">
+              className="-mr-2 -mt-1 grid size-9 shrink-0 place-items-center rounded-full bg-surface-2 text-muted transition-[background-color,color,transform] duration-(--dur-fast) hover:bg-ink/[0.1] hover:text-ink active:scale-95">
               <X className="size-4.5" />
             </button>
           )}

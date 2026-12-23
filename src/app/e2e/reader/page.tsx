@@ -30,7 +30,7 @@ export default async function FixtureReader() {
   return (
     <FixtureShell>
       <Highlights topicId="two-pointers" marks={MARKS} available>
-        <div className="grid gap-5 xl:grid-cols-[1fr_320px]">
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
           <Card className="px-5 py-6 sm:px-9"><article aria-label="Two pointers notes"><HighlightArea><Markdown source={NOTES} /></HighlightArea></article></Card>
           <aside><Card><CardTitle>Highlights</CardTitle><HighlightList /></Card></aside>
         </div>

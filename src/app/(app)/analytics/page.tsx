@@ -88,7 +88,7 @@ export default async function AnalyticsPage() {
         <Stat label="This week" value={`${thisWeek.attempts} attempts`} hint={lastWeek.attempts ? `${thisWeek.attempts >= lastWeek.attempts ? "▲" : "▼"} vs ${lastWeek.attempts} last week` : undefined} />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.3fr_1fr]">
         <Card>
           <CardTitle>Accuracy trend</CardTitle>
           {totalAttempts === 0 ? <EmptyState title="No attempts yet">Log a few problem attempts to see trends.</EmptyState> : (
@@ -122,7 +122,7 @@ export default async function AnalyticsPage() {
             <ul className="space-y-2">
               {weak.map(({ t, v, s }) => (
                 <li key={t.id}>
-                  <Link href={`/topics/${t.id}/revise`} className="flex items-center justify-between gap-2 rounded-xl border border-line px-3 py-2 hover:border-secondary-300">
+                  <Link href={`/topics/${t.id}/revise`} className="flex items-center justify-between gap-2 tile rounded-2xl px-3.5 py-2.5">
                     <span className="min-w-0"><span className="block truncate font-bold">{t.title}</span>
                       <span className="text-xs text-muted">{s ? `${s.solved}/${s.attempts} solved · ${s.indep} solo` : "assessment only"}</span></span>
                     <span className="rounded-full px-2 py-0.5 text-xs font-extrabold text-[#2d2433]" style={{ background: heat(v) }}>{v}</span>
@@ -146,7 +146,7 @@ export default async function AnalyticsPage() {
                   const v = strength(t.id);
                   return (
                     <Link key={t.id} href={`/topics/${t.id}`} title={`${t.title}: ${v ?? "no data"}`}
-                      className="rounded-lg border border-line px-2 py-1 text-[0.7rem] font-bold text-[#2d2433] hover:ring-2 hover:ring-secondary-300"
+                      className="rounded-lg px-2 py-1 text-[0.7rem] font-semibold text-[#2d2433] shadow-[var(--bevel-soft)] transition-transform hover:scale-110"
                       style={{ background: heat(v) }}>
                       <span className={v === null ? "text-muted" : ""}>{t.title}</span>
                     </Link>
@@ -161,9 +161,9 @@ export default async function AnalyticsPage() {
       <Card className="mt-5">
         <CardTitle>Recommended next topics</CardTitle>
         <p className="-mt-2 mb-3 text-xs text-muted">Based on prerequisites you&apos;ve completed and topics in progress.</p>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {recs.map((t) => (
-            <Link key={t.id} href={`/topics/${t.id}`} className="rounded-xl border border-line p-3 hover:border-secondary-300">
+            <Link key={t.id} href={`/topics/${t.id}`} className="tile rounded-2xl p-3.5">
               <p className="font-bold">{t.title}</p><p className="text-xs text-muted">{t.reason}</p>
             </Link>
           ))}

@@ -42,8 +42,8 @@ export function DecorPanel({ avatarId, level, items, current, enable3d, reducedM
             const on = chosen.includes(i.id);
             return (
               <button key={i.id} type="button" disabled={locked} aria-pressed={on} onClick={() => toggle(i.id)} title={i.description}
-                className={cn("relative rounded-2xl border px-3 py-2.5 text-left text-sm font-bold transition",
-                  on ? "border-primary-300 bg-primary-50 text-primary-700 dark:bg-primary-700/20 dark:text-primary-100" : "border-line hover:border-line-strong",
+                className={cn("tile relative rounded-2xl px-3.5 py-3 text-left text-sm font-semibold",
+                  on && "tone-primary text-primary-700 dark:text-primary-100",
                   locked && "cursor-not-allowed opacity-50")}>
                 {i.name}
                 <span className="block text-xs font-normal text-muted">{locked ? `Level ${i.unlock_level}` : i.description}</span>

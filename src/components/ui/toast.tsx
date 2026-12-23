@@ -76,7 +76,7 @@ function ToastCard({ toast: t, onDismiss }: { toast: Toast; onDismiss: (id: numb
         if (Math.abs(dx) > 70) { el.current.style.setProperty("--toast-exit", `${Math.sign(dx) * 120}px`); onDismiss(t.id); }
         else { el.current.style.transform = ""; el.current.style.opacity = ""; }
       }}
-      className={cn("glass-thick presence-toast pointer-events-auto relative flex w-full max-w-sm touch-pan-y items-start gap-3 rounded-[var(--radius-menu)] p-3.5",
+      className={cn("glass-thick presence-toast pointer-events-auto relative flex w-full max-w-sm touch-pan-y items-start gap-3 rounded-[var(--radius-card)] p-4",
         (t.kind === "reward" || achievement) && "ring-1 ring-butter-300/70")}>
       {t.kind === "achievement" ? (
         <span className="relative grid size-11 shrink-0 place-items-center">
@@ -87,7 +87,7 @@ function ToastCard({ toast: t, onDismiss }: { toast: Toast; onDismiss: (id: numb
         </span>
       ) : <span className="mt-0.5 shrink-0">{ICON[t.kind]}</span>}
       <div className="min-w-0 flex-1">
-        {achievement && <p className="text-caption font-bold text-butter-700">Achievement unlocked</p>}
+        {achievement && <p className="text-caption font-bold text-butter-700 dark:text-butter-300">Achievement unlocked</p>}
         <p className="font-bold text-ink">{t.title}</p>
         {t.body && <p className="text-footnote text-muted">{t.body}</p>}
       </div>

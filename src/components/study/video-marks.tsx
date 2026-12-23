@@ -57,7 +57,7 @@ export function VideoMarks({ topicId, resourceId, url, title, initial, available
       {marks.length > 0 && (
         <ul className="mt-2 space-y-1.5">
           {marks.map((m) => (
-            <li key={m.id} className="flex items-start gap-2 rounded-xl bg-surface-2/80 px-2.5 py-1.5 text-footnote">
+            <li key={m.id} className="flex items-start gap-2 tile rounded-2xl px-2.5 py-1.5 text-footnote">
               {m.timestamp_seconds !== null ? (
                 <a href={atTime(url, m.timestamp_seconds)} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-1 font-bold tabular-nums text-primary-500 hover:text-primary-700">
                   <Clock className="size-3.5" aria-hidden />{formatTimestamp(m.timestamp_seconds)}
@@ -70,7 +70,7 @@ export function VideoMarks({ topicId, resourceId, url, title, initial, available
         </ul>
       )}
       {open && (
-        <form onSubmit={(e) => { e.preventDefault(); save(); }} className="mt-2 grid gap-2 rounded-xl bg-surface-2/80 p-2.5 sm:grid-cols-[7rem_1fr]">
+        <form onSubmit={(e) => { e.preventDefault(); save(); }} className="mt-2 grid gap-2 tile rounded-2xl p-2.5 sm:grid-cols-[7rem_1fr]">
           <label className="block">
             <span className="mb-1 block text-caption font-bold text-muted">At (optional)</span>
             <input value={time} onChange={(e) => setTime(e.target.value)} placeholder="12:30" inputMode="numeric" aria-invalid={!!error} className={cn(inputClass, "py-1.5 text-sm")} />

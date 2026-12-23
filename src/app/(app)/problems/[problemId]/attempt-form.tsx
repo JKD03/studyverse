@@ -50,9 +50,9 @@ export function AttemptForm({ problemId, revisionId, defaultMinutes }: { problem
         <legend className="mb-2 text-sm font-bold">How did it go?</legend>
         <div className="grid grid-cols-2 gap-2">
           {RESULTS.map((r) => (
-            <label key={r.value} className={cn("cursor-pointer rounded-xl border px-3 py-2.5 transition-[border-color,background-color,transform] duration-(--dur-fast) active:scale-[0.98]",
+            <label key={r.value} className={cn("tile cursor-pointer rounded-2xl px-3.5 py-3",
               "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
-              result === r.value ? "border-secondary-300 bg-secondary-100/70 shadow-[inset_0_0_0_1px_var(--color-secondary-300)] dark:bg-secondary-700/20" : "border-line hover:border-line-strong")}>
+              result === r.value && "tone-primary")}>
               <input type="radio" name="result" value={r.value} checked={result === r.value} onChange={() => setResult(r.value)} className="sr-only" />
               <span className="block text-sm font-bold">{r.label}</span>
               <span className="block text-xs text-muted">{r.hint}</span>
@@ -60,7 +60,7 @@ export function AttemptForm({ problemId, revisionId, defaultMinutes }: { problem
           ))}
         </div>
       </fieldset>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Field label="Hints used" htmlFor="hints">
           <input id="hints" type="number" min={0} max={10} value={hints} onChange={(e) => setHints(Math.max(0, Math.min(10, Number(e.target.value) || 0)))} className={inputClass} />
         </Field>
@@ -81,7 +81,7 @@ export function AttemptForm({ problemId, revisionId, defaultMinutes }: { problem
       <Field label="Notes (optional)" htmlFor="anotes" hint="What tripped you up? Which pattern did it turn out to be?">
         <textarea id="anotes" rows={3} value={notes} maxLength={4000} onChange={(e) => setNotes(e.target.value)} className={cn(inputClass, "resize-y")} />
       </Field>
-      {effectiveResult !== result && <p className="text-xs text-butter-700">Logged as “solved with hints” because hints or a solution were used — that&apos;s what keeps the competition fair.</p>}
+      {effectiveResult !== result && <p className="text-xs text-butter-700 dark:text-butter-300">Logged as “solved with hints” because hints or a solution were used — that&apos;s what keeps the competition fair.</p>}
       <Button type="submit" size="lg" pending={pending}>{pending ? "Saving…" : revisionId ? "Log revision attempt" : "Log attempt"}</Button>
     </form>
   );

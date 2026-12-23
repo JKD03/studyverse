@@ -64,4 +64,4 @@ process and is never part of the app.
 ## Manual checks before a release
 
 Follow the "Verify the live app" checklist in [DEPLOYMENT.md](./DEPLOYMENT.md#8-verify-the-live-app), plus:
-all three themes (Ocean, Rose, Midnight), reduced-motion toggle, animated companion toggle off/on, keyboard-only navigation through login → dashboard → a topic quiz.
+all three themes (Ocean, Rose, Midnight), reduced-motion toggle, Glass (Clear/Solid) and Motion (Always on), animated companion toggle off/on, keyboard-only navigation through login → dashboard → a topic quiz.

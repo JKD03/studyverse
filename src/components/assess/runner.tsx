@@ -177,7 +177,7 @@ export function AssessmentRunner({ initial, scope }: { initial: Assessment; scop
   const lowTime = remaining !== null && remaining <= 60;
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
       <div className="min-w-0 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -194,7 +194,7 @@ export function AssessmentRunner({ initial, scope }: { initial: Assessment; scop
             )}
           </div>
         </div>
-        <ProgressBar value={answeredCount} max={qs.length} tone="secondary" label={`${answeredCount} of ${qs.length} answered`} />
+        <ProgressBar value={answeredCount} max={qs.length} label={`${answeredCount} of ${qs.length} answered`} />
 
         {reviewing ? (
           <Card>
@@ -204,7 +204,7 @@ export function AssessmentRunner({ initial, scope }: { initial: Assessment; scop
               {qs.map((x, i) => (
                 <li key={x.id}>
                   <button type="button" onClick={() => go(i)}
-                    className="flex w-full items-start gap-2.5 rounded-xl border border-line px-3 py-2 text-left text-sm transition-colors hover:border-secondary-300 hover:bg-surface-2">
+                    className="flex w-full items-start gap-2.5 tile rounded-2xl px-3.5 py-2.5 text-left text-sm">
                     <span className="font-bold text-muted">{i + 1}.</span>
                     <span className="line-clamp-2 flex-1">{plain(x.prompt)}</span>
                     {flags.has(x.id) && <Flag className="mt-0.5 size-3.5 shrink-0 text-butter-500" aria-label="Flagged" />}
@@ -220,7 +220,7 @@ export function AssessmentRunner({ initial, scope }: { initial: Assessment; scop
             </div>
           </Card>
         ) : (
-          <Card key={q.id} className={cn("motion-safe:animate-[qslide_200ms_var(--ease-glass)]", dir < 0 && "[--qdir:-1]")}>
+          <Card key={q.id} className={cn("animate-[qslide_200ms_var(--ease-glass)]", dir < 0 && "[--qdir:-1]")}>
             <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
               <span className="font-bold text-muted">Question {index + 1} of {qs.length}</span>
               <DifficultyBadge difficulty={q.difficulty} />
@@ -228,7 +228,7 @@ export function AssessmentRunner({ initial, scope }: { initial: Assessment; scop
               {initial.mode !== "topic" && initial.mode !== "quick" && initial.mode !== "mastery" && <Badge>{q.topicTitle}</Badge>}
             </div>
             <div className="text-[1.05rem] font-semibold text-ink [&_.prose-sv]:text-ink"><Markdown source={q.prompt} /></div>
-            {q.context && <div className="mt-3 rounded-2xl bg-surface-2 p-4 text-sm"><Markdown source={q.context} /></div>}
+            {q.context && <div className="mt-3 well rounded-2xl p-4 text-sm"><Markdown source={q.context} /></div>}
             <div className="mt-5">
               <QuestionInput q={q} value={answers[q.id]} onChange={(v) => setAnswer(q.id, v)} />
             </div>
@@ -248,7 +248,7 @@ export function AssessmentRunner({ initial, scope }: { initial: Assessment; scop
             )}
             <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
               <Button variant="ghost" size="sm" onClick={() => void toggleFlag(q.id)} aria-pressed={flags.has(q.id)}
-                className={cn(flags.has(q.id) && "text-butter-700")}>
+                className={cn(flags.has(q.id) && "text-butter-700 dark:text-butter-300")}>
                 <Flag className="size-4" /> {flags.has(q.id) ? "Flagged" : "Flag for review"}
               </Button>
               <div className="flex gap-2">
@@ -262,7 +262,7 @@ export function AssessmentRunner({ initial, scope }: { initial: Assessment; scop
         )}
       </div>
 
-      <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
+      <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
         <Card>
           <p className="mb-3 text-sm font-bold text-muted">Questions</p>
           <ol className="grid grid-cols-6 gap-1.5 lg:grid-cols-5">
@@ -272,8 +272,8 @@ export function AssessmentRunner({ initial, scope }: { initial: Assessment; scop
                 <li key={x.id}>
                   <button type="button" onClick={() => go(i)} aria-current={i === index && !reviewing ? "step" : undefined}
                     aria-label={`Question ${i + 1}${done ? ", answered" : ""}${flags.has(x.id) ? ", flagged" : ""}`}
-                    className={cn("relative grid aspect-square w-full place-items-center rounded-xl text-sm font-bold transition-[background-color,box-shadow,color] duration-150",
-                      done ? "bg-secondary-100 text-secondary-700 dark:bg-secondary-700/30 dark:text-secondary-100" : "bg-surface-2 text-muted hover:text-ink",
+                    className={cn("relative grid aspect-square w-full place-items-center rounded-[0.8rem] text-sm font-semibold transition-[background-color,box-shadow,color] duration-150",
+                      done ? "bg-primary-300/35 text-primary-700 dark:text-primary-100" : "bg-surface-2 text-muted hover:text-ink",
                       i === index && !reviewing && "ring-2 ring-primary-300")}>
                     {i + 1}
                     {flags.has(x.id) && <span aria-hidden className="absolute right-1 top-1 size-1.5 rounded-full bg-butter-500" />}
@@ -325,7 +325,7 @@ const plain = (md: string) => md.replace(/[`*_#>]/g, "").slice(0, 140);
 /** One input per question format. Native controls keep keyboard and screen-reader behaviour for free. */
 export function QuestionInput({ q, value, onChange }: { q: AssessmentQuestion; value: Answer; onChange: (v: Answer) => void }) {
   const name = `q-${q.id}`;
-  const optionClass = "flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-surface px-4 py-3 transition-[border-color,background-color,transform] duration-150 hover:border-secondary-300 active:scale-[0.99] has-[:checked]:border-primary-300 has-[:checked]:bg-primary-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring dark:has-[:checked]:bg-primary-700/15";
+  const optionClass = "tile flex cursor-pointer items-start gap-3 rounded-[1.25rem] px-4 py-3.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring";
   switch (q.type) {
     case "single":
       return (
@@ -411,7 +411,7 @@ function OrderInput({ q, value, onChange }: { q: AssessmentQuestion; value: numb
       <p className="mb-2 text-sm text-muted">Move the steps into the right order, first at the top.</p>
       <ol className="grid gap-2">
         {order.map((opt, i) => (
-          <li key={opt} className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-3 py-2.5 transition-transform duration-150">
+          <li key={opt} className="flex items-center gap-3 tile rounded-2xl px-3.5 py-3">
             <span className="grid size-7 shrink-0 place-items-center rounded-full bg-secondary-100 text-sm font-bold text-secondary-700 dark:bg-secondary-700/30 dark:text-secondary-100">{i + 1}</span>
             <span className="min-w-0 flex-1 text-[0.95rem]">{q.options[opt]}</span>
             <span className="flex gap-1">

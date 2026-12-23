@@ -13,26 +13,27 @@ type Variant = "primary" | "secondary" | "ghost" | "soft" | "glass" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const variantClass: Record<Variant, string> = {
-  // Charcoal with a faint top highlight: the one strong action on a screen.
-  primary: "bg-ink text-bg shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(42_38_48/0.18),0_6px_16px_-8px_rgb(42_38_48/0.45)] hover:bg-ink-soft",
-  secondary: "bg-surface text-ink border border-line-strong shadow-[0_1px_2px_rgb(60_40_70/0.05)] hover:border-secondary-300 hover:bg-surface-2",
-  soft: "bg-primary-100 text-primary-700 hover:bg-primary-200 dark:bg-primary-700/25 dark:text-primary-200",
+  // Tinted glass in the theme's accent: the one strong action on a screen.
+  primary: "accent-fill hover:brightness-108",
+  // A clear bead of glass. No backdrop blur, so it can sit on any sheet.
+  secondary: "drop text-ink hover:brightness-103 dark:hover:brightness-125",
+  soft: "bg-primary-300/25 text-primary-700 hover:bg-primary-300/40 dark:text-primary-200",
   // For controls floating over scenes and imagery.
-  glass: "glass-chip text-ink hover:bg-white/70 dark:hover:bg-white/10",
+  glass: "glass-chip glass-press text-ink",
   ghost: "text-ink-soft hover:bg-ink/[0.05] hover:text-ink dark:hover:bg-white/8",
-  danger: "bg-coral-100 text-coral-500 hover:bg-coral-500 hover:text-white",
+  danger: "bg-coral-500/14 text-coral-700 hover:bg-coral-500/24 dark:text-coral-300",
 };
 const sizeClass: Record<Size, string> = {
-  sm: "h-8 px-3 text-sm gap-1.5 pointer-coarse:h-10",
-  md: "h-10 px-4 text-[0.95rem] gap-2 pointer-coarse:h-11",
-  lg: "h-12 px-6 text-base gap-2.5",
+  sm: "h-8.5 px-3.5 text-sm gap-1.5 pointer-coarse:h-10",
+  md: "h-11 px-5 text-[0.95rem] gap-2",
+  lg: "h-13 px-7 text-[1.0625rem] gap-2.5",
 };
 
 export function buttonClass(variant: Variant = "primary", size: Size = "md", extra?: string) {
   return cn(
     "inline-flex items-center justify-center rounded-full font-semibold select-none touch-manipulation cursor-pointer",
-    "transition-[transform,background-color,border-color,color,box-shadow] duration-(--dur-fast) ease-out",
-    "active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 aria-busy:disabled:opacity-85 whitespace-nowrap",
+    "transition-[transform,background-color,color,filter] duration-(--dur-fast) ease-out",
+    "active:scale-[0.96] disabled:pointer-events-none disabled:opacity-50 aria-busy:disabled:opacity-85 whitespace-nowrap",
     variantClass[variant], sizeClass[size], extra,
   );
 }
@@ -55,14 +56,14 @@ export function ButtonLink({ variant, size, className, ...props }: ComponentProp
 // Surfaces
 // ---------------------------------------------------------------------------
 export function Card({ className, as: As = "section", ...props }: Omit<ComponentProps<"section">, "ref"> & { as?: "section" | "div" | "article" }) {
-  return <As className={cn("rounded-[var(--radius-card)] border border-line/80 bg-surface p-5 shadow-soft sm:p-6", className)} {...props} />;
+  return <As className={cn("sheet rounded-[var(--radius-card)] p-5 sm:p-6", className)} {...props} />;
 }
 
 export function CardTitle({ children, action, icon, className }: { children: ReactNode; action?: ReactNode; icon?: ReactNode; className?: string }) {
   return (
     <div className={cn("mb-4 flex items-center justify-between gap-3", className)}>
-      <h2 className="flex items-center gap-2 font-display text-title-3 font-semibold text-ink">
-        {icon && <span className="text-primary-500">{icon}</span>}
+      <h2 className="flex items-center gap-2.5 font-display text-title-3 font-semibold text-ink">
+        {icon && <span className="app-icon size-8 rounded-[0.65rem] [&>svg]:size-[1.125rem]">{icon}</span>}
         {children}
       </h2>
       {action}
@@ -74,9 +75,9 @@ export function PageHeader({ title, subtitle, eyebrow, actions }: { title: React
   return (
     <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        {eyebrow && <p className="mb-1.5 text-footnote font-bold text-primary-500">{eyebrow}</p>}
+        {eyebrow && <p className="mb-1.5 text-footnote font-semibold text-primary-500">{eyebrow}</p>}
         <h1 className="text-balance font-display text-title-1 font-semibold text-ink sm:text-display">{title}</h1>
-        {subtitle && <p className="mt-2 max-w-2xl text-pretty text-ink-soft">{subtitle}</p>}
+        {subtitle && <p className="mt-2.5 max-w-2xl text-pretty text-[1.0625rem] leading-relaxed text-ink-soft">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
@@ -88,18 +89,18 @@ export function PageHeader({ title, subtitle, eyebrow, actions }: { title: React
 // ---------------------------------------------------------------------------
 type Tone = "neutral" | "primary" | "secondary" | "sky" | "mint" | "butter" | "coral";
 const toneClass: Record<Tone, string> = {
-  neutral: "bg-surface-2 text-ink-soft border-line",
-  primary: "bg-primary-100 text-primary-700 border-primary-200 dark:bg-primary-700/20 dark:text-primary-200 dark:border-primary-700/40",
-  secondary: "bg-secondary-100 text-secondary-700 border-secondary-200 dark:bg-secondary-700/25 dark:text-secondary-200 dark:border-secondary-700/40",
-  sky: "bg-sky-100 text-sky-700 border-sky-300/60 dark:bg-sky-700/25 dark:text-sky-100 dark:border-sky-700/40",
-  mint: "bg-mint-100 text-mint-700 border-mint-300/60 dark:bg-mint-700/25 dark:text-mint-100 dark:border-mint-700/40",
-  butter: "bg-butter-100 text-butter-700 border-butter-300/70 dark:bg-butter-700/25 dark:text-butter-100 dark:border-butter-700/40",
-  coral: "bg-coral-100 text-coral-500 border-coral-100 dark:bg-coral-500/20 dark:text-coral-100",
+  neutral: "bg-surface-2 text-ink-soft",
+  primary: "bg-primary-300/25 text-primary-700 dark:text-primary-200",
+  secondary: "bg-secondary-300/25 text-secondary-700 dark:text-secondary-200",
+  sky: "bg-sky-300/35 text-sky-700 dark:bg-sky-500/25 dark:text-sky-100",
+  mint: "bg-mint-300/35 text-mint-700 dark:bg-mint-500/25 dark:text-mint-100",
+  butter: "bg-butter-300/40 text-butter-700 dark:bg-butter-500/25 dark:text-butter-100",
+  coral: "bg-coral-500/14 text-coral-700 dark:bg-coral-500/25 dark:text-coral-100",
 };
 
 export function Badge({ tone = "neutral", className, children }: { tone?: Tone; className?: string; children: ReactNode }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold", toneClass[tone], className)}>
+    <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold", toneClass[tone], className)}>
       {children}
     </span>
   );
@@ -128,12 +129,12 @@ export function ProgressBar({ value, max = 100, tone = "primary", label, classNa
   const fill = { primary: "bg-primary-500", secondary: "bg-secondary-300", mint: "bg-mint-300", sky: "bg-sky-300", butter: "bg-butter-300" }[tone];
   return (
     <div
-      className={cn("w-full overflow-hidden rounded-full bg-surface-2 ring-1 ring-line ring-inset", size === "sm" ? "h-1.5" : "h-2.5", className)}
+      className={cn("well w-full overflow-hidden rounded-full", size === "sm" ? "h-2" : "h-3", className)}
       role="progressbar" aria-valuenow={Math.round(pctValue)} aria-valuemin={0} aria-valuemax={100} aria-label={label}
     >
       {/* scaleX instead of width: animates on the compositor and never reflows. The bar only ever
           shows the real value; the motion just eases from the previous one. */}
-      <div className={cn("h-full w-full origin-left rounded-full transition-transform duration-(--dur-progress) ease-out-strong", fill)} style={{ transform: `scaleX(${pctValue / 100})` }} />
+      <div className={cn("bar-fill h-full w-full origin-left rounded-full shadow-[inset_0_1px_0_rgb(255_255_255/0.45)] transition-transform duration-(--dur-progress) ease-out-strong", fill)} style={{ transform: `scaleX(${pctValue / 100})` }} />
     </div>
   );
 }
@@ -149,7 +150,7 @@ export function ProgressRing({ value, size = 64, stroke = 7, color = "var(--colo
       <svg width={size} height={size} className="-rotate-90">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--sv-border)" strokeWidth={stroke} />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round"
-          strokeDasharray={c} strokeDashoffset={c - (v / 100) * c} className="transition-[stroke-dashoffset] duration-700" />
+          strokeDasharray={c} strokeDashoffset={c - (v / 100) * c} className="ring-fill transition-[stroke-dashoffset] duration-700" style={{ ["--ring-c" as string]: c }} />
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">{children}</div>
     </div>
@@ -162,8 +163,8 @@ export function ProgressRing({ value, size = 64, stroke = 7, color = "var(--colo
 /** An empty screen is an invitation to act: say what goes here and offer the first step. */
 export function EmptyState({ icon, title, children, action, className }: { icon?: ReactNode; title: string; children?: ReactNode; action?: ReactNode; className?: string }) {
   return (
-    <div className={cn("flex flex-col items-center gap-2 rounded-[var(--radius-card)] bg-surface-2/70 px-6 py-10 text-center ring-1 ring-line ring-inset", className)}>
-      {icon && <div className="mb-1 grid size-12 place-items-center rounded-2xl bg-surface text-primary-500 shadow-soft [&>svg]:size-5">{icon}</div>}
+    <div className={cn("flex flex-col items-center gap-2 well rounded-[var(--radius-card)] px-6 py-10 text-center", className)}>
+      {icon && <div className="app-icon mb-1 size-13 rounded-[1.1rem] [&>svg]:size-6">{icon}</div>}
       <p className="font-display text-title-3 font-semibold text-ink">{title}</p>
       {children && <div className="max-w-md text-pretty text-callout text-muted">{children}</div>}
       {action && <div className="mt-3">{action}</div>}
@@ -178,8 +179,8 @@ export function Skeleton({ className }: { className?: string }) {
 
 export function Stat({ label, value, hint, icon }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface-2/70 p-3.5">
-      <p className="flex items-center gap-1.5 text-sm font-bold text-muted">{icon}{label}</p>
+    <div className="tile rounded-[1.25rem] p-4">
+      <p className="flex items-center gap-1.5 text-sm font-semibold text-muted">{icon}{label}</p>
       <p className="mt-1 font-display text-title-2 font-semibold text-ink">{value}</p>
       {hint && <p className="mt-0.5 text-xs text-muted">{hint}</p>}
     </div>
@@ -190,7 +191,7 @@ export function Stat({ label, value, hint, icon }: { label: string; value: React
 export function Field({ label, hint, error, children, htmlFor }: { label: string; hint?: string; error?: string | null; children: ReactNode; htmlFor?: string }) {
   return (
     <label className="block" htmlFor={htmlFor}>
-      <span className="mb-1.5 block text-sm font-bold text-ink">{label}</span>
+      <span className="mb-1.5 block text-sm font-semibold text-ink">{label}</span>
       {children}
       {error
         ? <span role="alert" className="mt-1.5 block text-footnote font-semibold text-coral-500">{error}</span>
@@ -200,12 +201,12 @@ export function Field({ label, hint, error, children, htmlFor }: { label: string
 }
 
 export const inputClass = cn(
-  "w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2.5 text-ink shadow-[inset_0_1px_2px_rgb(60_40_70/0.04)] placeholder:text-muted/70",
-  "transition-[border-color,box-shadow] duration-(--dur-fast) focus:border-secondary-300 focus:outline-none focus:ring-4 focus:ring-secondary-200/70 dark:focus:ring-secondary-700/40",
-  "aria-invalid:border-coral-500 aria-invalid:focus:ring-coral-100 disabled:cursor-not-allowed disabled:opacity-60",
+  "w-full rounded-2xl border border-line-strong bg-surface/75 px-4 py-2.5 text-ink shadow-[inset_0_1px_2px_rgb(var(--shade)/0.06)] placeholder:text-muted/80",
+  "transition-[border-color,box-shadow,background-color] duration-(--dur-fast) focus:border-ring focus:bg-surface focus:outline-none focus:ring-4 focus:ring-ring/25",
+  "aria-invalid:border-coral-500 aria-invalid:focus:ring-coral-500/20 disabled:cursor-not-allowed disabled:opacity-60",
 );
 
 export const selectClass = cn(
-  "rounded-xl border border-line-strong bg-surface px-3 py-2 text-sm font-semibold text-ink shadow-[0_1px_2px_rgb(60_40_70/0.04)]",
-  "transition-[border-color,box-shadow] duration-(--dur-fast) hover:border-secondary-300 focus:border-secondary-300 focus:outline-none focus:ring-4 focus:ring-secondary-200/70 pointer-coarse:py-2.5",
+  "rounded-2xl border border-line-strong bg-surface/75 px-3.5 py-2.5 text-sm font-medium text-ink",
+  "transition-[border-color,box-shadow,background-color] duration-(--dur-fast) hover:bg-surface focus:border-ring focus:outline-none focus:ring-4 focus:ring-ring/25 dark:[&>option]:bg-surface",
 );

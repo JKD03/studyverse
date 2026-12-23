@@ -64,13 +64,13 @@ export default async function ProblemPage({ params, searchParams }: PageProps<"/
       </header>
 
       {revision && (
-        <div className={`mb-5 rounded-2xl border px-4 py-3 text-sm ${due ? "border-butter-300 bg-butter-100/70 text-butter-700" : "border-line bg-surface-2 text-ink-soft"}`}>
+        <div className={`tile mb-5 rounded-2xl px-4 py-3.5 text-sm ${due ? "tone-butter text-butter-700 dark:text-butter-100" : "text-ink-soft"}`}>
           {due ? <><strong>Revision due{requestedRevision ? "" : ""}.</strong> Logging an attempt now counts as this review — solve it independently to extend the interval and earn revision XP.</>
             : <>Next spaced review: <strong>{shortDate(revision.due_at)}</strong>. Attempts before then are practice and won&apos;t complete the review.</>}
         </div>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.3fr_1fr]">
         <div className="space-y-5">
           <Card>
             <CardTitle>Log an attempt</CardTitle>

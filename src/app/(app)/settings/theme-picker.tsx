@@ -5,7 +5,7 @@ import { Check } from "lucide-react";
 import { cn } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
 import { updatePreferences } from "@/app/actions/activity";
-import { THEMES, THEME_META, applyTheme, type ThemeId } from "@/lib/theme";
+import { THEMES, THEME_META, applyTheme, spreadTheme, type ThemeId } from "@/lib/theme";
 
 /**
  * Three theme cards, each a miniature dashboard rendered with that theme's real tokens (a nested
@@ -26,7 +26,7 @@ export function ThemePicker({ value, onChange, save = (theme) => updatePreferenc
     const previous = theme;
     setTheme(t);
     onChange?.(t);
-    applyTheme(t);
+    spreadTheme(t, refs.current[THEMES.indexOf(t)]);
     start(async () => {
       const r = await save(t);
       if (!r.ok) {
@@ -39,7 +39,7 @@ export function ThemePicker({ value, onChange, save = (theme) => updatePreferenc
   };
 
   return (
-    <div role="radiogroup" aria-label="Theme" className="grid gap-3 sm:grid-cols-3"
+    <div role="radiogroup" aria-label="Theme" className="grid grid-cols-1 gap-3 sm:grid-cols-3"
       onKeyDown={(e) => {
         const dir = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
         if (!dir) return;
@@ -53,8 +53,8 @@ export function ThemePicker({ value, onChange, save = (theme) => updatePreferenc
         return (
           <button key={t} ref={(el) => { refs.current[i] = el; }} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1}
             data-testid={`theme-${t}`} onClick={() => choose(t)}
-            className={cn("group rounded-[var(--radius-card)] p-1.5 text-left transition-[box-shadow,transform] duration-(--dur-base) ease-out-strong active:scale-[0.98]",
-              on ? "shadow-[0_0_0_2px_var(--color-primary-500),var(--sv-shadow)]" : "shadow-[0_0_0_1px_var(--sv-border)] hover:shadow-[0_0_0_1px_var(--sv-border-strong),var(--sv-shadow)]")}>
+            className={cn("group tile rounded-[1.375rem] p-1.5 text-left transition-[box-shadow,transform] duration-(--dur-base) ease-out-strong active:scale-[0.98]",
+              on && "shadow-[var(--bevel-soft),0_0_0_2px_var(--p-500),var(--sv-shadow)]")}>
             <ThemePreview theme={t} />
             <span className="flex items-center justify-between gap-2 px-1.5 pb-1 pt-2.5">
               <span>
@@ -77,9 +77,9 @@ export function ThemePicker({ value, onChange, save = (theme) => updatePreferenc
 function ThemePreview({ theme }: { theme: ThemeId }) {
   return (
     <span data-theme={theme} aria-hidden
-      className="relative block h-28 overflow-hidden rounded-[0.9rem] text-ink [background:var(--ambient),var(--sv-bg)]">
-      <span className="glass absolute inset-y-2 left-2 w-7 rounded-lg" />
-      <span className="absolute left-11 right-2 top-2 rounded-lg bg-surface p-2 shadow-soft">
+      className="relative block h-32 overflow-hidden rounded-[1.05rem] text-ink [background:var(--ambient),var(--sv-bg)]">
+      <span className="glass absolute inset-y-2 left-2 w-7 rounded-xl" />
+      <span className="absolute left-11 right-2 top-2 sheet rounded-xl p-2.5">
         <span className="flex items-end justify-between">
           <span className="h-3 w-9 rounded-full bg-you-500/85" />
           <span className="h-1.5 w-5 rounded-full bg-line-strong" />
@@ -91,7 +91,7 @@ function ThemePreview({ theme }: { theme: ThemeId }) {
         </svg>
       </span>
       <span className="glass-chip absolute bottom-2 left-11 h-5 w-16 rounded-full" />
-      <span className="absolute bottom-2 right-2 h-5 w-10 rounded-full bg-primary-500" />
+      <span className="absolute bottom-2 right-2 accent-fill h-5 w-10 rounded-full" />
     </span>
   );
 }

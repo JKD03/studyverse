@@ -16,7 +16,7 @@ export default async function ReadPage({ params }: PageProps<"/topics/[topicId]/
 
   return (
     <Highlights topicId={topicId} marks={marks} available={available}>
-      <div className="grid gap-5 xl:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
         <Card className="px-5 py-6 sm:px-9">
           <p className="mb-4 text-footnote text-muted">Tip: select any text to highlight it or add a note. Everything you mark collects in this topic&apos;s Notebook.</p>
           <article aria-label={`${t.topic.title} notes`}>
@@ -24,7 +24,7 @@ export default async function ReadPage({ params }: PageProps<"/topics/[topicId]/
               {notes ? <Markdown source={notes} preferredLanguage={t.ctx.me.preferred_language} /> : <p className="text-muted">Notes are unavailable right now.</p>}
             </HighlightArea>
           </article>
-          <div className="mt-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface-2 p-4">
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-3 well rounded-[1.375rem] p-4">
             <p className="text-sm text-ink-soft">Finished reading? Marking notes as read is one step towards completing this topic.</p>
             <MarkReadButton topicId={topicId} alreadyRead={!!t.mine?.notes_read_at} />
           </div>

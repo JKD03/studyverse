@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 
 /**
  * Counts from the previous value to the new one (e.g. XP after a verified award). Writes text
@@ -17,8 +18,7 @@ export function AnimatedNumber({ value, duration = 700, format = (n: number) => 
     if (!node) return;
     const start = last.current;
     last.current = value;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduced";
-    if (reduced || start === value) { node.textContent = format(value); return; }
+    if (prefersReducedMotion() || start === value) { node.textContent = format(value); return; }
     let raf = 0;
     const t0 = performance.now();
     const tick = (now: number) => {

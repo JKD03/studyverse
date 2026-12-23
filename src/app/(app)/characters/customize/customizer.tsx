@@ -25,8 +25,8 @@ export function Customizer({ avatarId, level, items, current }: {
   });
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[320px_1fr]">
-      <Card className="flex flex-col items-center bg-gradient-to-b from-primary-50 to-secondary-50 lg:sticky lg:top-6 lg:self-start dark:from-primary-700/10 dark:to-secondary-700/10">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[320px_1fr]">
+      <Card className="flex flex-col items-center bg-gradient-to-b from-primary-50 to-secondary-50 lg:sticky lg:top-20 lg:self-start dark:from-primary-700/10 dark:to-secondary-700/10">
         <CharacterSvg id={avatarId} size={220} mood="happy" accessory={valueOf(accessory)} tint={valueOf(tint)} animated />
         <Button className="mt-4 w-full" size="lg" onClick={save} pending={pending}>{pending ? "Saving…" : "Save look"}</Button>
         <p className="mt-2 text-center text-xs text-muted">Cosmetics show on your 2D portrait everywhere in Studyverse. They never affect scoring.</p>
@@ -45,14 +45,14 @@ function CosmeticGrid({ kind, items, level, avatarId, selected, onSelect }: {
   return (
     <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
       <button type="button" onClick={() => onSelect(null)} aria-pressed={selected === null}
-        className={cn("rounded-2xl border p-3 text-sm font-bold", selected === null ? "border-primary-300 bg-primary-50 dark:bg-primary-700/20" : "border-line")}>None</button>
+        className={cn("tile rounded-2xl p-3 text-sm font-semibold", selected === null && "tone-primary")}>None</button>
       {items.filter((i) => i.kind === kind).map((i) => {
         const locked = i.unlock_level > level;
         const isSel = selected === i.id;
         return (
           <button key={i.id} type="button" disabled={locked} aria-pressed={isSel} onClick={() => onSelect(i.id)} title={i.description}
-            className={cn("relative flex flex-col items-center gap-1 rounded-2xl border p-2 text-xs font-bold transition",
-              isSel ? "border-primary-300 bg-primary-50 dark:bg-primary-700/20" : "border-line hover:border-line-strong", locked && "cursor-not-allowed opacity-50")}>
+            className={cn("relative flex flex-col items-center gap-1 tile rounded-2xl p-2 text-xs font-semibold",
+              isSel && "tone-primary", locked && "cursor-not-allowed opacity-50")}>
             {kind === "accessory"
               ? <CharacterSvg id={avatarId} size={52} accessory={i.value} />
               : <span className="size-12 rounded-full border border-line" style={{ background: i.value }} />}

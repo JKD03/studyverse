@@ -58,7 +58,7 @@ export default async function AssessHub() {
   return (
     <>
       <PageHeader title="Assessments" subtitle="Tests at every level, scored on the server. Missed questions come back on a spaced schedule." />
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card>
           <CardTitle>{MODES.revision.label}</CardTitle>
           {dueCount > 0 ? (
@@ -104,7 +104,7 @@ export default async function AssessHub() {
               <CardTitle className="mb-1" icon={<Mic className="size-5" />}>Mock interview</CardTitle>
               <p className="text-sm text-ink-soft">Timed coding, system design or behavioural rounds, reviewed by your partner.</p>
             </div>
-            <Link href="/mock-interview" className="inline-flex h-10 items-center gap-1.5 rounded-full border border-line-strong px-4 font-semibold transition-[transform,background-color] duration-150 hover:bg-surface-2 active:scale-[0.97]">
+            <Link href="/mock-interview" className="drop inline-flex h-10 items-center gap-1.5 rounded-full px-4 font-semibold transition-transform duration-150 active:scale-[0.96]">
               Open mock interviews <ArrowRight className="size-4" />
             </Link>
           </div>
@@ -114,7 +114,7 @@ export default async function AssessHub() {
       {h.length > 0 && (
         <Card className="mt-5">
           <CardTitle>Your learning signals</CardTitle>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <p className="text-sm font-bold text-muted">Accuracy by difficulty</p>
               <ul className="mt-2 space-y-1.5 text-sm">

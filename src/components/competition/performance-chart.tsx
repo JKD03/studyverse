@@ -141,7 +141,7 @@ export function PerformanceChart({ players }: { players: Competitor[] }) {
           </p>
         )}
         {active !== null && (
-          <div role="status" className="glass-thick pointer-events-none absolute top-2 z-(--z-raised) min-w-36 rounded-xl px-3 py-2 text-caption"
+          <div role="status" className="glass-thick pointer-events-none absolute top-2 z-(--z-raised) min-w-36 rounded-2xl px-3.5 py-2.5 text-caption"
             style={{ left: Math.min(Math.max(8, x(active) + 12), width - 160) }}>
             <p className="mb-1 font-bold text-ink-soft">{dayLabel(days[active], true)}</p>
             {players.map((p, i) => {
@@ -160,7 +160,7 @@ export function PerformanceChart({ players }: { players: Competitor[] }) {
 
       <details className="mt-3 text-footnote">
         <summary className="cursor-pointer font-bold text-primary-500">Show as table</summary>
-        <div className="mt-2 max-h-64 overflow-auto rounded-xl ring-1 ring-line">
+        <div className="mt-2 max-h-64 overflow-auto well rounded-2xl">
           <table className="w-full text-left tabular-nums">
             <thead className="bg-surface-2 text-muted"><tr><th scope="col" className="px-3 py-1.5">Day</th>{players.map((p) => <th key={p.id} scope="col" className="px-3 py-1.5">{name(p)}</th>)}</tr></thead>
             <tbody>

@@ -12,7 +12,7 @@ export default function Loading() {
       <div className="flex gap-2 overflow-hidden">
         {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-11 w-40 shrink-0 rounded-full" />)}
       </div>
-      <div className="grid gap-5 lg:grid-cols-[1.45fr_1fr]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.45fr_1fr]">
         <Skeleton className="h-60 rounded-[var(--radius-card)]" />
         <Skeleton className="h-60 rounded-[var(--radius-card)]" />
       </div>

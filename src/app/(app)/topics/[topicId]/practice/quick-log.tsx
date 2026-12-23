@@ -60,7 +60,7 @@ export function QuickLog({ problemId, title, revisionId, className }: { problemI
   return (
     <div ref={root} className={cn("group/log relative", className)} data-testid={`quick-log-${problemId}`}>
       <button type="button" aria-haspopup="true" aria-expanded={open} aria-controls={menuId} onClick={() => setOpen((o) => !o)}
-        className={cn("inline-flex items-center gap-1 rounded-full bg-surface-2 px-3 py-1 text-sm font-bold transition-colors hover:bg-primary-100 pointer-coarse:py-2",
+        className={cn("inline-flex items-center gap-1 drop rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors pointer-coarse:py-2",
           open && "bg-primary-100 dark:bg-primary-700/30")}>
         {pending ? "Saving…" : "Log attempt"}<ChevronDown className="size-3.5 transition-transform group-hover/log:rotate-180" aria-hidden />
       </button>
@@ -70,13 +70,13 @@ export function QuickLog({ problemId, title, revisionId, className }: { problemI
           open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0",
           "pointer-fine:group-hover/log:visible pointer-fine:group-hover/log:translate-y-0 pointer-fine:group-hover/log:opacity-100",
           "group-focus-within/log:visible group-focus-within/log:translate-y-0 group-focus-within/log:opacity-100")}>
-        <div className="glass-thick rounded-2xl p-1.5 shadow-lift">
+        <div className="glass-thick rounded-[var(--radius-menu)] p-1.5">
           <button type="button" disabled={pending} onClick={() => log("solo")} className={cn(item, "hover:bg-mint-100/80 dark:hover:bg-mint-700/20")}>
-            <Trophy className="size-4 shrink-0 text-mint-700" aria-hidden />
+            <Trophy className="size-4 shrink-0 text-mint-700 dark:text-mint-300" aria-hidden />
             <span>{busy === "solo" ? "Saving…" : "Solved solo"}<span className="block text-xs font-medium text-muted">No hints, no peeking</span></span>
           </button>
           <button type="button" disabled={pending} onClick={() => log("hints")} className={cn(item, "hover:bg-butter-100/80 dark:hover:bg-butter-700/20")}>
-            <Lightbulb className="size-4 shrink-0 text-butter-700" aria-hidden />
+            <Lightbulb className="size-4 shrink-0 text-butter-700 dark:text-butter-300" aria-hidden />
             <span>{busy === "hints" ? "Saving…" : "Solved with hints"}<span className="block text-xs font-medium text-muted">Needed a nudge</span></span>
           </button>
           <Link href={`/problems/${problemId}`} className={cn(item, "font-semibold text-ink-soft hover:bg-ink/[0.05] hover:text-ink")}>

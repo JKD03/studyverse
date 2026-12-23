@@ -31,7 +31,7 @@ export default async function NotebookPage() {
           {topics.map((t) => (
             <Card key={t.id}>
               <h2 className="mb-4 flex flex-wrap items-center gap-2 font-display text-title-3 font-semibold">
-                {t.track && <span className="rounded-md px-1.5 py-0.5 font-sans text-caption font-extrabold text-[#2d2433]" style={{ background: t.track.color }}>{t.track.code}</span>}
+                {t.track && <span className="rounded-full px-2.5 py-0.5 font-sans text-caption font-semibold text-[#22304a]" style={{ background: t.track.color }}>{t.track.code}</span>}
                 <Link href={`/topics/${t.id}/notebook`} className="hover:text-primary-500">{t.title}</Link>
               </h2>
               <TopicNotebook topic={t} marks={marks.filter((m) => m.topic_id === t.id)} resources={byId} notes={[]} />

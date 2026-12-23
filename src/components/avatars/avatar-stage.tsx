@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 import { Palette, Shirt, Sparkles } from "lucide-react";
 import { behaviorFor } from "@/lib/avatars/behaviors";
 import { registerStage, useAvatarEvents } from "@/lib/avatars/events";
@@ -11,6 +12,7 @@ import { Menu, MenuContent, MenuLinkItem, MenuTrigger } from "@/components/ui/me
 import { usePresence } from "@/components/ui/use-presence";
 import { Sparkburst } from "@/components/ui/sparkburst";
 import { PetSprite } from "@/components/characters/pet-sprite";
+import { useSheet } from "@/components/characters/use-sheet";
 import { MOVES, usePet } from "@/components/characters/pet-routine";
 import { Pedestal, RoomBack } from "./room-2d";
 
@@ -76,6 +78,7 @@ export function AvatarStage({
   const bubbleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reduced = reducedMotion || osReduced || !animated;
   const effective: AvatarMode = mode === "idle" && inactive ? "rest" : mode;
+  const waiting = useSheet(c.id, false, reduced);
   const pet = usePet(c.id, { enabled: !reduced && visible, auto: effective === "idle" });
   const { play, celebrate, xp, busy, walk, setSleeping } = pet;
 
@@ -87,7 +90,7 @@ export function AvatarStage({
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read the OS setting once mounted
-    setOsReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    setOsReduced(prefersReducedMotion());
   }, []);
 
   /** Walks to a spot in the room; the pedestal has nowhere to go. */
@@ -196,7 +199,7 @@ export function AvatarStage({
           className="absolute inset-0 size-full" aria-hidden data-testid="stage-figure" data-action={pet.view.move?.id}>
           {room ? <RoomBack decor={decor} snack={c.id === "hamster" || c.id === "duckling" ? "seeds" : c.id === "bunny" || c.id === "turtle" ? "carrot" : "cookie"} /> : <Pedestal />}
           <g style={{ transform: `translate(${feet.x - 100 * s}px, ${feet.y - 190 * s}px) scale(${s})`, transition: `transform ${spot.seconds}s ease-in-out` }}>
-            <PetSprite id={c.id} anim={pet.view.anim} side={pet.view.side} cycles={pet.view.cycles} playKey={pet.view.key} still={reduced || !visible} accessory={accessory} />
+            <PetSprite id={c.id} anim={pet.view.anim} side={pet.view.side} cycles={pet.view.cycles} playKey={pet.view.key} still={reduced || !visible} accessory={accessory} {...waiting} />
           </g>
         </svg>
       </button>
@@ -221,7 +224,7 @@ export function AvatarStage({
             <MenuTrigger>
               {(t) => (
                 <button {...t} onPointerDown={stop} aria-label={`${c.name} options`}
-                  className="glass glass-press grid size-11 place-items-center rounded-full text-primary-500 data-[state=open]:bg-white/85 data-[state=open]:text-primary-700 dark:data-[state=open]:bg-white/20">
+                  className="glass glass-press grid size-11 place-items-center rounded-full text-primary-500">
                   <Sparkles className="size-[18px]" aria-hidden />
                 </button>
               )}

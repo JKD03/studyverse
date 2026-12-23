@@ -151,7 +151,7 @@ export function MenuGroup({ label, children }: { label?: string; children: React
   const id = useId();
   return (
     <div role="group" aria-labelledby={label ? id : undefined}>
-      {label && <p id={id} className="px-2.5 pb-1 pt-1.5 text-caption font-bold text-muted">{label}</p>}
+      {label && <p id={id} className="px-2.5 pb-1 pt-1.5 text-caption font-semibold text-muted">{label}</p>}
       {children}
     </div>
   );
@@ -162,7 +162,7 @@ export function MenuSeparator() {
 }
 
 const itemClass = cn(
-  "group/item flex w-full cursor-pointer select-none items-center gap-2.5 rounded-[var(--radius-item)] px-2 py-1.5 text-left text-callout font-semibold text-ink-soft outline-none",
+  "group/item flex w-full cursor-pointer select-none items-center gap-2.5 rounded-[1.05rem] px-2 py-1.5 text-left text-callout font-medium text-ink-soft outline-none",
   "transition-[background-color,color,transform,box-shadow] duration-(--dur-fast) ease-out pointer-coarse:min-h-11",
   "hover:bg-ink/[0.05] hover:text-ink active:scale-[0.98] aria-checked:text-ink",
   // Keyboard focus gets a clear tinted fill plus an inset ring, readable on the glass.
@@ -172,7 +172,7 @@ const itemClass = cn(
 
 function ItemIcon({ icon }: { icon?: ReactNode }) {
   if (!icon) return null;
-  return <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg bg-surface/80 text-primary-500 shadow-[0_0_0_1px_var(--sv-border)] transition-colors group-aria-checked/item:bg-primary-500 group-aria-checked/item:text-white group-aria-checked/item:shadow-none dark:bg-white/8 [&>svg]:size-4">{icon}</span>;
+  return <span aria-hidden className="app-icon size-8 shrink-0 rounded-[0.65rem] [&>svg]:size-4">{icon}</span>;
 }
 
 type ItemProps = Omit<ComponentProps<"button">, "onSelect"> & { icon?: ReactNode; hint?: ReactNode; onSelect?: () => void };

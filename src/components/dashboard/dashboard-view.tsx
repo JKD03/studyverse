@@ -36,7 +36,7 @@ export function DashboardView({ d }: { d: DashboardData }) {
           <QuickActions d={d} />
         </div>
 
-        <aside aria-label="Insights" className="@container/rail min-w-0 @[1500px]/dash:sticky @[1500px]/dash:top-4">
+        <aside aria-label="Insights" className="@container/rail min-w-0 @[1500px]/dash:sticky @[1500px]/dash:top-20">
           <div className="grid gap-5 @[560px]/rail:grid-cols-2">
             {show("revision") && <RevisionPanel d={d} />}
             {show("partner") && <PartnerPanel d={d} />}

@@ -275,7 +275,7 @@ export function HighlightList() {
   return (
     <ul className="space-y-2.5" data-testid="highlight-list">
       {ordered.map((m) => (
-        <li key={m.id} className="rounded-xl bg-surface-2/80 p-2.5">
+        <li key={m.id} className="tile rounded-2xl p-2.5">
           <button type="button" onClick={() => goTo(m.id)} disabled={!ranges.has(m.id)} className="group flex w-full gap-2 text-left disabled:cursor-default">
             <span aria-hidden className={cn("mt-0.5 w-1 shrink-0 self-stretch rounded-full", SWATCH[m.color])} />
             <span className="min-w-0 flex-1">

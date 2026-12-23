@@ -1,6 +1,6 @@
 /**
  * Character registry: the ten pets of the Frakassets Free Pets Pack (CC BY 4.0, credit "Frakassets").
- * Each one animates from its own sprite sheet in public/pets/<id>.png (idle, walk, happy and sleep,
+ * Each one animates from its own sprite sheet in public/pets/<id>.webp (idle, walk, happy and sleep,
  * from the front and both sides; measured in src/lib/pet-sprites.ts) and has a voice in
  * src/lib/avatars/behaviors.ts. Catalogue rows (name, tagline, personality) live in content/catalog.ts.
  * See docs/CHARACTERS.md.

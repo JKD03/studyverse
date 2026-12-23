@@ -23,8 +23,8 @@ export function MockRunner({ mock, rubric }: { mock: { id: string; kind: string;
   const ss = String(Math.floor((left % 60_000) / 1000)).padStart(2, "0");
 
   return (
-    <div className="space-y-5 lg:sticky lg:top-6">
-      <Card className={over ? "border-coral-500" : undefined}>
+    <div className="space-y-5 lg:sticky lg:top-20">
+      <Card className={over ? "tone-coral" : undefined}>
         <p className="text-sm font-bold text-muted">Time remaining</p>
         <p className={cn("font-display text-5xl font-semibold tabular-nums", over && "text-coral-500")}>{now ? (over ? "Time!" : `${mm}:${ss}`) : "--:--"}</p>
         <p className="mt-1 text-xs text-muted">Timed by the server from when you started. Finish when you&apos;re done or time runs out.</p>
@@ -68,7 +68,7 @@ export function RubricForm({ mode, mockId, rubric, problemCount = 0 }: { mode: "
           <div className="flex gap-1.5" role="radiogroup" aria-label={c.label}>
             {[1, 2, 3, 4].map((n) => (
               <button key={n} type="button" role="radio" aria-checked={scores[c.key] === n} onClick={() => setScores((s) => ({ ...s, [c.key]: n }))}
-                className={cn("h-9 flex-1 rounded-lg border text-sm font-bold", scores[c.key] === n ? "border-secondary-300 bg-secondary-100 text-secondary-700 dark:bg-secondary-700/25 dark:text-secondary-100" : "border-line")}>{n}</button>
+                className={cn("tile h-10 flex-1 rounded-xl text-sm font-semibold", scores[c.key] === n && "tone-primary text-primary-700 dark:text-primary-100")}>{n}</button>
             ))}
           </div>
         </fieldset>

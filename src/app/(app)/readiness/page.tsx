@@ -54,9 +54,9 @@ export default async function ReadinessPage() {
         </Card>
         <Card>
           <CardTitle>Strengths &amp; focus areas</CardTitle>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <p className="mb-2 text-sm font-bold text-mint-700">Strongest</p>
+              <p className="mb-2 text-sm font-bold text-mint-700 dark:text-mint-300">Strongest</p>
               {report.strengths.length ? report.strengths.map((a) => <p key={a.trackId} className="mb-1 font-bold">{a.title} <span className="text-muted">· {a.score}</span></p>)
                 : <p className="text-sm text-muted">Build some evidence first — strengths appear above 50.</p>}
             </div>
@@ -73,7 +73,7 @@ export default async function ReadinessPage() {
         </Card>
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {report.areas.map((a) => (
           <Card key={a.trackId}>
             <div className="mb-3 flex items-center justify-between gap-2">
@@ -92,7 +92,7 @@ export default async function ReadinessPage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 rounded-xl bg-surface-2 p-2.5 text-xs text-ink-soft"><strong>Next: </strong>{a.nextAction}</p>
+            <p className="mt-3 well rounded-2xl p-3 text-xs text-ink-soft"><strong>Next: </strong>{a.nextAction}</p>
           </Card>
         ))}
       </div>

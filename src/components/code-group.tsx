@@ -23,22 +23,22 @@ export function CodeGroup({ blocks, preferred }: { blocks: CodeBlock[]; preferre
   };
 
   return (
-    <figure className="my-5 overflow-hidden rounded-2xl border border-line bg-[#2a2330] text-[#f6eef4] shadow-soft">
+    <figure className="my-5 overflow-hidden rounded-[1.25rem] bg-[#1a1f30] text-[#eef2fb] shadow-[inset_0_1px_0_rgb(255_255_255/0.14),inset_0_0_0_0.5px_rgb(255_255_255/0.1),var(--sv-shadow)]">
       <div data-chrome="" className="flex items-center justify-between gap-2 border-b border-white/10 bg-white/[0.03] px-2 py-1.5">
-        <div role={tabbed ? "tablist" : undefined} className="flex gap-1 overflow-x-auto">
+        <div role={tabbed ? "tablist" : undefined} className="flex gap-0.5 overflow-x-auto rounded-full bg-black/25 p-0.5">
           {blocks.map((b, i) => (
             tabbed ? (
               <button key={b.lang + i} type="button" role="tab" aria-selected={i === active} onClick={() => setActive(i)}
-                className={cn("rounded-lg px-2.5 py-1 text-xs font-bold transition-colors",
-                  i === active ? "bg-white/15 text-white" : "text-white/60 hover:text-white")}>
+                className={cn("rounded-full px-3 py-1 text-xs font-semibold transition-colors",
+                  i === active ? "bg-white/18 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2)]" : "text-white/60 hover:text-white")}>
                 {LANG_DISPLAY[b.lang] ?? b.lang}
               </button>
             ) : (
-              <span key={b.lang} className="px-2.5 py-1 text-xs font-bold text-white/60">{LANG_DISPLAY[b.lang] ?? b.lang}</span>
+              <span key={b.lang} className="px-3 py-1 text-xs font-semibold text-white/70">{LANG_DISPLAY[b.lang] ?? b.lang}</span>
             )
           ))}
         </div>
-        <button type="button" onClick={copy} className="rounded-lg p-1.5 text-white/60 hover:bg-white/10 hover:text-white" aria-label="Copy code">
+        <button type="button" onClick={copy} className="rounded-full p-2 text-white/70 hover:bg-white/10 hover:text-white" aria-label="Copy code">
           {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
         </button>
       </div>

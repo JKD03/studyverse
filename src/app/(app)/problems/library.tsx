@@ -79,7 +79,7 @@ export function ProblemLibrary({ rows, tracks }: { rows: ProblemRow[]; tracks: {
           Try another pattern name, or widen the track and difficulty.
         </EmptyState>
       ) : (
-        <div className={cn("overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-soft transition-opacity duration-(--dur-fast)", deferredQ !== q && "opacity-70")}>
+        <div className={cn("sheet overflow-hidden rounded-[var(--radius-card)] transition-opacity duration-(--dur-fast)", deferredQ !== q && "opacity-70")}>
           <table className="w-full text-sm">
             <thead className="bg-surface-2 text-left text-xs font-bold text-muted">
               <tr>
@@ -93,7 +93,7 @@ export function ProblemLibrary({ rows, tracks }: { rows: ProblemRow[]; tracks: {
             {/* Re-keyed when a filter changes so the new set fades in; typing doesn't animate. */}
             <tbody key={`${track}|${difficulty}|${status}|${set}`} className="animate-[fade_160ms_ease-out]">
               {filtered.slice(0, 400).map((r) => (
-                <tr key={r.id} className="border-t border-line hover:bg-surface-2/50">
+                <tr key={r.id} className="border-t border-line transition-colors hover:bg-surface-2">
                   <td className="px-4 py-2.5">
                     <Link href={`/problems/${r.id}`} className="font-bold text-ink hover:text-primary-500">{r.title}</Link>
                     <p className="text-xs text-muted">{r.pattern} · ~{r.minutes} min · <span className="capitalize">{r.set}</span></p>

@@ -33,7 +33,7 @@ export default async function TopicOverview({ params }: PageProps<"/topics/[topi
   const indepNeed = mreq.independentCorePct && t.coreTotal ? Math.ceil((mreq.independentCorePct / 100) * t.coreTotal) : 0;
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.4fr_1fr]">
       <div className="space-y-5">
         <Card>
           <CardTitle icon={<Target className="size-5" />}>What you&apos;ll learn</CardTitle>
@@ -63,7 +63,7 @@ export default async function TopicOverview({ params }: PageProps<"/topics/[topi
                 <p className="mb-2 text-sm font-bold text-muted">Prerequisites</p>
                 <ul className="mb-4 flex flex-wrap gap-2">
                   {prereqs.map((p) => (
-                    <li key={p.id}><Link href={`/topics/${p.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 text-sm font-bold hover:border-secondary-300"><Lock className="size-3 text-muted" />{p.title}</Link></li>
+                    <li key={p.id}><Link href={`/topics/${p.id}`} className="inline-flex items-center gap-1.5 tile rounded-full px-3.5 py-1.5 text-sm font-semibold"><Lock className="size-3 text-muted" />{p.title}</Link></li>
                   ))}
                 </ul>
               </>
@@ -72,7 +72,7 @@ export default async function TopicOverview({ params }: PageProps<"/topics/[topi
               <>
                 <p className="mb-2 text-sm font-bold text-muted">Unlocks</p>
                 <ul className="flex flex-wrap gap-2">
-                  {unlocks.map((p) => <li key={p.id}><Link href={`/topics/${p.id}`} className="inline-block rounded-full bg-surface-2 px-3 py-1 text-sm font-bold hover:text-primary-500">{p.title}</Link></li>)}
+                  {unlocks.map((p) => <li key={p.id}><Link href={`/topics/${p.id}`} className="tile inline-block rounded-full px-3.5 py-1.5 text-sm font-semibold">{p.title}</Link></li>)}
                 </ul>
               </>
             )}
