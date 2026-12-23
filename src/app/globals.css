@@ -914,7 +914,7 @@ main:has([data-layout="wide"]) { max-width: min(100%, 2700px); }
 
 /* ---------------------------------------------------------------------------
    Pets (src/components/characters/pet-sprite.tsx): one sheet per pet, one row per
-   animation and side, 64px frames at 12 fps. --row picks the row, --end is the row's
+   animation and side, two frames for each of the pack's 12 drawings a second. --row picks the row, --end is the row's
    width; steps() and the duration are set inline per row.
    --------------------------------------------------------------------------- */
 .sv-sheet { animation-name: sv-sheet; }

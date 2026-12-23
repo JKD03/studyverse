@@ -35,7 +35,7 @@ export function PetDock() {
       className="glass dock stagger grid grid-cols-5 gap-1.5 rounded-[var(--radius-hero)] p-3 sm:gap-2 sm:p-4 lg:flex">
       {CHARACTERS.map((c) => (
         <li key={c.id} className="tile grid aspect-square place-items-center rounded-[1.25rem] lg:size-[5.25rem]" title={c.name}>
-          <PlayfulPet id={c.id} size={64} className="size-full p-1" />
+          <PlayfulPet id={c.id} size={80} className="size-full" />
         </li>
       ))}
     </ul>

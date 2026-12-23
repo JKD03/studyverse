@@ -1,17 +1,18 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { COLUMNS, FRAME, SPRITES } from "./pet-sprites";
+import { CELL, COLUMNS, FRAME, ROWS, SPRITES, STILLS, sheetFrames, type PetAnim } from "./pet-sprites";
 import { CHARACTERS } from "./characters";
 import { BEHAVIORS } from "./avatars/behaviors";
 import { avatars } from "../../content/catalog";
 import { MOVES, movePlan, pickMove } from "@/components/characters/pet-routine";
-import { cycleSeconds, rowFor } from "@/components/characters/pet-sprite";
+import { cycleSeconds, headPath, rowFor } from "@/components/characters/pet-sprite";
 
-/** Width and height from a PNG's IHDR chunk. */
-function pngSize(file: string) {
-  const b = readFileSync(file);
-  return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+/** Width and height from an extended WebP's header (24 bits each, stored one less). */
+function webpSize(file: string) {
+  const b = readFileSync(join(process.cwd(), "public", "pets", file));
+  expect(b.toString("latin1", 12, 16)).toBe("VP8X");
+  return { w: b.readUIntLE(24, 3) + 1, h: b.readUIntLE(27, 3) + 1 };
 }
 
 describe("pets", () => {
@@ -24,24 +25,31 @@ describe("pets", () => {
   });
 
   it.each(Object.entries(SPRITES))("%s's sheet has every row it plays", (id, s) => {
-    expect(pngSize(join(process.cwd(), "public", "pets", `${id}.png`))).toEqual({ w: COLUMNS * FRAME, h: 16 * FRAME });
+    expect(webpSize(`${id}.webp`)).toEqual({ w: COLUMNS * CELL * 4.5, h: ROWS * CELL * 4.5 });
+    expect(webpSize(`${id}-small.webp`)).toEqual({ w: COLUMNS * CELL * 2.25, h: ROWS * CELL * 2.25 });
+    expect(webpSize(`${id}-still.webp`)).toEqual({ w: STILLS.length * CELL * 5.5, h: CELL * 5.5 });
     for (const key of ["idle_South", "idle_East", "idle_West", "happy_South", "sleep_South", "walk_East", "walk_West"] as const) {
       const r = s.rows[key]!;
       expect(r.row).toBeGreaterThanOrEqual(0);
-      expect(r.row).toBeLessThan(16);
+      expect(r.row).toBeLessThan(ROWS);
       expect(r.frames).toBeGreaterThanOrEqual(6);
-      expect(r.frames).toBeLessThanOrEqual(COLUMNS);
+      expect(sheetFrames(key.split("_")[0] as PetAnim, r.frames)).toBeLessThanOrEqual(COLUMNS);
       expect(r.head).toHaveLength(r.frames);
     }
     expect(s.ground).toBeGreaterThan(40);
     expect(s.ground).toBeLessThanOrEqual(FRAME);
   });
 
-  it("plays at the pack's 12 frames per second", () => {
-    expect(cycleSeconds("cat", "sleep")).toBeCloseTo(1);
+  it("keeps the pack's timing, with calmer breathing asleep", () => {
+    expect(cycleSeconds("cat", "sleep")).toBeCloseTo(1.6);
     expect(cycleSeconds("bunny", "idle")).toBeCloseTo(8 / 12);
     // Unknown sides fall back to facing you.
     expect(rowFor("cat", "sleep", "East")).toBe(SPRITES.cat.rows.sleep_South);
+  });
+
+  it("moves accessories half way on in-between frames, but not across a jump", () => {
+    expect(headPath([[10, 10], [12, 14]], 4)).toEqual([[10, 10], [11, 12], [12, 14], [11, 12]]);
+    expect(headPath([[10, 10], [30, 10]], 4)[1]).toEqual([10, 10]);
   });
 
   it("moves fill their time with whole loops", () => {

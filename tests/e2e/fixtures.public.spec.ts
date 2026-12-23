@@ -192,7 +192,7 @@ test("the companion plays its own actions, and its celebration only for mileston
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("/e2e/dashboard");
   const figure = page.getByTestId("pet-figure");
-  await expect(figure.locator("image")).toHaveAttribute("href", /^\/pets\/[a-z]+\.png$/);
+  await expect(figure.locator("image")).toHaveAttribute("href", /^\/pets\/[a-z]+(-small|-still)?\.webp$/);
   // Left alone it does several different things (walks, looks around, wiggles, naps), never a celebration.
   const seen = new Set<string>();
   await expect.poll(async () => {

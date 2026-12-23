@@ -15,10 +15,11 @@ import { usePresence } from "@/components/ui/use-presence";
 import { Sparkburst } from "@/components/ui/sparkburst";
 import { useToast } from "@/components/ui/toast";
 import { updatePreferences } from "@/app/actions/activity";
-import { PetSprite, fitBox } from "@/components/characters/pet-sprite";
+import { PET_SCALE, PetSprite, fitBox } from "@/components/characters/pet-sprite";
 import { MOVES, moveSeconds, pickMove, usePet, type PetMove } from "@/components/characters/pet-routine";
+import { useSheet } from "@/components/characters/use-sheet";
 
-const WALK_SPEED = 42; // px per second: an unhurried walk along the edge
+const WALK_SPEED = 26; // sprite pixels per second, so a smaller pet covers less ground per step
 const SPEECH_GAP_MS = 75_000; // unsolicited bubbles at most this often
 const between = (lo: number, hi: number) => lo + Math.random() * (hi - lo);
 
@@ -54,6 +55,7 @@ function Pet({ avatarId, accessory, reducedMotion, prefs, path }: {
   const [osReduced, setOsReduced] = useState(false);
   const still = reducedMotion || osReduced || !prefs.idle;
   const [visible, setVisible] = useState(true);
+  const waiting = useSheet(c.id, false, still);
   const [open, setOpen] = useState(false);
   const pet = usePet(c.id, { enabled: !still, auto: false });
   const { play, walk: setWalking, xp, celebrate, hold } = pet;
@@ -122,7 +124,9 @@ function Pet({ avatarId, accessory, reducedMotion, prefs, path }: {
     const range = vw < 768 ? Math.min(160, vw - 140) : Math.min(340, vw * 0.24);
     let to = between(0, Math.max(0, range));
     if (Math.abs(to - offset.current) < 50) to = offset.current > range / 2 ? between(0, range / 3) : between((range * 2) / 3, range);
-    const seconds = Math.max(1.4, Math.abs(to - offset.current) / WALK_SPEED);
+    const box = fitBox(c.id, "box", 1.04);
+    const unit = (root.current?.querySelector("[data-testid=pet-figure]")?.clientWidth || 96) / (box.side / PET_SCALE);
+    const seconds = Math.max(1.4, Math.abs(to - offset.current) / (WALK_SPEED * unit));
     // The offset grows to the left, so a bigger offset means walking west.
     setWalking(to > offset.current ? "West" : "East");
     setCurrent({ label: "Out for a walk", message: "Just stretching my legs." });
@@ -130,7 +134,7 @@ function Pet({ avatarId, accessory, reducedMotion, prefs, path }: {
     setWalk({ x: to, seconds });
     timers.current.push(setTimeout(() => setWalking(null), seconds * 1000));
     return seconds;
-  }, [setWalking]);
+  }, [setWalking, c.id]);
 
   // Left alone, it keeps living. Pauses while the tab is hidden or its card is open; never runs
   // with reduced motion or idle animation off.
@@ -274,7 +278,7 @@ function Pet({ avatarId, accessory, reducedMotion, prefs, path }: {
           "focus-visible:outline-offset-0", open && "bg-white/40 shadow-[0_0_0_2px_var(--color-primary-300)] dark:bg-white/5")}>
         <svg viewBox={fitBox(c.id, "box", 1.04).viewBox} className="relative z-[1] size-full overflow-visible" aria-hidden data-testid="pet-figure"
           data-action={v.move?.id} data-activity={v.walking ? "walk" : v.anim === "sleep" ? "sleep" : undefined}>
-          <PetSprite id={c.id} anim={v.anim} side={v.side} cycles={v.cycles} playKey={v.key} still={still || !visible} accessory={accessory} />
+          <PetSprite id={c.id} anim={v.anim} side={v.side} cycles={v.cycles} playKey={v.key} still={still || !visible} accessory={accessory} {...waiting} />
         </svg>
         {burst > 0 && <Sparkburst key={burst} count={14} radius={52} />}
         {xpFloat && (

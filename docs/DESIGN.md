@@ -81,8 +81,8 @@ level-ups, streaks and challenges get a longer celebration. Bubbles appear at mo
 stay quiet inside tests and problems. It pauses while the tab is hidden and holds its first frame with reduced motion or
 "Idle animation" off.
 
-The pets are pixel art (Frakassets Free Pets Pack, CC BY 4.0) and are always drawn nearest-neighbour so their pixels
-stay crisp at any size. See docs/CHARACTERS.md for the sheets, the routine and the credit.
+The pets come from pixel art (Frakassets Free Pets Pack, CC BY 4.0), redrawn with real fur, glossy eyes and in-between
+frames. They are the one richly detailed thing on the page, so keep what surrounds them plain. See docs/CHARACTERS.md for the sheets, the routine and the credit.
 
 ## Notebook
 

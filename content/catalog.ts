@@ -10,7 +10,7 @@ export interface AvatarDef {
   attribution?: string;
 }
 
-// The Frakassets Free Pets Pack (sprite sheets in public/pets/<id>.png), licensed CC BY 4.0:
+// The Frakassets Free Pets Pack (sprite sheets in public/pets/<id>.webp), licensed CC BY 4.0:
 // the credit "Frakassets" must stay visible in the app (see PetCredit).
 export const avatars: AvatarDef[] = [
   { id: "cat", name: "Cat", collection: "furry", tagline: "Curious and quick", personality: "Pounces on new patterns and naps between sprints.", palette: { body: "#f0913a", accent: "#ffe2b8" } },

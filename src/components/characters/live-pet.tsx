@@ -6,6 +6,7 @@ import { characterById, type Mood } from "@/lib/characters";
 import { cn } from "@/components/ui/primitives";
 import { PetSprite, fitBox } from "./pet-sprite";
 import { usePet } from "./pet-routine";
+import { useSheet } from "./use-sheet";
 
 /** Reads the OS and app motion settings once mounted (the server render is always still). */
 export function useReducedMotion() {
@@ -49,11 +50,13 @@ export function LivePet({ id, size, mood = "idle", accessory, className, title }
   }, [mood, reduced, setSleeping, celebrate]);
 
   const v = pet.view;
+  const small = size <= 80;
+  const waiting = useSheet(c.id, small, reduced);
   // Frame everything it does here (front and side views) with a little room around it.
   return (
     <svg ref={el} viewBox={fitBox(c.id, "box", 1.12).viewBox} width={size} height={size} role="img" aria-label={title ?? c.name}
       onPointerEnter={() => { if (!reduced) pet.greet(); }} className={cn("shrink-0 overflow-visible", className)}>
-      <PetSprite id={c.id} anim={v.anim} side={v.side} cycles={v.cycles} playKey={v.key} still={reduced} accessory={accessory} />
+      <PetSprite id={c.id} anim={v.anim} side={v.side} cycles={v.cycles} playKey={v.key} small={small} still={reduced} accessory={accessory} {...waiting} />
     </svg>
   );
 }

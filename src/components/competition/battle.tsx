@@ -115,7 +115,7 @@ function PlayerHead({ p, stats, side, leading, period, align }: {
   return (
     <div className={cn("flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-3", align === "end" ? "items-end text-right sm:flex-row-reverse" : "items-start text-left")} data-testid={`player-${side}`}>
       <span className={cn("relative grid size-14 shrink-0 place-items-center rounded-full bg-gradient-to-b shadow-[var(--bevel),var(--drop-shadow)] sm:size-20", c.drop, leading && cn("ring-3", c.ring))}>
-        <PlayfulPet id={p.avatarId} size={52} accessory={p.accessory} mood={leading ? "happy" : "idle"} label={p.isMe ? "Cheer yourself on" : `Wave at ${p.name}`} />
+        <PlayfulPet id={p.avatarId} size={66} accessory={p.accessory} mood={leading ? "happy" : "idle"} label={p.isMe ? "Cheer yourself on" : `Wave at ${p.name}`} />
         {leading && <span className={cn("drop absolute -top-1.5 grid size-7 place-items-center rounded-full", align === "end" ? "-left-1" : "-right-1")} title="Leading"><Crown className={cn("bob size-4", c.text)} aria-label="Leading" /></span>}
       </span>
       <div className="min-w-0 max-w-full">
