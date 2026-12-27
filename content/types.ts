@@ -106,7 +106,7 @@ export interface ProblemDef {
   hint?: string;
   premium?: boolean;
   /** Site the statement lives on; LeetCode unless set. */
-  platform?: "leetcode" | "gfg" | "dsamaster";
+  platform?: "leetcode" | "gfg" | "dsamaster" | "takeuforward";
   /** Full URL for non-LeetCode problems (LeetCode URLs are built from the slug). */
   url?: string;
 }

@@ -28,7 +28,7 @@ export default async function TrackPage({ params }: PageProps<"/tracks/[trackId]
 
   return (
     <>
-      <p className="mb-2 text-sm"><Link href="/roadmap" className="font-bold text-secondary-500">← Roadmap</Link></p>
+      <p className="mb-2 text-sm"><Link href="/roadmap/topics" className="font-bold text-secondary-500">← All topics</Link></p>
       <PageHeader eyebrow={`Track ${track.code}`} title={track.title} subtitle={track.summary} />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.6fr_1fr]">

@@ -8,6 +8,7 @@ import { db, getUserId } from "@/lib/data/session";
 import { friendlyError } from "@/lib/errors";
 import type { ActionResult, Preferences } from "@/lib/types";
 import { DASHBOARD_WIDGETS, normalizeTheme } from "@/lib/theme";
+import { isPlanDate } from "@/lib/plan-dates";
 
 // ---- Focus sessions -------------------------------------------------------
 export async function startSession(plannedMinutes: number, goal: string, topicId: string | null): Promise<ActionResult<string>> {
@@ -15,13 +16,13 @@ export async function startSession(plannedMinutes: number, goal: string, topicId
     .safeParse({ m: plannedMinutes, goal, topicId });
   if (!parsed.success) return { ok: false, error: "Sessions can be 5–180 minutes." };
   return callRpc("start_session", { p_planned_minutes: parsed.data.m, p_goal: parsed.data.goal || null, p_topic: parsed.data.topicId },
-    ["/study-room", "/dashboard"]);
+    ["/study-room", "/dashboard", "/roadmap"]);
 }
 
 export async function endSession(sessionId: string, summary: string, abandon: boolean): Promise<ActionResult<{ status: string; minutes: number; xpAwarded: number; newAchievements: string[] }>> {
   if (!z.string().uuid().safeParse(sessionId).success) return { ok: false, error: "Invalid session." };
   return callRpc("end_session", { p_session_id: sessionId, p_summary: summary.slice(0, 1000) || null, p_abandon: abandon },
-    ["/study-room", "/dashboard", "/history"]);
+    ["/study-room", "/dashboard", "/history", "/roadmap"]);
 }
 
 // ---- Challenges -----------------------------------------------------------
@@ -98,10 +99,11 @@ const prefsPatch = z.object({
   theme: z.enum(["ocean", "rose", "midnight"]).optional(),
   pet: z.object({ visible: z.boolean(), speech: z.boolean(), idle: z.boolean() }).partial().optional(),
   dashboard: z.object({ period: z.enum(["week", "all"]), hidden: z.array(z.enum(DASHBOARD_WIDGETS)).max(DASHBOARD_WIDGETS.length) }).partial().optional(),
+  planStart: z.string().refine(isPlanDate).optional(),
 }).strict();
 
 /**
- * Saves one display preference (theme, pet, dashboard) without touching the rest. The browser has
+ * Saves one preference (theme, pet, dashboard, plan start) without touching the rest. The browser has
  * usually applied the change already; this makes it stick across devices and sessions.
  */
 export async function updatePreferences(patch: z.input<typeof prefsPatch>): Promise<ActionResult> {
@@ -119,6 +121,7 @@ export async function updatePreferences(patch: z.input<typeof prefsPatch>): Prom
     ...(p.theme ? { theme: p.theme } : {}),
     ...(p.pet ? { pet: { ...prev.pet, ...p.pet } } : {}),
     ...(p.dashboard ? { dashboard: { ...prev.dashboard, ...p.dashboard } } : {}),
+    ...(p.planStart ? { planStart: p.planStart } : {}),
   };
   const { error } = await supabase.from("profiles").update({ preferences: next }).eq("id", userId);
   if (error) return { ok: false, error: friendlyError(error) };

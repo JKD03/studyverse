@@ -9,7 +9,8 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { assignPools, poolSizes, POOL_MIN } from "../content/pools";
 import path from "node:path";
 import {
-  achievements, avatars, challengeTemplates, cosmetics, mockPrompts, problems, trackResources, tracks,
+  achievements, avatars, challengeTemplates, cosmetics, mockPrompts, planWeeks, problems, sheetLessonId, sheetProblemId, sheetSections,
+  trackResources, tracks,
   VERIFIED_ON, type CompletionRequirements, type MasteryRequirements, type QuizQuestion, type Resource, type TopicDef,
 } from "../content";
 
@@ -115,6 +116,50 @@ for (const p of problems) {
   if (p.url && !p.url.startsWith("https://")) fail(`non-https problem url for ${p.slug}`);
   if (p.platform && p.platform !== "leetcode" && !p.url) fail(`problem ${p.slug} on ${p.platform} needs a url`);
   problemsByTopic.set(p.topic, (problemsByTopic.get(p.topic) ?? 0) + 1);
+}
+
+// Roadmap: the A2Z sheet and the 12-week plan must agree with the library and with each other.
+const LEVEL = { E: "easy", M: "medium", H: "hard" } as const;
+const problemBySlug = new Map(problems.map((p) => [p.slug, p]));
+const lessonIds = new Set<string>();
+const sectionNeed = new Map<string, readonly number[]>();
+for (const s of sheetSections) {
+  if (sectionNeed.has(s.id)) fail(`duplicate sheet section ${s.id}`);
+  sectionNeed.set(s.id, s.need ?? [0, 0, 0]);
+  const available = { easy: new Set<string>(), medium: new Set<string>(), hard: new Set<string>() };
+  for (const g of s.groups) {
+    if (!topicIds.has(g.topic)) fail(`sheet group ${s.id}/${g.name} references unknown topic ${g.topic}`);
+    for (const row of g.rows) {
+      const id = sheetProblemId(row);
+      if (!id) { lessonIds.add(sheetLessonId(row[0])); continue; }
+      const p = problemBySlug.get(id);
+      const level = LEVEL[row[2] as "E" | "M" | "H"];
+      if (!p) fail(`sheet row ${s.id}/${row[0]} has no library problem ${id}`);
+      else if (p.difficulty !== level) fail(`sheet row ${s.id}/${row[0]} is ${level} but ${id} is ${p.difficulty}`);
+      available[level].add(id);
+    }
+  }
+  s.need?.forEach((n, i) => {
+    const have = Object.values(available)[i].size;
+    if (n > have) fail(`sheet section ${s.id} needs ${n} ${Object.keys(available)[i]} problems but only has ${have}`);
+  });
+}
+const taskIds = new Set<string>();
+const planned = new Map<string, number[]>();
+for (const task of planWeeks.flatMap((w) => w.tasks)) {
+  if (taskIds.has(task.id)) fail(`duplicate plan task ${task.id}`);
+  taskIds.add(task.id);
+  const topicId = task.link?.href.match(/^\/topics\/(.+)$/)?.[1];
+  if (topicId && !topicIds.has(topicId)) fail(`plan task ${task.id} links to unknown topic ${topicId}`);
+  for (const id of task.sections ?? []) {
+    const need = sectionNeed.get(id);
+    if (!need) { fail(`plan task ${task.id} uses unknown sheet section ${id}`); continue; }
+    const share = task.need ?? need;
+    planned.set(id, (planned.get(id) ?? [0, 0, 0]).map((n, i) => n + share[i]));
+  }
+}
+for (const [id, need] of sectionNeed) {
+  if (String(planned.get(id) ?? [0, 0, 0]) !== String(need)) fail(`plan tasks ask for ${planned.get(id)} from ${id}, the sheet needs ${need}`);
 }
 
 function notesFor(trackId: string, topic: TopicDef): string {
@@ -243,6 +288,11 @@ sql += upsert("problem_topics", ["problem_id", "topic_id", "problem_set", "is_co
     return [lit(p.slug), lit(p.topic), lit(p.set), lit(p.set !== "extension"), lit(n)];
   }), "problem_id, topic_id");
 
+// What can be ticked by hand: plan tasks and sheet lessons. Retired ids stay, so nobody's ticks vanish.
+sql += upsert("roadmap_items", ["id", "kind"],
+  [...planWeeks.flatMap((w) => w.tasks).filter((t) => !t.sections).map((t) => [lit(t.id), lit("task")]),
+    ...[...lessonIds].map((id) => [lit(id), lit("lesson")])]);
+
 const quizRows: unknown[][] = [];
 const keyRows: unknown[][] = [];
 const typeCounts: Record<string, number> = {};
@@ -290,6 +340,8 @@ const stats = {
   problems: problems.length,
   coreProblems: problems.filter((p) => p.set !== "extension").length,
   dsaProblems: problems.filter((p) => topicTrack.get(p.topic) === "dsa").length,
+  sheetRows: sheetSections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.rows.length, 0), 0),
+  planTasks: taskIds.size,
   quizQuestions: quizRows.length,
   questionTypes: typeCounts,
   difficulties: diffCounts,

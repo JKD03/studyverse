@@ -24,7 +24,7 @@ export default async function TopicLayout({ params, children }: LayoutProps<"/to
   return (
     <>
       <nav aria-label="Breadcrumb" className="mb-2 flex flex-wrap items-center gap-1 text-sm font-bold">
-        <Link href="/roadmap" className="text-secondary-500">Roadmap</Link><span className="text-muted">/</span>
+        <Link href="/roadmap/topics" className="text-secondary-500">Roadmap</Link><span className="text-muted">/</span>
         <Link href={`/tracks/${track.id}`} className="text-secondary-500">{track.title}</Link>
       </nav>
       <header className="mb-5 flex flex-wrap items-start justify-between gap-4">

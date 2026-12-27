@@ -25,6 +25,7 @@
 - Focus sessions timed by the server clock (capped), short sessions abandoned, status hidden when sharing is off.
 - Streak grace rules; weekly vs. lifetime leaderboards; topic standings; shared challenge claiming once.
 - Mock interviews: scoring, rubric validation, partner review permissions.
+- Roadmap ticks and study time: only known items, only this week, sharing rules, no direct writes (`tests/db/roadmap.test.ts`).
 - The full generated seed loads, is idempotent, and supports the learning flow.
 
 ## End-to-end tests
@@ -38,6 +39,8 @@
   the 21:9 right rail, and no horizontal overflow at 390, 430, 768, 1366, 1920, 2560 and 3440 px wide. Screenshots land in
   `test-results/screens/`. The `/e2e/*` routes return 404 unless the server runs with `E2E_FIXTURES=1`, and the tests skip
   themselves otherwise:
+
+  `tests/e2e/roadmap.public.spec.ts` does the same for the plan and the A2Z sheet (`/e2e/roadmap`, `/e2e/roadmap?state=new`, `/e2e/a2z`).
 
 ```bash
 E2E_FIXTURES=1 npm run build

@@ -24,7 +24,8 @@ Google OAuth → Vercel).
 | | |
 |---|---|
 | **Curriculum** | 8 tracks, 113 topics with original notes (code tabs in C++/Java/Python), objectives, prerequisites, estimated time, completion and mastery criteria |
-| **Practice** | 344 curated LeetCode problems (315 DSA) grouped into foundation/core/pattern/timed/advanced/revision/extension sets, original hints, honest attempt logging |
+| **Roadmap** | A 12-week SDE-2 plan with your pets on the trail, Striver’s A2Z sheet with a set number of easy, medium and hard problems per section, and a shared study-time tracker |
+| **Practice** | 1,297 curated problems, mostly LeetCode, grouped into foundation/core/pattern/timed/advanced/revision/extension sets, original hints, honest attempt logging |
 | **Watch** | 234 YouTube lessons/playlists — Love Babbar first for DSA — each verified against YouTube on 2026-11-01 |
 | **Test** | 1,138 questions (at least 10 per topic) in six formats: single choice, multi-select, numeric, short answer, ordering and rubric-reviewed written answers. Quick quiz, topic test, timed challenge, mastery, track, mixed interview and revision modes, all scored on the server with autosave, server-side deadlines, per-question spaced repetition and explained next steps. See [docs/ASSESSMENTS.md](docs/ASSESSMENTS.md) |
 | **Revise** | Spaced-repetition queue, weak concepts, notes from earlier attempts |

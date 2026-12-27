@@ -24,7 +24,7 @@ export function ThemeSync({ theme, reducedMotion }: { theme: ThemeId; reducedMot
 }
 
 /**
- * Refreshes server-rendered data when the partner earns XP or progresses.
+ * Refreshes server-rendered data when the partner earns XP, progresses or logs study time.
  * Realtime is an enhancement only — every page is correct on a normal reload.
  */
 export function PartnerLiveRefresh({ partnerId }: { partnerId: string | null }) {
@@ -41,6 +41,8 @@ export function PartnerLiveRefresh({ partnerId }: { partnerId: string | null }) 
       .channel(`partner-${partnerId}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "xp_events", filter: `user_id=eq.${partnerId}` }, refresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "topic_progress", filter: `user_id=eq.${partnerId}` }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "study_sessions", filter: `user_id=eq.${partnerId}` }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "study_time_entries", filter: `user_id=eq.${partnerId}` }, refresh)
       .subscribe();
     return () => {
       if (timer.current) clearTimeout(timer.current);

@@ -13,6 +13,8 @@ export interface Preferences {
   dailyGoalMinutes: number;
   enable3d: boolean;
   weeklyProblemGoal?: number;
+  /** First day of the 12-week plan (YYYY-MM-DD). */
+  planStart?: string;
   pet?: { visible?: boolean; speech?: boolean; idle?: boolean };
   dashboard?: { period?: "week" | "all"; hidden?: string[] };
 }
@@ -105,7 +107,7 @@ export interface Resource {
 export interface Problem {
   id: string;
   title: string;
-  /** Where the statement lives: "leetcode", "gfg" or "dsamaster". */
+  /** Where the statement lives: "leetcode", "gfg", "dsamaster" or "takeuforward". */
   platform: string;
   url: string;
   difficulty: Difficulty;

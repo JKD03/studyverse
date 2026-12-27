@@ -47,6 +47,9 @@ const MESSAGES: Record<string, string> = {
   answer_too_long: "That answer is too long — keep it under about 1,000 words.",
   invalid_time: "Choose a time limit between 1 minute and 4 hours.",
   invalid_score: "Choose a score within the rubric.",
+  invalid_roadmap_item: "That roadmap item isn't available.",
+  invalid_study_day: "You can only change study time for this week, up to today.",
+  invalid_study_minutes: "Study time changes by up to 4 hours at once.",
 };
 
 export function friendlyError(error: unknown): string {

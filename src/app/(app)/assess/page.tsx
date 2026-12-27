@@ -96,7 +96,7 @@ export default async function AssessHub() {
                 </li>
               ))}
             </ul>
-          ) : <Link href="/roadmap" className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-secondary-500">Pick a topic on the roadmap <ArrowRight className="size-4" /></Link>}
+          ) : <Link href="/roadmap/topics" className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-secondary-500">Pick a topic on the roadmap <ArrowRight className="size-4" /></Link>}
         </Card>
         <Card className="lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3">
