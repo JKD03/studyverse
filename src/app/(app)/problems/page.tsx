@@ -36,7 +36,7 @@ export default async function ProblemsPage() {
   return (
     <>
       <PageHeader eyebrow="Practice" title="Problem library"
-        subtitle={`${rows.length} curated problems. Statements and submissions live on LeetCode, GeeksforGeeks or DSAMaster; log your attempts here (Studyverse doesn't sync with them automatically).`} />
+        subtitle={`${rows.length} curated problems. Statements and submissions live on LeetCode, GeeksforGeeks, DSAMaster or takeUforward; log your attempts here (Studyverse doesn't sync with them automatically).`} />
       <ProblemLibrary rows={rows} tracks={cur.tracks.map((t) => ({ id: t.id, title: t.title }))} />
     </>
   );

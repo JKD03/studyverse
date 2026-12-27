@@ -23,7 +23,7 @@ export default async function NotebookPage() {
         subtitle={available && marks.length ? `${hl} highlight${hl === 1 ? "" : "s"} and ${vids} saved video${vids === 1 ? "" : "s"} across ${topics.length} topic${topics.length === 1 ? "" : "s"}.` : "Highlights from your reading and the videos you save, collected by topic."}
         actions={available && marks.length ? <ExportNotebook topics={topics} marks={marks} videos={videos} filename="studyverse-notebook.md" /> : undefined} />
       {!available ? <NotebookUnavailable /> : topics.length === 0 ? (
-        <EmptyState icon={<BookMarked />} title="Your notebook is empty" action={<Link href="/roadmap" className="font-bold text-primary-500">Open a topic</Link>}>
+        <EmptyState icon={<BookMarked />} title="Your notebook is empty" action={<Link href="/roadmap/topics" className="font-bold text-primary-500">Open a topic</Link>}>
           While reading a topic&apos;s notes, select text to highlight it or attach a note. Under any video, use “Save to notebook”.
         </EmptyState>
       ) : (

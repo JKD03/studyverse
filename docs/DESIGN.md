@@ -84,6 +84,13 @@ stay quiet inside tests and problems. It pauses while the tab is hidden and hold
 The pets come from pixel art (Frakassets Free Pets Pack, CC BY 4.0), redrawn with real fur, glossy eyes and in-between
 frames. They are the one richly detailed thing on the page, so keep what surrounds them plain. See docs/CHARACTERS.md for the sheets, the routine and the credit.
 
+## Roadmap
+
+The 12-week trail winds across wide cards and becomes a vertical list with the open week inline below about 56rem of *card*
+width (`@container`, not the viewport, because the sidebar changes how much room there is). Blue is always you and pink your
+partner, on the trail, in the study-time bars and on the A2Z sheet. Levels are mint, butter and coral. Problem tasks show a
+filling ring because they complete themselves; everything else has a tick box (`TickBox` in `quick-log.tsx`).
+
 ## Notebook
 
 While reading a topic's notes, selecting text offers four highlight colours and "Add note"; clicking a highlight

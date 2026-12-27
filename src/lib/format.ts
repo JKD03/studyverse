@@ -62,6 +62,7 @@ export function platformLabel(platform: string | null | undefined): string {
   switch (platform) {
     case "gfg": return "GeeksforGeeks";
     case "dsamaster": return "DSAMaster";
+    case "takeuforward": return "takeUforward";
     default: return "LeetCode";
   }
 }

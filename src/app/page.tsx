@@ -92,7 +92,7 @@ export default async function LandingPage() {
       </main>
 
       <footer className="px-5 pb-10 pt-4 text-center text-footnote text-muted">
-        <Link href="/privacy" className="underline">Privacy</Link> · Problem statements live on LeetCode, GeeksforGeeks and DSAMaster · Videos belong to their creators.
+        <Link href="/privacy" className="underline">Privacy</Link> · Problem statements live on LeetCode, GeeksforGeeks, DSAMaster and takeUforward · Videos belong to their creators.
       </footer>
     </div>
   );

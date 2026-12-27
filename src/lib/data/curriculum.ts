@@ -3,6 +3,21 @@ import { unstable_cache } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/server";
 import type { Problem, ProblemTopic, Resource, Topic, Track } from "@/lib/types";
 
+/** The API returns at most 1,000 rows per request, so bigger tables are read in pages (in a stable order). */
+async function allRows<T>(table: string, order: string[]): Promise<T[]> {
+  const PAGE = 1000;
+  const supabase = createPublicClient();
+  const rows: T[] = [];
+  for (;;) {
+    let q = supabase.from(table).select("*");
+    for (const column of order) q = q.order(column);
+    const { data, error } = await q.range(rows.length, rows.length + PAGE - 1);
+    if (error) throw new Error(`Failed to load curriculum: ${error.message}`);
+    rows.push(...(data as T[]));
+    if (data.length < PAGE) return rows;
+  }
+}
+
 /** Curriculum catalog is public and shared by all users, so it's cached across requests. */
 const loadCatalog = unstable_cache(
   async () => {
@@ -13,21 +28,21 @@ const loadCatalog = unstable_cache(
         .select("id, track_id, title, kind, summary, objectives, estimated_hours, checklist, completion_requirements, mastery_requirements, sort_order")
         .order("sort_order"),
       supabase.from("topic_prerequisites").select("topic_id, prerequisite_id"),
-      supabase.from("problem_topics").select("*").order("sort_order"),
-      supabase.from("problems").select("*"),
+      allRows<ProblemTopic>("problem_topics", ["sort_order", "problem_id", "topic_id"]),
+      allRows<Problem>("problems", ["id"]),
     ]);
-    for (const r of [tracks, topics, prereqs, problemTopics, problems]) {
+    for (const r of [tracks, topics, prereqs]) {
       if (r.error) throw new Error(`Failed to load curriculum: ${r.error.message}`);
     }
     return {
       tracks: tracks.data as Track[],
       topics: topics.data as Topic[],
       prereqs: prereqs.data as { topic_id: string; prerequisite_id: string }[],
-      problemTopics: problemTopics.data as ProblemTopic[],
-      problems: problems.data as Problem[],
+      problemTopics,
+      problems,
     };
   },
-  ["curriculum-catalog-v1"],
+  ["curriculum-catalog-v2"],
   { revalidate: 3600, tags: ["curriculum"] },
 );
 

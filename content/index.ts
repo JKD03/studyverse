@@ -3,6 +3,7 @@ import { dsaProblemsMore } from "./dsa-problems-more";
 import { sheetProblems } from "./sheet-problems";
 import { dsamasterProblems } from "./dsamaster-problems";
 import { masteryProblems } from "./mastery-problems";
+import { striverProblems } from "./striver-sheet";
 import { dsaTrack, dsaTrackResources } from "./dsa";
 import { hldTrack, hldTrackResources } from "./hld";
 import { lldTrack, lldTrackResources, lldProblems } from "./lld";
@@ -33,7 +34,9 @@ const baseProblems: ProblemDef[] = [...dsaProblems, ...dsaProblemsMore, ...sheet
 const renamedTargets = new Set(Object.values(RENAMED));
 const baseSlugs = new Set(baseProblems.map((p) => p.slug));
 // The mastery list overlaps earlier lists on purpose; keep each problem in its first topic.
-export const problems: ProblemDef[] = [...baseProblems, ...masteryProblems.filter((p) => !baseSlugs.has(p.slug) && !renamedTargets.has(p.slug))];
+export const problems: ProblemDef[] = [...baseProblems, ...masteryProblems.filter((p) => !baseSlugs.has(p.slug) && !renamedTargets.has(p.slug)), ...striverProblems];
 
 export * from "./catalog";
+export * from "./striver-sheet";
+export * from "./roadmap-plan";
 export * from "./types";

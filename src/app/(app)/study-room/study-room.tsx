@@ -7,6 +7,7 @@ import { CharacterSvg } from "@/components/characters/character-svg";
 import { AvatarStage } from "@/components/avatars/avatar-stage";
 import { Badge, Button, Card, CardTitle, Field, ProgressBar, cn, inputClass } from "@/components/ui/primitives";
 import { useRewardToast, useToast } from "@/components/ui/toast";
+import { useNow } from "@/components/ui/use-now";
 import { endSession, startSession } from "@/app/actions/activity";
 import { createClient } from "@/lib/supabase/client";
 import { relativeTime } from "@/lib/format";
@@ -17,19 +18,6 @@ interface Person { id: string; name: string; avatarId: string | null; accessory:
 interface Presence { userId: string; status: "idle" | "focus" | "break"; goal?: string | null; endsAt?: string | null }
 
 const PRESETS = [25, 50, 90];
-
-/** Current time, ticking each second while active. 0 until mounted so server and client markup match. */
-function useNow(active: boolean) {
-  const [now, setNow] = useState(0);
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- clock starts on the client only
-    setNow(Date.now());
-    if (!active) return;
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, [active]);
-  return now;
-}
 
 const fmt = (ms: number) => {
   if (!Number.isFinite(ms) || Math.abs(ms) > 1e12) return "--:--";

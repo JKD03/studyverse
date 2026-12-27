@@ -39,9 +39,9 @@ npx supabase db push --include-seed           # applies pending migrations and r
 ```
 
 Alternative: `psql "<connection string from Project Settings → Database>" -f supabase/seed.sql`.
-(The seed is ~760 KB; the dashboard SQL editor may time out — prefer the CLI or `psql`.)
+(The seed is about 5.3 MB; the dashboard SQL editor may time out — prefer the CLI or `psql`.)
 
-Verify in **Table Editor**: `tracks` has 8 rows, `topics` 113, `problems` 344, `avatars` 10.
+Verify in **Table Editor**: `tracks` has 8 rows, `topics` 113, `problems` 1,297, `roadmap_items` has rows, `avatars` 10.
 
 ## 4. Configure authentication URLs
 
@@ -113,6 +113,7 @@ For a fully local stack (Docker required): `npx supabase start`, then use the pr
 2. Schema change? Add a **new** migration file (`supabase migration new <name>`), keep it backward compatible with the running code (add columns nullable, backfill, then tighten in a later release).
 3. Open a PR — Vercel builds a Preview deployment you can sign in to (if the preview redirect wildcard is configured).
 4. Merge → Vercel deploys production. Then run `npx supabase db push` (and `--include-seed` if content changed).
+   The roadmap needs both: migration `20261224000010_roadmap.sql` first, then the seed. Its pages show an error until the migration is in.
    For destructive schema changes, deploy the code that no longer uses the old column first, then drop it in a later migration.
 5. After content changes, re-verify video links: `npm run resources:verify`.
 

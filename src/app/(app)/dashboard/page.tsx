@@ -85,7 +85,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const quests = [
     { label: `Solve ${plural(workload.problems, "problem")}`, value: solvedToday, target: workload.problems, href: "/problems" },
     { label: revisions.length ? `Clear ${plural(Math.max(1, workload.reviewCount), "revision")}` : "Read one topic's notes",
-      value: revisions.length ? revisedToday : readToday, target: revisions.length ? Math.max(1, workload.reviewCount) : 1, href: revisions.length ? "/revision" : "/roadmap" },
+      value: revisions.length ? revisedToday : readToday, target: revisions.length ? Math.max(1, workload.reviewCount) : 1, href: revisions.length ? "/revision" : "/roadmap/topics" },
     { label: "25 minutes of focus", value: focusToday, target: 25, href: "/study-room" },
   ];
 
@@ -128,7 +128,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       { label: "Lifetime XP", value: (myRow?.lifetime_xp ?? 0).toLocaleString("en"), hint: `level ${lvl.level}`, href: "/analytics", icon: BarChart3 },
       { label: "Study time", value: focusWeek >= 60 ? `${Math.floor(focusWeek / 60)}h ${focusWeek % 60}m` : `${focusWeek}m`, hint: "focus sessions this week", href: "/history", icon: Timer },
       { label: "Streak", value: `${myRow?.current_streak ?? 0}d`, hint: `best ${myRow?.longest_streak ?? 0} days`, href: "/history", icon: Flame },
-      { label: "Roadmap", value: `${mine.roadmapPct}%`, hint: `${myDone} of ${cur.topics.length} topics`, href: "/roadmap", icon: MapIcon },
+      { label: "Roadmap", value: `${mine.roadmapPct}%`, hint: `${myDone} of ${cur.topics.length} topics`, href: "/roadmap/topics", icon: MapIcon },
       { label: "Assessments", value: String(assessRes.count ?? 0), hint: "tests completed", href: "/assess", icon: Award },
     ],
     quests,
@@ -147,7 +147,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       { href: "/revision", icon: CalendarClock, label: "Revision" },
       { href: "/study-room", icon: Coffee, label: "Study room" },
       { href: "/readiness", icon: Gauge, label: "Readiness" },
-      { href: next ? `/topics/${next.id}/read` : "/roadmap", icon: BookOpen, label: "Read notes" },
+      { href: next ? `/topics/${next.id}/read` : "/roadmap/topics", icon: BookOpen, label: "Read notes" },
     ].filter((q, i, all) => all.findIndex((x) => x.label === q.label) === i),
     revision: {
       dueNow: due.length, overdue,

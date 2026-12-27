@@ -1,4 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { planWeeks } from "../../content/roadmap-plan";
+import { sheetLessonId, sheetProblemId, sheetSections } from "../../content/striver-sheet";
 import { createTestDb, USERS, type TestDb } from "./harness";
 
 describe("generated seed", () => {
@@ -21,6 +23,16 @@ describe("generated seed", () => {
     expect(Number(counts.unverified)).toBe(0);
     const missingKeys = await t.admin(`select q.id from quiz_questions q left join quiz_answer_keys k on k.question_id = q.id where k.question_id is null`);
     expect(missingKeys).toHaveLength(0);
+  });
+
+  it("has every step of the roadmap, ready to log or tick", async () => {
+    const problems = new Set((await t.admin<{ id: string }>(`select id from problems`)).map((p) => p.id));
+    const items = new Set((await t.admin<{ id: string }>(`select id from roadmap_items`)).map((i) => i.id));
+    for (const row of sheetSections.flatMap((s) => s.groups.flatMap((g) => g.rows))) {
+      const id = sheetProblemId(row);
+      expect(id ? problems.has(id) : items.has(sheetLessonId(row[0])), row[1]).toBe(true);
+    }
+    for (const task of planWeeks.flatMap((w) => w.tasks)) expect(items.has(task.id), task.id).toBe(!task.sections);
   });
 
   it("is idempotent when re-applied", async () => {

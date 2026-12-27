@@ -53,7 +53,7 @@ export async function logAttempt(input: z.input<typeof attemptSchema>): Promise<
   return callRpc("log_attempt", {
     p_problem: a.problemId, p_result: a.result, p_hints_used: a.hintsUsed, p_viewed_solution: a.viewedSolution,
     p_duration_minutes: a.durationMinutes, p_confidence: a.confidence, p_notes: a.notes, p_revision_id: a.revisionId,
-  }, [`/problems/${a.problemId}`, "/problems", "/revision", "/dashboard", "/history"]);
+  }, [`/problems/${a.problemId}`, "/problems", "/revision", "/dashboard", "/history", "/roadmap", "/roadmap/a2z"]);
 }
 
 export interface QuizResult extends RewardResult {

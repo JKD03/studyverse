@@ -9,7 +9,7 @@ import { squish } from "./squish";
  * Route tabs with a glass drop that springs to the active tab. When the tabs live in a layout (e.g. a
  * topic's Read / Practice / Test), the pill travels between them as you navigate.
  */
-export function LinkTabs({ tabs, active, label = "Sections" }: { tabs: { href: string; label: string; count?: number }[]; active: string; label?: string }) {
+export function LinkTabs({ tabs, active, label = "Sections", className = "mb-6" }: { tabs: { href: string; label: string; count?: number }[]; active: string; label?: string; className?: string }) {
   const list = useRef<HTMLDivElement>(null);
   const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
   const drop = useRef<HTMLSpanElement>(null);
@@ -25,7 +25,7 @@ export function LinkTabs({ tabs, active, label = "Sections" }: { tabs: { href: s
   }, [active]);
 
   return (
-    <nav aria-label={label} className="-mx-4 mb-6 overflow-x-auto px-4 pb-3 pt-1 [scrollbar-width:none]">
+    <nav aria-label={label} className={cn("-mx-4 overflow-x-auto px-4 pb-3 pt-1 [scrollbar-width:none]", className)}>
       <div ref={list} className="well relative inline-flex min-w-max gap-0.5 rounded-full p-[3px]">
         {pill && (
           <span aria-hidden className="absolute inset-y-[3px] left-0 transition-[transform,width] duration-(--spring-dur) ease-spring"

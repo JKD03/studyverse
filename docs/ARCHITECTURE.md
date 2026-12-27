@@ -35,7 +35,7 @@ tests/e2e/               Playwright: public suite + two-user suite
 | 4 | Onboarding | `/onboarding` |
 | 5 | Create/join group | `/onboarding` (group step), `/join/[token]` |
 | 6 | Dashboard | `/dashboard` |
-| 7 | Roadmap | `/roadmap` |
+| 7 | Roadmap | `/roadmap` (12-week plan), `/roadmap/a2z` (Striver’s sheet), `/roadmap/topics` (every topic) |
 | 8 | Track overview | `/tracks/[trackId]` |
 | 9 | Topic learning page | `/topics/[topicId]` |
 | 10 | Reading viewer | `/topics/[topicId]/read` |
@@ -63,8 +63,8 @@ Plus `/topics/[topicId]/practice`, `/test`, `/more` (mobile), `/privacy`, `/setu
 All tables have RLS enabled. See `supabase/migrations/20261101000001_schema.sql`.
 
 - **Identity & groups**: `profiles` (1:1 `auth.users`), `study_groups`, `group_members` (unique *active* membership per user; max 2 active per group enforced in `accept_invitation` under a row lock), `group_invitations` (SHA-256 **hash** of a 256-bit token, single-use, 72 h expiry, revocable).
-- **Catalog** (public read): `tracks`, `topics`, `topic_prerequisites`, `learning_resources`, `problems`, `problem_topics`, `quiz_questions`, `quiz_answer_keys` (**no client access**), `avatars`, `cosmetics`, `achievements`, `challenge_templates`, `xp_rules`, `app_config`.
-- **Activity** (readable by self + groupmate, **written only via RPC**): `problem_attempts`, `topic_progress`, `topic_checklist`, `quiz_attempts`, `xp_events`, `user_achievements`, `study_sessions`, `revision_queue`, `weekly_challenges`, `challenge_progress`, `mock_interviews`.
+- **Catalog** (public read): `tracks`, `topics`, `topic_prerequisites`, `learning_resources`, `problems`, `problem_topics`, `quiz_questions`, `quiz_answer_keys` (**no client access**), `avatars`, `cosmetics`, `achievements`, `challenge_templates`, `xp_rules`, `app_config`, `roadmap_items` (what can be ticked by hand).
+- **Activity** (readable by self + groupmate, **written only via RPC**): `problem_attempts`, `topic_progress`, `topic_checklist`, `quiz_attempts`, `xp_events`, `user_achievements`, `study_sessions`, `revision_queue`, `weekly_challenges`, `challenge_progress`, `mock_interviews`, `roadmap_ticks`, `study_time_entries` (hidden from the partner while study status is off, like sessions).
 - **Notes**: `user_notes` — direct CRUD by owner; `visibility = 'group'` notes are readable by the partner.
 
 ### Security model
@@ -127,9 +127,22 @@ independent solves 15, retention 15 (≥ 3 reviews), timed mocks 20 (partner sco
 **confidence** rather than scoring zero. Overall weights: DSA 30, HLD 20, LLD 12, Interview 12, DB 8, CS 8, SWE 5, Projects 5.
 The UI states plainly that this is not a hiring prediction.
 
+## Roadmap
+
+`content/roadmap-plan.ts` and `content/striver-sheet.ts` hold the plan and the sheet; `src/lib/roadmap.ts` combines them with one
+person's progress. Nothing about completion is stored:
+
+- **Problems** count once solved through the usual `log_attempt`, so they earn normal XP. They join the library as `extension`
+  problems, which leaves topic completion and mastery unchanged. Mock interviews never pick takeUforward problems.
+- **Sheet sections** complete when each level's required number is met. Extra solves at one level don't stand in for another.
+- **Lessons and non-problem tasks** are ticked with `set_roadmap_tick` and earn no XP.
+- **Start date** is `preferences.planStart`, one per person.
+- **Study time** is completed focus sessions plus `study_time_entries`. `adjust_study_time` accepts days in the current week up to
+  today and earns no XP. The tracker's timer is an ordinary focus session of up to three hours, so the usual session XP applies.
+
 ## Realtime
 
-`xp_events`, `topic_progress`, `study_sessions`, `user_achievements` are in the `supabase_realtime` publication. The app subscribes to the
+`xp_events`, `topic_progress`, `study_sessions`, `study_time_entries`, `user_achievements` are in the `supabase_realtime` publication. The app subscribes to the
 partner's changes and calls `router.refresh()` (debounced); the study room uses a Presence channel per group. Realtime is an enhancement only —
 every page renders correct data from Postgres on load.
 
