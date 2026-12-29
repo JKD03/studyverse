@@ -5,7 +5,6 @@ import { normalizeTheme, petPrefs } from "@/lib/theme";
 import { nowMs } from "@/lib/clock";
 import { relativeTime } from "@/lib/format";
 import type { Notice } from "@/components/shell/topbar";
-import { PrankInbox } from "@/components/competition/pranks";
 import { AppShell } from "@/components/shell/app-shell";
 import { PartnerLiveRefresh, ThemeSync } from "@/components/shell/client-effects";
 import { signOut } from "@/app/actions/activity";
@@ -46,7 +45,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <>
       <ThemeSync theme={normalizeTheme(prefs.theme)} reducedMotion={!!prefs.reducedMotion} />
       <PartnerLiveRefresh partnerId={ctx.partner?.id ?? null} />
-      {ctx.partner && <PrankInbox key={ctx.partner.id} partner={ctx.partner.display_name} />}
       <AppShell notices={notices} signOut={signOut} profile={{
         name: profile.display_name, avatarId: profile.avatar_id, accessory: profile.cosmetics?.accessory ?? null, tint: profile.cosmetics?.tint ?? null,
         level: lvl.level, levelPct, xp, reducedMotion: !!prefs.reducedMotion, pet: petPrefs(prefs),

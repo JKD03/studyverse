@@ -52,13 +52,54 @@ test("weekly leaders can preview and skip all five pranks", async ({ page }) => 
     await page.getByRole("dialog").locator("button[aria-pressed]").filter({ hasText: name }).click();
     await page.getByRole("button", { name: "Preview" }).click();
     const scene = page.locator("dialog[open]");
-    await expect(scene).toContainText(name);
+    await expect(scene).toHaveAttribute("data-ready", "true", { timeout: 12000 });
+    await expect(scene).toHaveText("");
+    await expect(scene.locator("canvas")).toHaveCount(2);
     await expect(scene).toHaveCSS("width", `${page.viewportSize()!.width}px`);
     await expect(scene).toHaveCSS("height", `${page.viewportSize()!.height}px`);
-    await expect(scene.locator(".prank-actor")).toHaveCSS("animation-name", /sv-prank-/);
+    await expect(scene).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await scene.getByRole("button", { name: "Skip" }).click();
     await expect(scene).toHaveCount(0);
   }
+});
+
+test("wiping the glass leaves the dashboard in place and the scene cleans itself up", async ({ page }) => {
+  await page.goto("/e2e/dashboard?state=leading&pet=hidden");
+  const allTime = page.getByRole("radio", { name: "All-time" });
+  await allTime.click();
+  await page.getByRole("button", { name: "Send a prank" }).click();
+  await page.getByRole("button", { name: "Preview" }).click();
+  const scene = page.locator("dialog[open]");
+  await expect(scene).toHaveAttribute("data-ready", "true", { timeout: 12000 });
+  const film = scene.locator("canvas").last();
+  const opacity = () => film.evaluate((c: HTMLCanvasElement) =>
+    c.getContext("2d")!.getImageData(c.width / 2, c.height / 2, 1, 1).data[3]);
+  const scroll = await page.evaluate(() => window.scrollY);
+  await expect.poll(opacity, { timeout: 14000 }).toBeGreaterThan(220);
+  const { width, height } = page.viewportSize()!;
+  await page.mouse.move(width * .45, height / 2);
+  await page.mouse.down();
+  await page.mouse.move(width * .55, height / 2, { steps: 3 });
+  await page.mouse.up();
+  await expect.poll(opacity).toBe(0);
+  await page.mouse.wheel(0, 280);
+  await expect(page.locator("dialog.prank-stage")).toHaveCount(0, { timeout: 14000 });
+  await expect(page.getByRole("button", { name: "Preview" })).toBeVisible();
+  await expect(allTime).toBeChecked();
+  expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
+});
+
+test("skipping during pond refraction restores the dashboard filter", async ({ page }) => {
+  await page.goto("/e2e/dashboard?state=leading&pet=hidden");
+  const main = page.locator("#main");
+  const previous = await main.evaluate(el => el.style.filter);
+  await page.getByRole("button", { name: "Send a prank" }).click();
+  await page.getByRole("button", { name: /Pond splash/ }).click();
+  await page.getByRole("button", { name: "Preview" }).click();
+  await expect.poll(() => main.evaluate(el => el.style.filter), { timeout: 15000 }).toContain("sv-pond-refraction");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog.prank-stage")).toHaveCount(0);
+  expect(await main.evaluate(el => el.style.filter)).toBe(previous);
 });
 
 test("weekly and all-time views show different periods", async ({ page }) => {
