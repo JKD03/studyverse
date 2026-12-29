@@ -1,3 +1,9 @@
+## How does autocomplete find every word starting with ca?
+
+Checking every word on every keystroke repeats work. Cat, car and cart all begin with the same two letters.
+
+Store that shared beginning once. Follow c and then a to reach just the possible completions. Mark word endings so car can be a word even though cart continues.
+
 ## The basics
 
 A **trie** (pronounced "try", from re*trie*val), also called a **prefix tree**, is a tree for storing strings where each edge is one character. A word is spelled out by the path from the root to a node marked "end of word".

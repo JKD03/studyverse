@@ -130,7 +130,13 @@ It is a self-assessment tool, not a prediction of any hiring outcome.$sv$, array
 on conflict (id) do update set code = excluded.code, title = excluded.title, summary = excluded.summary, overview_md = excluded.overview_md, objectives = excluded.objectives, completion_criteria = excluded.completion_criteria, estimated_hours = excluded.estimated_hours, color = excluded.color, icon = excluded.icon, sort_order = excluded.sort_order;
 
 insert into public.topics (id, track_id, title, kind, summary, objectives, estimated_hours, notes_md, checklist, completion_requirements, mastery_requirements, sort_order) values
-  ($sv$complexity$sv$, $sv$dsa$sv$, $sv$Time & Space Complexity$sv$, $sv$concept$sv$, $sv$Big-O, Big-Θ and Big-Ω; counting work; amortised and recursive analysis; reading constraints.$sv$, array[$sv$Derive the complexity of loops, nested loops and recursion$sv$, $sv$Distinguish O, Θ and Ω$sv$, $sv$Use input constraints to pick a target complexity$sv$]::text[], 3, $sv$## Why it matters
+  ($sv$complexity$sv$, $sv$dsa$sv$, $sv$Time & Space Complexity$sv$, $sv$concept$sv$, $sv$Big-O, Big-Θ and Big-Ω; counting work; amortised and recursive analysis; reading constraints.$sv$, array[$sv$Derive the complexity of loops, nested loops and recursion$sv$, $sv$Distinguish O, Θ and Ω$sv$, $sv$Use input constraints to pick a target complexity$sv$]::text[], 3, $sv$## How long will a duplicate check take?
+
+A class has 1,000 students. Comparing every pair of names takes 499,500 checks. At 10,000 students it takes almost 50 million. A sign-in sheet that records each name as it arrives needs one lookup per student.
+
+Counting how the work grows tells you which idea will survive a bigger input. The sign-in sheet also costs space. That trade is what time and space complexity describe.
+
+## Why it matters
 
 Interviewers rarely ask "what is Big-O?" directly. They ask *"can we do better?"* — and you can only answer if you can cost your own solution quickly and correctly. Complexity is also how you pick an approach **before** writing code: the constraints tell you which complexities will pass.
 
@@ -464,7 +470,13 @@ Practise reasoning about cost on: Running Sum of 1d Array, Contains Duplicate, T
 - Constraints tell you the target complexity before you design.
 - Recursion: time = total work over the call tree, space = deepest stack.
 - Know your library's hidden costs; most accidental O(n²) bugs live there.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 1),
-  ($sv$arrays-strings$sv$, $sv$dsa$sv$, $sv$Arrays & Strings$sv$, $sv$concept$sv$, $sv$Contiguous memory, in-place transforms, Kadane's algorithm, matrix traversal and string handling.$sv$, array[$sv$Manipulate arrays in place with O(1) extra space$sv$, $sv$Apply Kadane's algorithm and its variants$sv$, $sv$Traverse matrices in spiral, layer and transpose orders$sv$]::text[], 8, $sv$## The basics
+  ($sv$arrays-strings$sv$, $sv$dsa$sv$, $sv$Arrays & Strings$sv$, $sv$concept$sv$, $sv$Contiguous memory, in-place transforms, Kadane's algorithm, matrix traversal and string handling.$sv$, array[$sv$Manipulate arrays in place with O(1) extra space$sv$, $sv$Apply Kadane's algorithm and its variants$sv$, $sv$Traverse matrices in spiral, layer and transpose orders$sv$]::text[], 8, $sv$## Why is inserting a letter expensive?
+
+Change the third letter of CAT to R. You know exactly where to write. Now put S at the front of CAR. In a packed array with room at the end, you must move all three letters first.
+
+Numbered slots make reading a position cheap. Moving the positions is where the work hides. With an immutable string, even a one-letter edit may require building a new string.
+
+## The basics
 
 An **array** stores elements of the same type in one unbroken run of memory, one after another. Each element is reached by its **index**, starting at 0. A **string** is a sequence of characters, usually stored as an array of characters (or bytes, or code points).
 
@@ -801,7 +813,13 @@ Foundation: Best Time to Buy and Sell Stock, Merge Sorted Array, Valid Anagram, 
 - Build strings with a builder; respect immutability.
 - Count characters with a fixed-size array when the alphabet is small.
 - When writing in place would overwrite unread data, write from the other end.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 2),
-  ($sv$hashing$sv$, $sv$dsa$sv$, $sv$Hash Maps, Sets & Hash Tables$sv$, $sv$concept$sv$, $sv$How hash tables work (hashing, collisions, load factor) and the lookup patterns they unlock.$sv$, array[$sv$Explain chaining vs. open addressing and resizing$sv$, $sv$Use maps for complement lookup, counting and grouping$sv$, $sv$Choose good canonical keys$sv$]::text[], 5, $sv$## The basics
+  ($sv$hashing$sv$, $sv$dsa$sv$, $sv$Hash Maps, Sets & Hash Tables$sv$, $sv$concept$sv$, $sv$How hash tables work (hashing, collisions, load factor) and the lookup patterns they unlock.$sv$, array[$sv$Explain chaining vs. open addressing and resizing$sv$, $sv$Use maps for complement lookup, counting and grouping$sv$, $sv$Choose good canonical keys$sv$]::text[], 5, $sv$## Which two receipts add up to 10?
+
+You read 7, 2, 6, 3. For each new receipt, you could scan every earlier receipt for a partner. At 3, you already know the only useful partner is 7.
+
+Keep a set of amounts seen so far. Look for 10 minus the current amount before adding it. That order stops a single 5 from pairing with itself.
+
+## The basics
 
 A **hash table** (hash map, dictionary) stores key → value pairs and finds a value by its key in constant time on average. A **hash set** is the same structure with keys only, used to answer "have I seen this?".
 
@@ -1083,7 +1101,13 @@ Doubling capacity when α passes a threshold makes each insert **amortised O(1)*
 - Complement lookup, counting, canonical-key grouping and set membership are the core patterns.
 - Prefix sum + map counts subarrays with a target sum, even with negatives.
 - Keys must be immutable with consistent equality and hashing.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 3),
-  ($sv$sorting$sv$, $sv$dsa$sv$, $sv$Sorting Fundamentals$sv$, $sv$concept$sv$, $sv$Comparison sorts, stability, merge/quick sort, counting & bucket sort, custom comparators.$sv$, array[$sv$Implement merge sort and quick sort$sv$, $sv$Explain stability and when it matters$sv$, $sv$Write correct custom comparators$sv$]::text[], 5, $sv$## Why sorting shows up everywhere
+  ($sv$sorting$sv$, $sv$dsa$sv$, $sv$Sorting Fundamentals$sv$, $sv$concept$sv$, $sv$Comparison sorts, stability, merge/quick sort, counting & bucket sort, custom comparators.$sv$, array[$sv$Implement merge sort and quick sort$sv$, $sv$Explain stability and when it matters$sv$, $sv$Write correct custom comparators$sv$]::text[], 5, $sv$## Which two arrivals are closest together?
+
+Buses arrive at minutes 31, 4, 19, 7. Comparing every pair works. Put them in time order and the gaps become 3, 12 and 12.
+
+Two arrivals with another bus between them cannot beat both smaller gaps. Sorting turns an all-pairs question into a walk through neighbours.
+
+## Why sorting shows up everywhere
 
 Sorting is rarely the final answer, but it is often the first step: it enables two pointers, binary search, greedy interval choices and duplicate skipping. Know the trade-offs so you can justify a library sort — and implement merge or quick sort if asked.
 
@@ -1380,7 +1404,13 @@ Any comparison sort needs Ω(n log n) comparisons in the worst case: there are n
 - Comparators define order; keep them consistent.
 - Counting/radix sort beat n log n only when keys are small integers.
 - Sorting is usually the step that enables the real pattern.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 4),
-  ($sv$two-pointers$sv$, $sv$dsa$sv$, $sv$Two Pointers$sv$, $sv$pattern$sv$, $sv$Converging and same-direction pointers for sorted arrays, partitioning and pair/triplet search.$sv$, array[$sv$Choose between converging and slow/fast pointers$sv$, $sv$Prove why a pointer move never skips the answer$sv$, $sv$Handle duplicates in k-sum problems$sv$]::text[], 5, $sv$## The basics
+  ($sv$two-pointers$sv$, $sv$dsa$sv$, $sv$Two Pointers$sv$, $sv$pattern$sv$, $sv$Converging and same-direction pointers for sorted arrays, partitioning and pair/triplet search.$sv$, array[$sv$Choose between converging and slow/fast pointers$sv$, $sv$Prove why a pointer move never skips the answer$sv$, $sv$Handle duplicates in k-sum problems$sv$]::text[], 5, $sv$## Can two prices add up to 12?
+
+The sorted prices are 2, 4, 8, 11. The two ends total 13. Even the cheapest price is too much to pair with 11, so discard 11. Now 2 plus 8 is too small, so discard 2. That leaves 4 and 8.
+
+Each comparison rules out every remaining pair involving one end. Two moving positions let you use that fact without listing all pairs.
+
+## The basics
 
 A **pointer** here is just an index into an array or string (or a reference to a list node). The two-pointer technique keeps two indices and moves them according to a rule, instead of trying every pair with two nested loops.
 
@@ -1681,7 +1711,13 @@ Foundation: Valid Palindrome, Two Sum II, Squares of a Sorted Array, Move Zeroes
 - Converging for pairs/palindromes; same-direction for in-place filtering.
 - One pointer per input for merging and subsequence checks.
 - No monotonicity → no two pointers.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 5),
-  ($sv$sliding-window$sv$, $sv$dsa$sv$, $sv$Sliding Window$sv$, $sv$pattern$sv$, $sv$Fixed and variable windows, window invariants, and the atMost(k) − atMost(k−1) trick.$sv$, array[$sv$Write the expand/shrink template from memory$sv$, $sv$State the invariant that makes a window valid$sv$, $sv$Convert 'exactly k' to two 'at most' counts$sv$]::text[], 6, $sv$## The basics
+  ($sv$sliding-window$sv$, $sv$dsa$sv$, $sv$Sliding Window$sv$, $sv$pattern$sv$, $sv$Fixed and variable windows, window invariants, and the atMost(k) − atMost(k−1) trick.$sv$, array[$sv$Write the expand/shrink template from memory$sv$, $sv$State the invariant that makes a window valid$sv$, $sv$Convert 'exactly k' to two 'at most' counts$sv$]::text[], 6, $sv$## Which three days had the most orders?
+
+Daily orders were 4, 2, 7, 3, 8. The first three days total 13. The next three share 2 and 7 with the first group. Subtract 4 and add 3 to get 12. Slide again to get 18.
+
+Only the outgoing and incoming days change. Keeping a running total saves you from adding the shared days again for every possible start.
+
+## The basics
 
 A **subarray** (or **substring**) is a contiguous slice of an array (or string): `[2, 9, 4]` is a subarray of `[7, 2, 9, 4, 1]`, but `[7, 9]` is not, because it skips an element. A **window** is just a subarray described by its two ends, `left` and `right`.
 
@@ -1982,7 +2018,13 @@ Foundation: Maximum Average Subarray I, Contains Duplicate II. Core: Longest Sub
 - Longest: record after shrinking. Shortest: record inside the shrink loop.
 - `exactly(k) = atMost(k) − atMost(k−1)`.
 - Negative numbers → prefix sums instead.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 6),
-  ($sv$prefix-sums$sv$, $sv$dsa$sv$, $sv$Prefix Sums & Difference Arrays$sv$, $sv$pattern$sv$, $sv$Range queries in O(1), prefix + hash map for subarray counting, 2D prefixes and difference arrays.$sv$, array[$sv$Answer range-sum queries in O(1)$sv$, $sv$Count subarrays with a target sum including negatives$sv$, $sv$Apply range updates with a difference array$sv$]::text[], 4, $sv$## The basics
+  ($sv$prefix-sums$sv$, $sv$dsa$sv$, $sv$Prefix Sums & Difference Arrays$sv$, $sv$pattern$sv$, $sv$Range queries in O(1), prefix + hash map for subarray counting, 2D prefixes and difference arrays.$sv$, array[$sv$Answer range-sum queries in O(1)$sv$, $sv$Count subarrays with a target sum including negatives$sv$, $sv$Apply range updates with a difference array$sv$]::text[], 4, $sv$## How much did we spend between two dates?
+
+Daily costs were 3, 5, 2, 6. Adding days 2 through 4 gives 13. If a dashboard asks for thousands of different ranges, repeatedly adding the same days gets expensive.
+
+Record the totals before day one and after each day as 0, 3, 8, 10, 16. Subtract the 3 spent before the range from 16. Any range now takes one subtraction.
+
+## The basics
 
 A **prefix sum** array stores, at each position, the total of everything before it. Once it's built (one pass, O(n)), the sum of *any* range is a single subtraction. Without it, each range sum is a loop: O(n) per query, O(n · q) for q queries.
 
@@ -2255,7 +2297,13 @@ Foundation: Running Sum, Find Pivot Index, Range Sum Query – Immutable. Core: 
 - Longest instead of count → remember the first index of each prefix value.
 - Difference arrays turn range updates into point updates.
 - Data that changes → Fenwick or segment tree.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 7),
-  ($sv$binary-search$sv$, $sv$dsa$sv$, $sv$Binary Search$sv$, $sv$pattern$sv$, $sv$Exact search, lower/upper bound, rotated arrays and searching implicit monotonic structure.$sv$, array[$sv$Write bug-free lower_bound with clear loop invariants$sv$, $sv$Search rotated and 2D sorted data$sv$, $sv$Avoid overflow and off-by-one errors$sv$]::text[], 6, $sv$## The basics
+  ($sv$binary-search$sv$, $sv$dsa$sv$, $sv$Binary Search$sv$, $sv$pattern$sv$, $sv$Exact search, lower/upper bound, rotated arrays and searching implicit monotonic structure.$sv$, array[$sv$Write bug-free lower_bound with clear loop invariants$sv$, $sv$Search rotated and 2D sorted data$sv$, $sv$Avoid overflow and off-by-one errors$sv$]::text[], 6, $sv$## Where does a missing score belong?
+
+A sorted scoreboard reads 10, 20, 40, 60, 80. Where should 35 go? Seeing 40 in the middle rules out every slot after it. Seeing 20 rules out every slot before or at 20.
+
+Keep the range of possible answers and halve it with each comparison. Looking for the first score at least 35 also handles a score that is absent.
+
+## The basics
 
 Looking for a word in a dictionary, you don't read every page: you open the middle, see whether your word comes before or after, and throw away half the book. Repeat, and a 1 000-page dictionary takes about 10 steps. That's binary search.
 
@@ -2500,7 +2548,13 @@ Foundation: Binary Search, Search Insert Position, First Bad Version, Sqrt(x). C
 - lower_bound / upper_bound answer counts, floors, ceilings and insert positions.
 - Rotated arrays: one half is always sorted.
 - Invariant + progress = correctness.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 8),
-  ($sv$search-on-answer$sv$, $sv$dsa$sv$, $sv$Binary Search on the Answer$sv$, $sv$pattern$sv$, $sv$Minimise the maximum / maximise the minimum by binary searching a feasible value with a greedy check.$sv$, array[$sv$Spot 'min-max' and 'max-min' phrasing$sv$, $sv$Write an O(n) feasibility check$sv$, $sv$Pick tight search bounds$sv$]::text[], 4, $sv$## The basics
+  ($sv$search-on-answer$sv$, $sv$dsa$sv$, $sv$Binary Search on the Answer$sv$, $sv$pattern$sv$, $sv$Minimise the maximum / maximise the minimum by binary searching a feasible value with a greedy check.$sv$, array[$sv$Spot 'min-max' and 'max-min' phrasing$sv$, $sv$Write an O(n) feasibility check$sv$, $sv$Pick tight search bounds$sv$]::text[], 4, $sv$## What is the smallest truck we can rent?
+
+Deliver boxes weighing 3, 2, 4 in that order, in two trips. Capacity 4 needs three trips. Capacity 5 lets us take 3 and 2 together, then 4. Anything larger works too.
+
+Finding the best capacity directly is awkward. Checking one capacity is easy. A single change from impossible to possible lets us search for the first working value.
+
+## The basics
 
 Ordinary binary search looks for a position in a sorted array. **Binary search on the answer** looks for a *value*: the smallest speed, capacity, time or distance that satisfies the problem. There's no array to search; instead, there's a range of candidate answers (say 1 to 10⁹) and a function that tells you whether a candidate works.
 
@@ -2748,7 +2802,13 @@ Core: Koko Eating Bananas, Capacity to Ship Packages Within D Days, Minimum Numb
 - Min-max → first true; max-min → last true (round mid up).
 - Bounds: smallest possibly valid and certainly valid values.
 - Cost: O(check × log range).$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 9),
-  ($sv$linked-lists$sv$, $sv$dsa$sv$, $sv$Linked Lists$sv$, $sv$concept$sv$, $sv$Singly/doubly lists, dummy heads, reversal, merging, and the hash map + list LRU design.$sv$, array[$sv$Reverse lists iteratively and in k-groups$sv$, $sv$Use dummy nodes to simplify edge cases$sv$, $sv$Design an O(1) LRU cache$sv$]::text[], 6, $sv$## The basics
+  ($sv$linked-lists$sv$, $sv$dsa$sv$, $sv$Linked Lists$sv$, $sv$concept$sv$, $sv$Singly/doubly lists, dummy heads, reversal, merging, and the hash map + list LRU design.$sv$, array[$sv$Reverse lists iteratively and in k-groups$sv$, $sv$Use dummy nodes to simplify edge cases$sv$, $sv$Design an O(1) LRU cache$sv$]::text[], 6, $sv$## How do you splice a song into a playlist?
+
+You have a reference to song A, which leads to C. In a packed list, inserting B can mean shifting the whole tail. What if each song simply remembered its successor?
+
+Let B point to C before changing A to point to B. Two links change and the rest stay put. Finding A in the first place can still take a long walk.
+
+## The basics
 
 A **linked list** is a chain of **nodes**. Each node holds a value and a reference (pointer) to the next node. The list itself is just a reference to the first node, the **head**; the last node points to `null`.
 
@@ -3097,7 +3157,13 @@ Foundation: Reverse Linked List, Merge Two Sorted Lists, Remove Linked List Elem
 - Gap pointers find the kth from the end in one pass.
 - Big problems are compositions of middle-finding, reversing and merging.
 - LRU = hash map + doubly linked list.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 10),
-  ($sv$fast-slow-pointers$sv$, $sv$dsa$sv$, $sv$Fast & Slow Pointers$sv$, $sv$pattern$sv$, $sv$Floyd's cycle detection, finding the middle, and cycles hidden inside arrays and number sequences.$sv$, array[$sv$Detect a cycle and its entry point$sv$, $sv$Explain why Floyd's algorithm works$sv$, $sv$Recognise implicit linked lists$sv$]::text[], 3, $sv$## The basics
+  ($sv$fast-slow-pointers$sv$, $sv$dsa$sv$, $sv$Fast & Slow Pointers$sv$, $sv$pattern$sv$, $sv$Floyd's cycle detection, finding the middle, and cycles hidden inside arrays and number sequences.$sv$, array[$sv$Detect a cycle and its entry point$sv$, $sv$Explain why Floyd's algorithm works$sv$, $sv$Recognise implicit linked lists$sv$]::text[], 3, $sv$## Will this chain ever end?
+
+A points to B, B to C, C to D and D back to B. Walking until you see an end will run forever. Recording visited nodes works but needs storage for each one.
+
+Send one walker one link at a time and another two. Inside a loop the faster one gains one place per turn and must catch the slower one. On an open chain it reaches the end.
+
+## The basics
 
 The fast/slow pointer technique (also called the *tortoise and hare*) walks two pointers through the same sequence at different speeds, usually one step and two steps at a time. It solves two classic problems without any extra memory:
 
@@ -3355,7 +3421,13 @@ Foundation: Linked List Cycle, Middle of the Linked List, Happy Number. Core: Li
 - After meeting, reset one pointer to the head to find the entry.
 - Look for hidden `next()` functions to apply the same idea.
 - Middle-finding is the first step of palindrome, reorder and sort on lists.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 11),
-  ($sv$stacks-queues$sv$, $sv$dsa$sv$, $sv$Stacks & Queues$sv$, $sv$concept$sv$, $sv$LIFO/FIFO structures, expression evaluation, design problems and circular buffers.$sv$, array[$sv$Implement stacks/queues with arrays and lists$sv$, $sv$Use stacks for parsing and nested structure$sv$, $sv$Build a queue from two stacks with amortised O(1)$sv$]::text[], 5, $sv$## The basics
+  ($sv$stacks-queues$sv$, $sv$dsa$sv$, $sv$Stacks & Queues$sv$, $sv$concept$sv$, $sv$LIFO/FIFO structures, expression evaluation, design problems and circular buffers.$sv$, array[$sv$Implement stacks/queues with arrays and lists$sv$, $sv$Use stacks for parsing and nested structure$sv$, $sv$Build a queue from two stacks with amortised O(1)$sv$]::text[], 5, $sv$## Who gets served next?
+
+Three customers arrive A, B, C. A should get served first. Now type A, B, C and press Undo. C should disappear first.
+
+The same arrivals demand opposite removal orders. A queue keeps the oldest item ready. A stack keeps the newest one ready.
+
+## The basics
 
 A **stack** and a **queue** are both containers that restrict *which* element you can take out next.
 
@@ -3630,7 +3702,13 @@ Push onto `in`; to pop, if `out` is empty, move everything from `in` to `out`, t
 - Recursion is an implicit stack; you can always make it explicit.
 - Two stacks make a queue with amortised O(1).
 - Ring buffers implement bounded queues in O(1).$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 12),
-  ($sv$monotonic$sv$, $sv$dsa$sv$, $sv$Monotonic Stacks & Queues$sv$, $sv$pattern$sv$, $sv$Next greater/smaller element, histogram areas, contribution counting and sliding-window maximum.$sv$, array[$sv$Write the next-greater template with indices$sv$, $sv$Solve Largest Rectangle in Histogram$sv$, $sv$Maintain a monotonic deque for window extremes$sv$]::text[], 5, $sv$## The basics
+  ($sv$monotonic$sv$, $sv$dsa$sv$, $sv$Monotonic Stacks & Queues$sv$, $sv$pattern$sv$, $sv$Next greater/smaller element, histogram areas, contribution counting and sliding-window maximum.$sv$, array[$sv$Write the next-greater template with indices$sv$, $sv$Solve Largest Rectangle in Histogram$sv$, $sv$Maintain a monotonic deque for window extremes$sv$]::text[], 5, $sv$## When will it get warmer?
+
+Temperatures are 70, 68, 69, 73. Searching ahead from each day repeats work. When 69 arrives it answers the question for 68, while 70 still needs to wait.
+
+Store the unresolved days in a stack. A warmer reading settles every cooler day at the top. Each day enters and leaves at most once.
+
+## The basics
 
 A **monotonic** sequence only goes one way: never decreasing, or never increasing. A **monotonic stack** is an ordinary stack that you keep in sorted order by popping anything that would break the order before you push.
 
@@ -3913,7 +3991,13 @@ Core: Next Greater Element I and II, Daily Temperatures, Online Stock Span, Remo
 - O(n) because each element is pushed and popped once.
 - Histogram, contribution counting and window max are the big three applications.
 - Previous-X answers are what's left on the stack; next-X answers are assigned on pop.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 13),
-  ($sv$intervals$sv$, $sv$dsa$sv$, $sv$Intervals & Sweep Line$sv$, $sv$pattern$sv$, $sv$Sorting by start/end, merging, greedy interval scheduling and event-based sweeps.$sv$, array[$sv$Merge and insert intervals$sv$, $sv$Pick the greedy order for scheduling problems$sv$, $sv$Model problems as +1/−1 events$sv$]::text[], 4, $sv$## The basics
+  ($sv$intervals$sv$, $sv$dsa$sv$, $sv$Intervals & Sweep Line$sv$, $sv$pattern$sv$, $sv$Sorting by start/end, merging, greedy interval scheduling and event-based sweeps.$sv$, array[$sv$Merge and insert intervals$sv$, $sv$Pick the greedy order for scheduling problems$sv$, $sv$Model problems as +1/−1 events$sv$]::text[], 4, $sv$## Are the meeting rooms really busy all afternoon?
+
+Bookings run from 1 to 4, 6 to 8 and 3 to 5. Adding durations counts the overlap twice. Drawing every minute wastes space on long gaps.
+
+Order the bookings by start. Extend the first block through 5, then start a new block at 6. Keeping the furthest covered end is enough to tell when a gap opens.
+
+## The basics
 
 An **interval** is a range with a start and an end, written `[start, end]`: a meeting from 9 to 11, a booking from day 3 to day 7, a balloon covering x = 2 to x = 8. Interval problems ask how ranges relate to each other: do they overlap, how many overlap at once, how few do you need to remove, how do you combine them?
 
@@ -4189,7 +4273,13 @@ Foundation: Meeting Rooms, Summary Ranges. Core: Merge Intervals, Insert Interva
 - Sweep line (or a heap of end times) counts concurrency.
 - Overlap of two intervals = `[max(s), min(e)]`.
 - Weighted versions need DP, not greedy.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 14),
-  ($sv$recursion$sv$, $sv$dsa$sv$, $sv$Recursion$sv$, $sv$concept$sv$, $sv$Base cases, trusting the recursive call, call-stack cost, divide & conquer and recursive math.$sv$, array[$sv$Write recursion with correct base cases$sv$, $sv$Draw and analyse recursion trees$sv$, $sv$Convert simple recursion to iteration$sv$]::text[], 5, $sv$## The basics
+  ($sv$recursion$sv$, $sv$dsa$sv$, $sv$Recursion$sv$, $sv$concept$sv$, $sv$Base cases, trusting the recursive call, call-stack cost, divide & conquer and recursive math.$sv$, array[$sv$Write recursion with correct base cases$sv$, $sv$Draw and analyse recursion trees$sv$, $sv$Convert simple recursion to iteration$sv$]::text[], 5, $sv$## How many files are in this folder?
+
+A folder has two files and three folders inside it. A loop over the first level misses everything deeper, and you cannot know how many loops to write.
+
+Count the direct files and ask the same question of each smaller folder. An empty folder contributes zero. This stopping case makes the repeated question safe for a finite folder tree.
+
+## The basics
 
 **Recursion** is when a function calls itself. It's useful whenever a problem contains a smaller copy of itself: the sum of a list is the first element plus the sum of the rest; a folder's size is its files plus the sizes of its subfolders; a tree is a node plus smaller trees.
 
@@ -4476,7 +4566,13 @@ The **master theorem** handles T(n) = aT(n/b) + O(n^d): compare a with b^d. If a
 - Cost = calls × work per call; repeated subproblems → memoise.
 - Depth is memory.
 - Choices + recursion = enumeration, the basis of backtracking.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 15),
-  ($sv$backtracking$sv$, $sv$dsa$sv$, $sv$Backtracking$sv$, $sv$pattern$sv$, $sv$Choose → explore → un-choose; subsets, permutations, combinations, constraint search and pruning.$sv$, array[$sv$Write the backtracking template$sv$, $sv$Avoid duplicate results with sorting and sibling skipping$sv$, $sv$Prune the search early$sv$]::text[], 6, $sv$## The basics
+  ($sv$backtracking$sv$, $sv$dsa$sv$, $sv$Backtracking$sv$, $sv$pattern$sv$, $sv$Choose → explore → un-choose; subsets, permutations, combinations, constraint search and pruning.$sv$, array[$sv$Write the backtracking template$sv$, $sv$Avoid duplicate results with sorting and sibling skipping$sv$, $sv$Prune the search early$sv$]::text[], 6, $sv$## How do you find a valid seating plan?
+
+You seat Ada first, then find the only chair Ben can use is taken. Starting over loses every good choice you already made.
+
+Return to the last choice, free that chair and try the next one. Reject a seating as soon as a rule fails. Undoing a choice makes it possible to explore another branch safely.
+
+## The basics
 
 **Backtracking** is a way to try every possibility *systematically*, without writing a separate loop for every level. You build a candidate answer one piece at a time; whenever the partial candidate can't possibly work, you abandon it (back up) and try the next option.
 
@@ -4770,7 +4866,13 @@ Core: Subsets, Subsets II, Permutations, Permutations II, Combinations, Combinat
 - Start index and reuse rules distinguish subsets, combinations and permutations.
 - Sort + skip equal siblings to dedupe.
 - Prune early; complexity stays exponential, so say so.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 16),
-  ($sv$trees$sv$, $sv$dsa$sv$, $sv$Binary Trees$sv$, $sv$concept$sv$, $sv$Traversals, height/diameter style post-order, level-order BFS, construction and path problems.$sv$, array[$sv$Write all four traversals recursively and iteratively$sv$, $sv$Return extra info from subtrees (height, gain, balanced)$sv$, $sv$Construct trees from traversal arrays$sv$]::text[], 10, $sv$## The basics
+  ($sv$trees$sv$, $sv$dsa$sv$, $sv$Binary Trees$sv$, $sv$concept$sv$, $sv$Traversals, height/diameter style post-order, level-order BFS, construction and path problems.$sv$, array[$sv$Write all four traversals recursively and iteratively$sv$, $sv$Return extra info from subtrees (height, gain, balanced)$sv$, $sv$Construct trees from traversal arrays$sv$]::text[], 10, $sv$## How tall is a reporting structure?
+
+One manager has two teams. One team goes down three levels and the other only one. Adding their depths would count sideways movement as distance.
+
+Ask each team for its own height, keep the larger answer and add one for the manager. Hierarchies split naturally into smaller versions of the same question.
+
+## The basics
 
 A **tree** is a set of nodes connected by edges with one special node, the **root**, and no cycles. Every node except the root has exactly one **parent**. A **binary tree** limits each node to at most two children, called **left** and **right**.
 
@@ -5075,7 +5177,13 @@ Many hard tree problems compute one value to return to the parent and update a d
 - Preorder passes down, postorder collects up, inorder sorts a BST, BFS gives levels.
 - BFS by level with `for _ in range(len(q))`.
 - O(h) recursion space; skewed trees make h = n.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 17),
-  ($sv$bst$sv$, $sv$dsa$sv$, $sv$Binary Search Trees$sv$, $sv$concept$sv$, $sv$BST invariants, search/insert/delete, validation with bounds, iterators and balanced-tree awareness.$sv$, array[$sv$Implement BST insert/delete$sv$, $sv$Validate a BST with ranges$sv$, $sv$Explain why balance matters (AVL/Red-Black at a high level)$sv$]::text[], 5, $sv$## The basics
+  ($sv$bst$sv$, $sv$dsa$sv$, $sv$Binary Search Trees$sv$, $sv$concept$sv$, $sv$BST invariants, search/insert/delete, validation with bounds, iterators and balanced-tree awareness.$sv$, array[$sv$Implement BST insert/delete$sv$, $sv$Validate a BST with ranges$sv$, $sv$Explain why balance matters (AVL/Red-Black at a high level)$sv$]::text[], 5, $sv$## Can we keep a searchable list as scores arrive?
+
+A sorted array makes lookups easy but inserting a score can shift every later entry. Suppose a node holds 50, with smaller scores to its left and larger ones to its right.
+
+To insert 42 you can ignore the entire right side. Repeat until there is an empty spot. The savings depend on keeping the two sides reasonably balanced.
+
+## The basics
 
 A **binary search tree (BST)** is a binary tree that keeps its keys in order, so you can search it the way you'd search a sorted array, but also insert and delete quickly.
 
@@ -5404,7 +5512,13 @@ Foundation: Search in a BST, Insert into a BST, Minimum Absolute Difference in B
 - Validate with (low, high) bounds.
 - Delete with two children → swap in the inorder successor.
 - Real libraries keep trees balanced; plain BSTs can degrade to O(n).$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 18),
-  ($sv$heaps$sv$, $sv$dsa$sv$, $sv$Heaps & Priority Queues$sv$, $sv$concept$sv$, $sv$Binary heap mechanics, heapify, top-k, k-way merge, two heaps and greedy scheduling.$sv$, array[$sv$Explain sift-up/sift-down and O(n) heapify$sv$, $sv$Use size-k heaps for top-k problems$sv$, $sv$Maintain a running median with two heaps$sv$]::text[], 5, $sv$## The basics
+  ($sv$heaps$sv$, $sv$dsa$sv$, $sv$Heaps & Priority Queues$sv$, $sv$concept$sv$, $sv$Binary heap mechanics, heapify, top-k, k-way merge, two heaps and greedy scheduling.$sv$, array[$sv$Explain sift-up/sift-down and O(n) heapify$sv$, $sv$Use size-k heaps for top-k problems$sv$, $sv$Maintain a running median with two heaps$sv$]::text[], 5, $sv$## Which three scores win prizes?
+
+Scores arrive one by one. Sorting the entire list after every arrival is expensive. With 92, 88 and 81 in the lead, a new 84 only needs to beat 81.
+
+Keep the lowest winning score at the top of a small heap. Replace it when a better score arrives. You can maintain the winners without ordering everyone else.
+
+## The basics
 
 A **priority queue** is a queue where the next item out isn't the oldest but the most *important*: the smallest number, the earliest deadline, the highest score. A hospital emergency room works like this: patients are seen by urgency, not by arrival time.
 
@@ -5688,7 +5802,13 @@ The series Σ h/2^h converges to 2, so buildHeap is O(n). Sift-up building, by c
 - Stored in an array: children of i at 2i+1, 2i+2.
 - Top-k → size-k heap of the opposite kind.
 - Two heaps maintain a median; heaps drive greedy frontiers and k-way merges.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 19),
-  ($sv$tries$sv$, $sv$dsa$sv$, $sv$Tries$sv$, $sv$concept$sv$, $sv$Prefix trees for word lookup, autocomplete, wildcard search and binary tries for XOR.$sv$, array[$sv$Implement insert/search/startsWith$sv$, $sv$Combine a trie with grid DFS$sv$, $sv$Use a binary trie for maximum XOR$sv$]::text[], 4, $sv$## The basics
+  ($sv$tries$sv$, $sv$dsa$sv$, $sv$Tries$sv$, $sv$concept$sv$, $sv$Prefix trees for word lookup, autocomplete, wildcard search and binary tries for XOR.$sv$, array[$sv$Implement insert/search/startsWith$sv$, $sv$Combine a trie with grid DFS$sv$, $sv$Use a binary trie for maximum XOR$sv$]::text[], 4, $sv$## How does autocomplete find every word starting with ca?
+
+Checking every word on every keystroke repeats work. Cat, car and cart all begin with the same two letters.
+
+Store that shared beginning once. Follow c and then a to reach just the possible completions. Mark word endings so car can be a word even though cart continues.
+
+## The basics
 
 A **trie** (pronounced "try", from re*trie*val), also called a **prefix tree**, is a tree for storing strings where each edge is one character. A word is spelled out by the path from the root to a node marked "end of word".
 
@@ -5991,7 +6111,13 @@ Related structures:
 - Tries shine for prefix queries, autocomplete and multi-word grid search.
 - Store counts or suggestions on nodes for richer prefix queries.
 - Binary tries solve max-XOR greedily.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 20),
-  ($sv$graph-representations$sv$, $sv$dsa$sv$, $sv$Graph Representations$sv$, $sv$concept$sv$, $sv$Vertices and edges, directed/undirected/weighted graphs, adjacency lists vs. matrices, grids as graphs.$sv$, array[$sv$Build adjacency lists from edge lists$sv$, $sv$Choose list vs. matrix by density$sv$, $sv$Model grids and state spaces as implicit graphs$sv$]::text[], 2, $sv$## The basics
+  ($sv$graph-representations$sv$, $sv$dsa$sv$, $sv$Graph Representations$sv$, $sv$concept$sv$, $sv$Vertices and edges, directed/undirected/weighted graphs, adjacency lists vs. matrices, grids as graphs.$sv$, array[$sv$Build adjacency lists from edge lists$sv$, $sv$Choose list vs. matrix by density$sv$, $sv$Model grids and state spaces as implicit graphs$sv$]::text[], 2, $sv$## How should a map store roads?
+
+A city has 10,000 junctions but most connect to three or four neighbours. A grid of every possible pair would have 100 million cells, mostly empty.
+
+For route finding, store a list of roads leaving each junction. For a small dense map where direct connections are checked constantly, a grid may be worth its space.
+
+## The basics
 
 A **graph** is a set of things (**vertices**, or nodes) and the connections between them (**edges**). Trees and linked lists are special graphs, but graphs in general can have cycles, can be disconnected, and can have any number of connections per node.
 
@@ -6247,7 +6373,13 @@ Core: Find if Path Exists in Graph, Find the Town Judge (in/out degree), Find Ce
 - Grids and state spaces are graphs with implicit edges.
 - Degrees alone answer some questions.
 - Always ask: directed? weighted? connected? cycles?$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 21),
-  ($sv$bfs$sv$, $sv$dsa$sv$, $sv$Breadth-First Search$sv$, $sv$pattern$sv$, $sv$Level-by-level exploration, shortest paths in unweighted graphs, multi-source BFS and state-space search.$sv$, array[$sv$Write BFS with a visited set marked on enqueue$sv$, $sv$Use multi-source BFS for distance fields$sv$, $sv$Search abstract state spaces$sv$]::text[], 5, $sv$## The basics
+  ($sv$bfs$sv$, $sv$dsa$sv$, $sv$Breadth-First Search$sv$, $sv$pattern$sv$, $sv$Level-by-level exploration, shortest paths in unweighted graphs, multi-source BFS and state-space search.$sv$, array[$sv$Write BFS with a visited set marked on enqueue$sv$, $sv$Use multi-source BFS for distance fields$sv$, $sv$Search abstract state spaces$sv$]::text[], 5, $sv$## Who is two introductions away?
+
+You know Jo and Lee. Jo knows Sam. Lee knows Pat. Following Jo’s contacts indefinitely could overlook a much shorter route through Lee.
+
+Visit all direct contacts before friends of friends. A queue keeps those layers in order, so the first visit gives the fewest hops when every connection costs one hop.
+
+## The basics
 
 **Breadth-first search (BFS)** visits a graph's vertices in order of their distance from a starting vertex: the start itself, then all its neighbours, then all *their* new neighbours, and so on. Think of a stone dropped in water: the ripple reaches nearby points first and spreads outwards one ring at a time.
 
@@ -6531,7 +6663,13 @@ Core: Binary Tree Level Order Traversal, Rotting Oranges, 01 Matrix, Shortest Pa
 - Level-by-level loops count steps; parents recover the path.
 - Multi-source and state-space BFS cover most "minimum steps" problems.
 - 0/1 weights → deque; general weights → Dijkstra.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 22),
-  ($sv$dfs$sv$, $sv$dsa$sv$, $sv$Depth-First Search$sv$, $sv$pattern$sv$, $sv$Connected components, flood fill, border-first DFS, bipartite checks and cycle detection.$sv$, array[$sv$Count components and flood-fill grids$sv$, $sv$Detect cycles in directed and undirected graphs$sv$, $sv$Two-colour a graph$sv$]::text[], 5, $sv$## The basics
+  ($sv$dfs$sv$, $sv$dsa$sv$, $sv$Depth-First Search$sv$, $sv$pattern$sv$, $sv$Connected components, flood fill, border-first DFS, bipartite checks and cycle detection.$sv$, array[$sv$Count components and flood-fill grids$sv$, $sv$Detect cycles in directed and undirected graphs$sv$, $sv$Two-colour a graph$sv$]::text[], 5, $sv$## Which rooms belong to the same island of corridors?
+
+Follow one corridor to its end and you may miss a turn from an earlier room. A loop can also take you back to a room you already explored.
+
+Mark each room on entry and remember unfinished turns. When you hit a dead end, back up to the most recent fork. Repeat from an unseen room to find a separate component.
+
+## The basics
 
 **Depth-first search (DFS)** explores a graph by going as deep as possible along one path before backing up. Exploring a cave system with a ball of string works the same way: take a passage and follow it until it dead-ends, then rewind the string to the last fork and try the next passage.
 
@@ -6804,7 +6942,13 @@ Core: Number of Islands, Max Area of Island, Flood Fill, Surrounded Regions, Pac
 - Border-first DFS for "connected to the edge" problems.
 - Grey/black colouring detects directed cycles.
 - Post-order (finish time) powers topological sort and SCCs.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 23),
-  ($sv$topological-sort$sv$, $sv$dsa$sv$, $sv$Topological Sort$sv$, $sv$pattern$sv$, $sv$Ordering DAGs with Kahn's algorithm and DFS post-order; dependency scheduling and DAG DP.$sv$, array[$sv$Implement Kahn's algorithm and DFS topo sort$sv$, $sv$Detect cycles via incomplete ordering$sv$, $sv$Run DP over a topological order$sv$]::text[], 4, $sv$## The basics
+  ($sv$topological-sort$sv$, $sv$dsa$sv$, $sv$Topological Sort$sv$, $sv$pattern$sv$, $sv$Ordering DAGs with Kahn's algorithm and DFS post-order; dependency scheduling and DAG DP.$sv$, array[$sv$Implement Kahn's algorithm and DFS topo sort$sv$, $sv$Detect cycles via incomplete ordering$sv$, $sv$Run DP over a topological order$sv$]::text[], 4, $sv$## Which course can I take first?
+
+Databases requires Programming, and Backend requires both. An alphabetical schedule puts Backend first and fails immediately.
+
+Start with courses that have no unmet prerequisites. After each course, reduce the counts for the ones it unlocks. If work remains but nothing is available, a cycle is blocking the schedule.
+
+## The basics
 
 Some tasks must happen before others: you put on socks before shoes, compile a library before the program that uses it, take Calculus I before Calculus II. Draw each task as a vertex and each "must come before" rule as an arrow, and you get a **directed graph** of dependencies.
 
@@ -7072,7 +7216,13 @@ Core: Course Schedule, Course Schedule II, Find All Possible Recipes from Given 
 - Kahn's: repeatedly take in-degree-0 nodes; fewer than V popped ⇒ cycle.
 - DFS: reverse post-order.
 - Topological order is the evaluation order for DAG DP (critical paths, counting paths).$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 24),
-  ($sv$union-find$sv$, $sv$dsa$sv$, $sv$Disjoint Set Union$sv$, $sv$concept$sv$, $sv$Union-find with path compression and union by rank/size for connectivity and grouping.$sv$, array[$sv$Implement DSU with both optimisations$sv$, $sv$Count components and detect cycles$sv$, $sv$Map non-integer items into a DSU$sv$]::text[], 4, $sv$## The basics
+  ($sv$union-find$sv$, $sv$dsa$sv$, $sv$Disjoint Set Union$sv$, $sv$concept$sv$, $sv$Union-find with path compression and union by rank/size for connectivity and grouping.$sv$, array[$sv$Implement DSU with both optimisations$sv$, $sv$Count components and detect cycles$sv$, $sv$Map non-integer items into a DSU$sv$]::text[], 4, $sv$## Did this new cable connect two networks?
+
+A cable joins A to B, another joins B to C. Before buying a cable from A to C, we need to know whether they are already connected. Rewalking the network after every installation is costly.
+
+Give every connected group a representative. Joining groups changes their representatives. Two machines with the same representative already have a path.
+
+## The basics
 
 Imagine a party where people arrive alone and gradually form friend groups: "Ana and Ben are friends", "Ben and Cy are friends". At any moment you want to answer "are Ana and Cy in the same group?" quickly, even as new friendships keep arriving.
 
@@ -7329,7 +7479,13 @@ Core: Number of Provinces, Redundant Connection, Graph Valid Tree, Number of Con
 - Detect cycles, count components, group by shared keys.
 - Weighted DSU tracks ratios or parity along the way.
 - Can't undo unions; reverse the timeline for deletions.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 25),
-  ($sv$shortest-paths$sv$, $sv$dsa$sv$, $sv$Shortest Paths$sv$, $sv$concept$sv$, $sv$Dijkstra, Bellman–Ford, Floyd–Warshall, DAG shortest paths and 0-1 BFS — and when each applies.$sv$, array[$sv$Implement Dijkstra with a heap and stale-entry skipping$sv$, $sv$Use Bellman–Ford with a stop limit$sv$, $sv$Pick the right algorithm from constraints$sv$]::text[], 6, $sv$## The basics
+  ($sv$shortest-paths$sv$, $sv$dsa$sv$, $sv$Shortest Paths$sv$, $sv$concept$sv$, $sv$Dijkstra, Bellman–Ford, Floyd–Warshall, DAG shortest paths and 0-1 BFS — and when each applies.$sv$, array[$sv$Implement Dijkstra with a heap and stale-entry skipping$sv$, $sv$Use Bellman–Ford with a stop limit$sv$, $sv$Pick the right algorithm from constraints$sv$]::text[], 6, $sv$## Why can a route with more stops be faster?
+
+A direct bus takes 20 minutes. A transfer takes 4 minutes and then 5 more. Counting stops chooses the slower trip.
+
+Keep the best travel time found for each stop. With nonnegative travel times, the cheapest unsettled stop can be finalized next. That is the idea behind Dijkstra’s algorithm.
+
+## The basics
 
 A **shortest path** problem asks for the cheapest route between vertices of a graph, where each edge has a **weight** (distance, time, cost, risk). Sat-navs, network routing protocols, flight search and game AI all solve versions of it.
 
@@ -7615,7 +7771,13 @@ Core: Network Delay Time, Path With Minimum Effort, Cheapest Flights Within K St
 - Everything is relaxation in a clever order.
 - Dijkstra = greedy + heap + stale-entry skip; works for monotone path costs.
 - Bellman–Ford handles negatives and edge-count limits; Floyd–Warshall does all pairs for small V.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 26),
-  ($sv$mst$sv$, $sv$dsa$sv$, $sv$Minimum Spanning Trees$sv$, $sv$concept$sv$, $sv$Prim's and Kruskal's algorithms, the cut property, and MST-flavoured interview problems.$sv$, array[$sv$Implement Kruskal with DSU and Prim with a heap$sv$, $sv$State the cut property$sv$, $sv$Choose Prim vs. Kruskal by graph density$sv$]::text[], 3, $sv$## The basics
+  ($sv$mst$sv$, $sv$dsa$sv$, $sv$Minimum Spanning Trees$sv$, $sv$concept$sv$, $sv$Prim's and Kruskal's algorithms, the cut property, and MST-flavoured interview problems.$sv$, array[$sv$Implement Kruskal with DSU and Prim with a heap$sv$, $sv$State the cut property$sv$, $sv$Choose Prim vs. Kruskal by graph density$sv$]::text[], 3, $sv$## How cheaply can we connect every office?
+
+Three offices can be joined by cables costing 2, 3 and 9. Buying all three wastes money because the first two already connect everyone.
+
+Choose cheap links that join separate groups. A link inside a group adds cost without reaching a new office. The aim is the total installation bill across the network.
+
+## The basics
 
 Suppose you must connect several towns with roads (or houses with cable, or computers with network links), every possible link has a cost, and you want *every* town reachable from every other for the least total cost. You don't need every link, just enough to connect everything, and you never want a loop, because a loop always contains a link you could drop.
 
@@ -7886,7 +8048,13 @@ Core: Min Cost to Connect All Points, Connecting Cities With Minimum Cost, Minim
 - Kruskal = sort + DSU; Prim = grow with a heap (or O(V²) for dense).
 - V − 1 edges or the graph wasn't connected.
 - Virtual nodes and early stopping (clustering) extend the basic algorithm.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 27),
-  ($sv$greedy$sv$, $sv$dsa$sv$, $sv$Greedy Algorithms$sv$, $sv$pattern$sv$, $sv$Making locally optimal choices that are provably globally optimal: exchange arguments and counterexamples.$sv$, array[$sv$Justify a greedy choice with an exchange argument$sv$, $sv$Find counterexamples to wrong greedy ideas$sv$, $sv$Recognise when DP is needed instead$sv$]::text[], 5, $sv$## The basics
+  ($sv$greedy$sv$, $sv$dsa$sv$, $sv$Greedy Algorithms$sv$, $sv$pattern$sv$, $sv$Making locally optimal choices that are provably globally optimal: exchange arguments and counterexamples.$sv$, array[$sv$Justify a greedy choice with an exchange argument$sv$, $sv$Find counterexamples to wrong greedy ideas$sv$, $sv$Recognise when DP is needed instead$sv$]::text[], 5, $sv$## How many meetings can one room host?
+
+A long meeting from 9 to 12 blocks three short ones from 9 to 10, 10 to 11 and 11 to 12. Starting with whichever request arrives first can waste the morning.
+
+For the largest meeting count, pick the earliest finish. Replacing the first meeting of an optimal schedule with that one leaves at least as much time for the rest.
+
+## The basics
 
 A **greedy algorithm** builds an answer step by step, and at each step takes whatever looks best *right now*, without looking ahead and without ever undoing a choice.
 
@@ -8127,7 +8295,13 @@ Core: Jump Game, Jump Game II, Gas Station, Hand of Straights, Partition Labels,
 - Prove with exchange / stays-ahead, or find a counterexample.
 - Many interval, scheduling and reach problems are greedy.
 - When choices interact or you must count, switch to DP.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 28),
-  ($sv$dp-1d$sv$, $sv$dsa$sv$, $sv$Dynamic Programming Foundations$sv$, $sv$concept$sv$, $sv$Overlapping subproblems, memoisation → tabulation → space optimisation, and the 1D DP families.$sv$, array[$sv$Define a DP state and transition in words$sv$, $sv$Convert memoised recursion to bottom-up$sv$, $sv$Optimise space when only recent states are needed$sv$]::text[], 8, $sv$## The basics
+  ($sv$dp-1d$sv$, $sv$dsa$sv$, $sv$Dynamic Programming Foundations$sv$, $sv$concept$sv$, $sv$Overlapping subproblems, memoisation → tabulation → space optimisation, and the 1D DP families.$sv$, array[$sv$Define a DP state and transition in words$sv$, $sv$Convert memoised recursion to bottom-up$sv$, $sv$Optimise space when only recent states are needed$sv$]::text[], 8, $sv$## How many ways can you climb four steps?
+
+You may take one or two steps. Your last move came from step 3 or step 2. Expanding both possibilities repeats the work for step 2.
+
+Count one way to stand at the start. The next counts are 1, 2, 3 and 5. Remembering just the previous two answers replaces a branching search with a short walk.
+
+## The basics
 
 **Dynamic programming (DP)** is a way to solve problems by breaking them into smaller subproblems, solving each subproblem **once**, and storing the answer so it's never recomputed.
 
@@ -8455,7 +8629,13 @@ Foundation: Climbing Stairs, Min Cost Climbing Stairs, Fibonacci Number, N-th Tr
 - State → transition → base → order.
 - Memo, table and rolling variables are the same solution at different optimisation levels.
 - Loop direction decides 0/1 vs unbounded; loop order decides combinations vs permutations.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 29),
-  ($sv$dp-2d$sv$, $sv$dsa$sv$, $sv$Grid, String & Knapsack DP$sv$, $sv$pattern$sv$, $sv$2D state tables for grids, two-string problems (LCS, edit distance), palindromes and knapsack variants.$sv$, array[$sv$Fill 2D tables in a valid dependency order$sv$, $sv$Solve LCS/edit distance from first principles$sv$, $sv$Distinguish 0/1 vs. unbounded knapsack loops$sv$]::text[], 8, $sv$## The basics
+  ($sv$dp-2d$sv$, $sv$dsa$sv$, $sv$Grid, String & Knapsack DP$sv$, $sv$pattern$sv$, $sv$2D state tables for grids, two-string problems (LCS, edit distance), palindromes and knapsack variants.$sv$, array[$sv$Fill 2D tables in a valid dependency order$sv$, $sv$Solve LCS/edit distance from first principles$sv$, $sv$Distinguish 0/1 vs. unbounded knapsack loops$sv$]::text[], 8, $sv$## How many routes cross a grid?
+
+Move only right or down. Drawing every route to the far corner gets messy because many routes meet at the same squares.
+
+Each route to a square arrived from above or from the left. Add those two counts. A 3 by 3 grid ends with six routes, and each square needs to be worked out only once.
+
+## The basics
 
 In 1D DP, one number describes a subproblem: "the first i houses", "amount a". Many problems need **two** numbers to say which subproblem you're in:
 
@@ -8753,7 +8933,13 @@ Core: Unique Paths, Unique Paths II, Minimum Path Sum, Longest Common Subsequenc
 - LCS/edit distance: match → diagonal; mismatch → best neighbour.
 - 0/1 knapsack downward, unbounded upward.
 - The transition's dependencies decide the fill order.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 30),
-  ($sv$dp-advanced$sv$, $sv$dsa$sv$, $sv$Advanced DP Patterns$sv$, $sv$pattern$sv$, $sv$State machines, LIS variants, interval DP, tree DP and bitmask DP.$sv$, array[$sv$Model problems as DP state machines$sv$, $sv$Solve interval DP by choosing the last action$sv$, $sv$Use bitmasks for small-set states$sv$]::text[], 8, $sv$## The basics
+  ($sv$dp-advanced$sv$, $sv$dsa$sv$, $sv$Advanced DP Patterns$sv$, $sv$pattern$sv$, $sv$State machines, LIS variants, interval DP, tree DP and bitmask DP.$sv$, array[$sv$Model problems as DP state machines$sv$, $sv$Solve interval DP by choosing the last action$sv$, $sv$Use bitmasks for small-set states$sv$]::text[], 8, $sv$## What if today’s choice changes tomorrow’s options?
+
+After selling a stock, you must wait a day before buying again. Two traders can end today with the same cash, but only one may be free to buy tomorrow.
+
+A single best balance loses that difference. Keep separate balances for holding, just sold and ready to buy. A useful state remembers exactly what changes the legal next moves.
+
+## The basics
 
 The 1D and 2D DP notes covered states that are an index, an amount, or a pair of positions. Harder DP problems use the same four-step method (state → transition → base → order); what changes is **what goes into the state**:
 
@@ -9077,7 +9263,13 @@ Interval: Burst Balloons, Minimum Cost to Cut a Stick, Strange Printer, Stone Ga
 - Modes → state machine; last action → interval DP; subtrees → tree DP; small sets → bitmask DP; digits under a bound → digit DP.
 - Brute-force recursion parameters reveal the DP state.
 - Complexity = states × transition cost; shrink the state if it doesn't fit.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 31),
-  ($sv$bit-manipulation$sv$, $sv$dsa$sv$, $sv$Bit Manipulation$sv$, $sv$concept$sv$, $sv$Binary representation, two's complement, masks, XOR tricks and bit counting.$sv$, array[$sv$Set, clear, toggle and test bits$sv$, $sv$Use XOR identities$sv$, $sv$Reason about two's complement$sv$]::text[], 3, $sv$## The basics
+  ($sv$bit-manipulation$sv$, $sv$dsa$sv$, $sv$Bit Manipulation$sv$, $sv$concept$sv$, $sv$Binary representation, two's complement, masks, XOR tricks and bit counting.$sv$, array[$sv$Set, clear, toggle and test bits$sv$, $sv$Use XOR identities$sv$, $sv$Reason about two's complement$sv$]::text[], 3, $sv$## Which ticket was scanned only once?
+
+Every ticket appears twice except one. In 4, 7, 4, a frequency table finds 7 but stores every distinct ticket.
+
+XOR cancels equal values and zero leaves a value unchanged. Since order does not matter, the two 4s cancel even with 7 between them. This shortcut relies on the pairs guarantee.
+
+## The basics
 
 Computers store integers in **binary**: base 2, using only the digits 0 and 1 (**bits**). Each position is a power of two, from the right: 1, 2, 4, 8, 16, …
 
@@ -9334,7 +9526,13 @@ XOR is associative and commutative, `a ^ a = 0` and `a ^ 0 = a`. So XOR-ing a li
 - Two's complement explains `−x = ~x + 1` and `x & −x`.
 - XOR cancels pairs and measures differences.
 - Bitmasks represent subsets; mind fixed width per language.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 32),
-  ($sv$math$sv$, $sv$dsa$sv$, $sv$Math for Interviews$sv$, $sv$concept$sv$, $sv$GCD/LCM, primes and sieves, modular arithmetic, fast power, overflow and combinatorics basics.$sv$, array[$sv$Implement Euclid and the sieve$sv$, $sv$Do modular arithmetic without overflow$sv$, $sv$Count with combinations and Pascal's triangle$sv$]::text[], 3, $sv$## The basics
+  ($sv$math$sv$, $sv$dsa$sv$, $sv$Math for Interviews$sv$, $sv$concept$sv$, $sv$GCD/LCM, primes and sieves, modular arithmetic, fast power, overflow and combinatorics basics.$sv$, array[$sv$Implement Euclid and the sieve$sv$, $sv$Do modular arithmetic without overflow$sv$, $sv$Count with combinations and Pascal's triangle$sv$]::text[], 3, $sv$## When will two repeating jobs meet again?
+
+One job runs every 6 minutes and another every 8. Listing times gives a first shared run at 24, but the lists grow long for large periods.
+
+The periods share a factor of 2. Multiplying 6 by 8 counts it twice, so divide once by their greatest common divisor. This gives the least common multiple directly.
+
+## The basics
 
 Coding interviews use a small, practical slice of mathematics. You won't prove theorems, but you'll need to:
 
@@ -9637,7 +9835,13 @@ Core: Count Primes, Pow(x, n), Sqrt(x), Happy Number, Plus One, Excel Sheet Colu
 - Reduce mod m at every step; fast power in O(log e); divide with modular inverses.
 - Check overflow before it happens.
 - Know the basic counting formulas and the pigeonhole principle.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 33),
-  ($sv$advanced-graphs$sv$, $sv$dsa$sv$, $sv$Advanced Graph Patterns$sv$, $sv$pattern$sv$, $sv$Bridges and articulation points, Eulerian paths, 0-1 BFS, state-space search and functional graphs.$sv$, array[$sv$Find bridges with discovery/low times$sv$, $sv$Construct Eulerian paths with Hierholzer$sv$, $sv$Apply 0-1 BFS and BFS over composite states$sv$]::text[], 6, $sv$## The basics
+  ($sv$advanced-graphs$sv$, $sv$dsa$sv$, $sv$Advanced Graph Patterns$sv$, $sv$pattern$sv$, $sv$Bridges and articulation points, Eulerian paths, 0-1 BFS, state-space search and functional graphs.$sv$, array[$sv$Find bridges with discovery/low times$sv$, $sv$Construct Eulerian paths with Hierholzer$sv$, $sv$Apply 0-1 BFS and BFS over composite states$sv$]::text[], 6, $sv$## Which road closure would cut a town off?
+
+Closing a road on a ring leaves a detour. Closing the only road into a village isolates it. Running a fresh search for every road repeats almost the same work.
+
+During one exploration, record whether a branch has another way back to an earlier junction. That extra information reveals which connections are essential.
+
+## The basics
 
 The core graph tools (BFS, DFS, Dijkstra, topological sort, union-find, MST) solve most interview graph problems. This topic covers the next layer: questions about a graph's **structure** rather than about one path.
 
@@ -9996,7 +10200,13 @@ Core: Reconstruct Itinerary, Critical Connections in a Network, Is Graph Biparti
 - 0-1 BFS replaces Dijkstra for 0/1 weights.
 - SCCs collapse a directed graph into a DAG.
 - Choose the node definition carefully; estimate the state space.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 34),
-  ($sv$sd-framework$sv$, $sv$hld$sv$, $sv$Requirements & the Interview Framework$sv$, $sv$concept$sv$, $sv$Functional vs. non-functional requirements, scoping, and a repeatable structure for design rounds.$sv$, array[$sv$Separate functional and non-functional requirements$sv$, $sv$Scope a problem in under five minutes$sv$, $sv$Use a consistent interview structure$sv$]::text[], 3, $sv$## The basics: what "system design" means
+  ($sv$sd-framework$sv$, $sv$hld$sv$, $sv$Requirements & the Interview Framework$sv$, $sv$concept$sv$, $sv$Functional vs. non-functional requirements, scoping, and a repeatable structure for design rounds.$sv$, array[$sv$Separate functional and non-functional requirements$sv$, $sv$Scope a problem in under five minutes$sv$, $sv$Use a consistent interview structure$sv$]::text[], 3, $sv$## What does building a chat app actually mean?
+
+A two-person support chat and a live event with a million viewers both show messages. Sending every message directly to every viewer might be fine in one and overwhelm the other.
+
+Start with who sends what, how many people receive it and what delay is acceptable. Those answers narrow the design before you choose a database.
+
+## The basics: what "system design" means
 
 **High-level design (HLD)** is deciding how a whole software system is put together: which services exist, where data lives, how requests flow between them, and how it all keeps working when traffic grows or parts fail. It sits above code. Instead of functions and classes, you reason about servers, databases, caches, queues and networks.
 
@@ -10205,7 +10415,13 @@ URL shortener, paste bin, rate limiter, key-value store, chat, news feed, notifi
 - Non-functional requirements shape the design.
 - Walk a read and a write through every diagram.
 - Drive, justify, and check in.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 1),
-  ($sv$estimation$sv$, $sv$hld$sv$, $sv$Capacity Estimation$sv$, $sv$concept$sv$, $sv$Back-of-the-envelope maths for QPS, storage, bandwidth and memory — and how numbers drive design.$sv$, array[$sv$Convert DAU into average and peak QPS$sv$, $sv$Estimate storage growth over years$sv$, $sv$Use latency numbers to reason about design$sv$]::text[], 2, $sv$## The basics
+  ($sv$estimation$sv$, $sv$hld$sv$, $sv$Capacity Estimation$sv$, $sv$concept$sv$, $sv$Back-of-the-envelope maths for QPS, storage, bandwidth and memory — and how numbers drive design.$sv$, array[$sv$Convert DAU into average and peak QPS$sv$, $sv$Estimate storage growth over years$sv$, $sv$Use latency numbers to reason about design$sv$]::text[], 2, $sv$## Will a month of photos fit on one disk?
+
+Ten thousand people each upload two 3 MB photos per day. That is 60 GB a day, or about 1.8 TB in 30 days, before extra copies.
+
+A quick multiplication exposes a storage limit before you draw the architecture. Keep the units and assumptions visible so you can change one number and try again.
+
+## The basics
 
 **Back-of-the-envelope estimation** means working out rough numbers (requests per second, storage, bandwidth, memory) in a minute or two using simple arithmetic and rounded assumptions. The aim is the right **order of magnitude**, not an exact figure: is this 10 requests per second or 100 000? 10 GB or 10 PB?
 
@@ -10391,7 +10607,13 @@ Round aggressively to powers of 10 and say so. Keep one significant figure: "abo
 - Storage = writes/day × size × retention × replication.
 - Know the latency ladder and what one machine can do.
 - Turn every number into a design decision.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 2),
-  ($sv$api-design$sv$, $sv$hld$sv$, $sv$API Design$sv$, $sv$concept$sv$, $sv$REST resources, pagination, idempotency, versioning, error contracts and when to use RPC or streaming.$sv$, array[$sv$Design resource-oriented REST endpoints$sv$, $sv$Use cursor pagination and idempotency keys$sv$, $sv$Choose REST vs. gRPC vs. WebSockets$sv$]::text[], 3, $sv$## The basics
+  ($sv$api-design$sv$, $sv$hld$sv$, $sv$API Design$sv$, $sv$concept$sv$, $sv$REST resources, pagination, idempotency, versioning, error contracts and when to use RPC or streaming.$sv$, array[$sv$Design resource-oriented REST endpoints$sv$, $sv$Use cursor pagination and idempotency keys$sv$, $sv$Choose REST vs. gRPC vs. WebSockets$sv$]::text[], 3, $sv$## What happens when a buyer taps Pay twice?
+
+The first request times out just after the order is saved. A second request looks like a new order unless the server can recognize the retry.
+
+Give the operation a stable key and define what a repeat request returns. This is one example of a contract customers can rely on even when the network fails.
+
+## The basics
 
 An **API** (application programming interface) is the contract between two pieces of software: what you can ask for, how to ask, and what you'll get back. In system design, it usually means the network interface your service exposes to clients (web and mobile apps, other services, third-party developers).
 
@@ -10605,7 +10827,13 @@ Return a stable machine-readable `code`, a human `message`, per-field `details` 
 - Cursor pagination, idempotency keys, additive versioning.
 - Pick REST, gRPC, GraphQL or streaming from the use case.
 - Authenticate every request and authorise every object.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 3),
-  ($sv$data-modeling$sv$, $sv$hld$sv$, $sv$Data Modeling & SQL vs. NoSQL$sv$, $sv$concept$sv$, $sv$Choosing relational, key-value, document, wide-column or graph stores from access patterns.$sv$, array[$sv$Model data from access patterns$sv$, $sv$Compare SQL and NoSQL trade-offs honestly$sv$, $sv$Pick partition keys that avoid hot spots$sv$]::text[], 3, $sv$## The basics
+  ($sv$data-modeling$sv$, $sv$hld$sv$, $sv$Data Modeling & SQL vs. NoSQL$sv$, $sv$concept$sv$, $sv$Choosing relational, key-value, document, wide-column or graph stores from access patterns.$sv$, array[$sv$Model data from access patterns$sv$, $sv$Compare SQL and NoSQL trade-offs honestly$sv$, $sv$Pick partition keys that avoid hot spots$sv$]::text[], 3, $sv$## Why does opening an inbox take ten queries?
+
+Messages are stored by sender. Showing one recipient’s latest conversations now means searching across many senders and sorting the results.
+
+Write down the most common question before choosing the storage layout. A recipient and time index speeds up the inbox, at the cost of extra work when a message arrives.
+
+## The basics
 
 **Data modelling** is deciding what data you store, how it's shaped, how pieces relate, and where it lives. In system design it's usually the decision that's most expensive to change later: you can rewrite a service in a month, but migrating billions of rows to a different schema or database takes careful months of work.
 
@@ -10807,7 +11035,13 @@ Add columns as nullable or with constant defaults, backfill in batches, then add
 - Mix stores: relational for invariants, KV for speed, blobs for files, search for text.
 - Partition keys decide scalability; avoid hot keys.
 - Evolve schemas with expand–contract, never with big-bang locks.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 4),
-  ($sv$load-balancing$sv$, $sv$hld$sv$, $sv$Load Balancing & Proxies$sv$, $sv$concept$sv$, $sv$L4 vs. L7 balancing, algorithms, health checks, reverse proxies and API gateways.$sv$, array[$sv$Explain L4 vs. L7 load balancing$sv$, $sv$Choose a balancing algorithm$sv$, $sv$Avoid the load balancer becoming a SPOF$sv$]::text[], 2, $sv$## The basics
+  ($sv$load-balancing$sv$, $sv$hld$sv$, $sv$Load Balancing & Proxies$sv$, $sv$concept$sv$, $sv$L4 vs. L7 balancing, algorithms, health checks, reverse proxies and API gateways.$sv$, array[$sv$Explain L4 vs. L7 load balancing$sv$, $sv$Choose a balancing algorithm$sv$, $sv$Avoid the load balancer becoming a SPOF$sv$]::text[], 2, $sv$## Why is one server overloaded while two sit idle?
+
+Three identical servers can answer requests, but every browser connects to the same address. Adding machines alone changes nothing about where requests land.
+
+Put a distributor behind that address. It chooses a healthy machine for each request. Long requests and failed machines are where the choice of rule starts to matter.
+
+## The basics
 
 A **load balancer** is a component that receives incoming requests and passes each one to one of several servers behind it. To clients it looks like one service at one address; behind it, you can add, remove or replace servers freely.
 
@@ -10994,7 +11228,13 @@ Run LBs in pairs or clusters per availability zone, use a floating virtual IP (V
 - L4 is fast; L7 is smart.
 - Pick algorithms by request variability; consistent hashing for affinity.
 - Make the balancer itself redundant; keep app servers stateless.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 5),
-  ($sv$caching$sv$, $sv$hld$sv$, $sv$Caching & CDNs$sv$, $sv$concept$sv$, $sv$Cache-aside, write-through/back, eviction, invalidation, stampedes, and edge caching with CDNs.$sv$, array[$sv$Pick a caching strategy and eviction policy$sv$, $sv$Handle invalidation, TTLs and stampedes$sv$, $sv$Decide what belongs on a CDN$sv$]::text[], 3, $sv$## The basics
+  ($sv$caching$sv$, $sv$hld$sv$, $sv$Caching & CDNs$sv$, $sv$concept$sv$, $sv$Cache-aside, write-through/back, eviction, invalidation, stampedes, and edge caching with CDNs.$sv$, array[$sv$Pick a caching strategy and eviction policy$sv$, $sv$Handle invalidation, TTLs and stampedes$sv$, $sv$Decide what belongs on a CDN$sv$]::text[], 3, $sv$## Why query the database a thousand times for the same page?
+
+Every visitor to a match sees the same score. Rebuilding the scoreboard for each refresh ties up the database and adds a round trip.
+
+Reuse a recent answer. Now decide how many seconds of delay fans can tolerate and what should happen when a goal is scored.
+
+## The basics
 
 A **cache** is a small, fast store that keeps copies of data you're likely to need again, so you don't have to fetch or compute it from the slow, authoritative source (the database, a remote service, disk) every time.
 
@@ -11181,7 +11421,13 @@ Working set × object size × overhead (Redis uses roughly 50–100 bytes of ove
 - Size for the working set; LRU or LFU for eviction.
 - Plan for stampedes, penetration, avalanches and hot keys.
 - CDNs move static and cacheable content to the edge.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 6),
-  ($sv$replication-sharding$sv$, $sv$hld$sv$, $sv$Replication, Partitioning & Sharding$sv$, $sv$concept$sv$, $sv$Leader-follower and multi-leader replication, replication lag, sharding strategies and consistent hashing.$sv$, array[$sv$Explain sync vs. async replication and lag$sv$, $sv$Compare range, hash and directory sharding$sv$, $sv$Use consistent hashing to rebalance$sv$]::text[], 4, $sv$## The basics
+  ($sv$replication-sharding$sv$, $sv$hld$sv$, $sv$Replication, Partitioning & Sharding$sv$, $sv$concept$sv$, $sv$Leader-follower and multi-leader replication, replication lag, sharding strategies and consistent hashing.$sv$, array[$sv$Explain sync vs. async replication and lag$sv$, $sv$Compare range, hash and directory sharding$sv$, $sv$Use consistent hashing to rebalance$sv$]::text[], 4, $sv$## What exactly has run out of room?
+
+A shop has two possible problems. Many shoppers read the same catalog, or the catalog itself grows too large for one machine.
+
+Extra copies help share reads. Splitting products across machines shares storage and write load. Diagnose which limit you hit before paying for either design.
+
+## The basics
 
 Sooner or later one database machine isn't enough. There are two separate reasons, with two separate fixes:
 
@@ -11392,7 +11638,13 @@ Choose shard keys so the hottest queries hit one shard (shard by tenant for SaaS
 - Sharding = write scale; the shard key is the most important decision.
 - Consistent hashing or fixed logical partitions limit data movement when nodes change.
 - Climb the scaling ladder from the cheapest step.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 7),
-  ($sv$queues$sv$, $sv$hld$sv$, $sv$Message Queues & Async Processing$sv$, $sv$concept$sv$, $sv$Queues vs. logs (Kafka), delivery semantics, consumer groups, back-pressure, retries and DLQs.$sv$, array[$sv$Decide when to go asynchronous$sv$, $sv$Explain at-least-once delivery and idempotent consumers$sv$, $sv$Design retries with dead-letter queues$sv$]::text[], 3, $sv$## The basics
+  ($sv$queues$sv$, $sv$hld$sv$, $sv$Message Queues & Async Processing$sv$, $sv$concept$sv$, $sv$Queues vs. logs (Kafka), delivery semantics, consumer groups, back-pressure, retries and DLQs.$sv$, array[$sv$Decide when to go asynchronous$sv$, $sv$Explain at-least-once delivery and idempotent consumers$sv$, $sv$Design retries with dead-letter queues$sv$]::text[], 3, $sv$## Why should uploading a video take ten minutes?
+
+The file arrives in three seconds, then converting it for phones takes ten minutes. Keeping the upload request open forces the browser to wait and risks repeating the work after a timeout.
+
+Save the file, record a job and return its ID. A worker can do the slow conversion later while the viewer checks its status.
+
+## The basics
 
 A **message queue** is a buffer between two parts of a system. One side (the **producer**) puts messages in; the other side (the **consumer**) takes them out and processes them, in its own time.
 
@@ -11600,7 +11852,13 @@ Stream processors (Kafka Streams, Flink) keep state (counts, joins, windows) and
 - Work queues hand each job to one worker; pub/sub gives each group every event.
 - Kafka orders within a partition; pick keys carefully.
 - At-least-once + idempotent consumers + DLQ is the practical recipe; the outbox makes publishing reliable.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 8),
-  ($sv$rate-limiting$sv$, $sv$hld$sv$, $sv$Rate Limiting$sv$, $sv$concept$sv$, $sv$Token bucket, leaky bucket, fixed and sliding windows, and distributed counters.$sv$, array[$sv$Compare rate-limiting algorithms$sv$, $sv$Place limiters at the right layer$sv$, $sv$Return correct responses and headers$sv$]::text[], 2, $sv$## The basics
+  ($sv$rate-limiting$sv$, $sv$hld$sv$, $sv$Rate Limiting$sv$, $sv$concept$sv$, $sv$Token bucket, leaky bucket, fixed and sliding windows, and distributed counters.$sv$, array[$sv$Compare rate-limiting algorithms$sv$, $sv$Place limiters at the right layer$sv$, $sv$Return correct responses and headers$sv$]::text[], 2, $sv$## How can one script slow everyone down?
+
+A service handles 100 requests a second. One client sends 500 at once. A single shared waiting line leaves regular users stuck behind that burst.
+
+Give each client a budget. The choice is how much of a burst to allow and how quickly to refill the budget.
+
+## The basics
 
 A **rate limiter** caps how many requests a client may make in a period of time, for example 100 requests per minute per user. Requests beyond the limit are rejected (or delayed) instead of being processed.
 
@@ -11814,7 +12072,13 @@ Decide upfront whether the limiter **fails open** (allow traffic when Redis is d
 - Fixed windows are cheap but leaky at boundaries; sliding windows fix that.
 - Enforce atomically in a shared store; return 429 + Retry-After.
 - Decide fail-open vs fail-closed per limit.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 9),
-  ($sv$consistency$sv$, $sv$hld$sv$, $sv$Consistency, Availability & Distributed Systems$sv$, $sv$concept$sv$, $sv$CAP and PACELC, consistency models, quorums, consensus, clocks and idempotency.$sv$, array[$sv$Explain CAP/PACELC with real examples$sv$, $sv$Use quorum reads/writes$sv$, $sv$Recognise when you need consensus$sv$]::text[], 4, $sv$## The basics
+  ($sv$consistency$sv$, $sv$hld$sv$, $sv$Consistency, Availability & Distributed Systems$sv$, $sv$concept$sv$, $sv$CAP and PACELC, consistency models, quorums, consensus, clocks and idempotency.$sv$, array[$sv$Explain CAP/PACELC with real examples$sv$, $sv$Use quorum reads/writes$sv$, $sv$Recognise when you need consensus$sv$]::text[], 4, $sv$## Where did my new profile photo go?
+
+You upload a photo and refresh. One server has the new photo while another still has the old one. Both requests succeeded.
+
+Decide what the user needs to see immediately. Routing your own reads to a copy that has seen your write can preserve that promise while other copies catch up.
+
+## The basics
 
 As soon as data is stored on more than one machine (replicas, caches, regions), a question appears: **if I write a value and someone reads it a moment later, which value do they see?** On one machine the answer is obvious: the latest one. Across machines it depends on how the copies are kept in sync, and keeping them perfectly in sync costs time and availability.
 
@@ -12019,7 +12283,13 @@ Two-phase commit gives atomicity but blocks if the coordinator fails mid-protoco
 - Pick the weakest model the product tolerates, per data type.
 - R + W > N for quorum consistency; consensus for coordination.
 - Prefer sagas + idempotency over distributed transactions.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 10),
-  ($sv$reliability$sv$, $sv$hld$sv$, $sv$Fault Tolerance, Reliability & Observability$sv$, $sv$concept$sv$, $sv$Redundancy, timeouts, retries with backoff, circuit breakers, SLOs, and logs/metrics/traces.$sv$, array[$sv$Design for failure with redundancy and graceful degradation$sv$, $sv$Apply timeouts, retries and circuit breakers$sv$, $sv$Define SLIs/SLOs and observability signals$sv$]::text[], 3, $sv$## The basics
+  ($sv$reliability$sv$, $sv$hld$sv$, $sv$Fault Tolerance, Reliability & Observability$sv$, $sv$concept$sv$, $sv$Redundancy, timeouts, retries with backoff, circuit breakers, SLOs, and logs/metrics/traces.$sv$, array[$sv$Design for failure with redundancy and graceful degradation$sv$, $sv$Apply timeouts, retries and circuit breakers$sv$, $sv$Define SLIs/SLOs and observability signals$sv$]::text[], 3, $sv$## Can retries turn a slow service into an outage?
+
+A dependency starts taking five seconds. Every client retries three times before the original call finishes. Work multiplies exactly when capacity is scarce.
+
+Set a time budget, limit retries and spread them out. Decide which part of the page can still work while that dependency recovers.
+
+## The basics
 
 **Reliability** is a system's ability to keep doing its job correctly when things go wrong. Things *will* go wrong: at large scale, disks fail every day, servers reboot, networks drop packets, a dependency slows down, someone deploys a bug.
 
@@ -12221,7 +12491,13 @@ Define SLIs from the user's view (successful requests ÷ total; p99 latency of c
 - Timeouts, backoff with jitter, circuit breakers, bulkheads, graceful degradation.
 - Logs + metrics + traces with correlation IDs.
 - SLOs and error budgets turn reliability into a measurable goal; test restores and failures on purpose.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 11),
-  ($sv$security-perf$sv$, $sv$hld$sv$, $sv$Security & Performance Bottlenecks$sv$, $sv$concept$sv$, $sv$AuthN/AuthZ, encryption, secrets, abuse prevention, and finding/fixing bottlenecks systematically.$sv$, array[$sv$Cover authentication, authorization and data protection in a design$sv$, $sv$Identify the bottleneck from metrics$sv$, $sv$Apply targeted performance fixes$sv$]::text[], 3, $sv$## The basics
+  ($sv$security-perf$sv$, $sv$hld$sv$, $sv$Security & Performance Bottlenecks$sv$, $sv$concept$sv$, $sv$AuthN/AuthZ, encryption, secrets, abuse prevention, and finding/fixing bottlenecks systematically.$sv$, array[$sv$Cover authentication, authorization and data protection in a design$sv$, $sv$Identify the bottleneck from metrics$sv$, $sv$Apply targeted performance fixes$sv$]::text[], 3, $sv$## Why can a faster page show someone else’s order?
+
+A shared cache saves the first response for the address /orders. The next visitor asks for the same address and receives another shopper’s details.
+
+Trace who is allowed to see each answer before deciding where to reuse it. Public product images and private order histories need different caching rules.
+
+## The basics
 
 Two cross-cutting concerns appear in every design, whatever the product:
 
@@ -12425,7 +12701,13 @@ Optimise **tail latency** with timeouts, hedged requests (send a second request 
 - Authorise every object access, not just every request.
 - Measure before optimising: traces → saturated resource → targeted fix.
 - Budget latency per hop; do less, in parallel, closer to the user, or later.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 12),
-  ($sv$cs-url-shortener$sv$, $sv$hld$sv$, $sv$Case Study: URL Shortener$sv$, $sv$case_study$sv$, $sv$Short-code generation, redirect latency, read-heavy caching and analytics.$sv$, array[$sv$Choose a key-generation scheme and justify collisions/predictability$sv$, $sv$Design for a 100:1 read/write ratio$sv$, $sv$Add click analytics asynchronously$sv$]::text[], 3, $sv$## 0. What we're building
+  ($sv$cs-url-shortener$sv$, $sv$hld$sv$, $sv$Case Study: URL Shortener$sv$, $sv$case_study$sv$, $sv$Short-code generation, redirect latency, read-heavy caching and analytics.$sv$, array[$sv$Choose a key-generation scheme and justify collisions/predictability$sv$, $sv$Design for a 100:1 read/write ratio$sv$, $sv$Add click analytics asynchronously$sv$]::text[], 3, $sv$## How can a tiny link remember a long address?
+
+A short code has far less space than the full address. Trying to squeeze any possible URL into six characters will eventually produce collisions.
+
+Treat the code as a lookup key. Store the full address once, make the key unique and optimize the far more frequent redirect.
+
+## 0. What we're building
 
 A URL shortener turns a long address like `https://example.com/blog/2026/11/a-very-long-article-title?utm_source=newsletter` into a short one like `https://sho.rt/aZ3kP9q`. Visiting the short link redirects the browser to the long one. Short links are easier to share in messages and print, and the service can count clicks.
 
@@ -12633,7 +12915,13 @@ Emit a click event (code, timestamp, referrer, country, user agent) to a queue a
 ### Abuse and lifecycle
 
 Scan submitted URLs against malware and phishing blocklists, rate-limit creation per user and IP, support takedowns, and expire links with an `expires_at` column checked on read plus a background cleanup job. Custom aliases need a unique constraint and a reserved-word list (`/admin`, `/api`).$sv$, array[$sv$Write functional and non-functional requirements (with explicit out-of-scope items)$sv$, $sv$Do a back-of-the-envelope estimate: QPS (peak), storage and bandwidth$sv$, $sv$Define the core API endpoints with request/response shapes$sv$, $sv$Choose the datastore(s) and sketch the data model$sv$, $sv$Draw the high-level architecture and walk one request end to end$sv$, $sv$Compare key generation: counter + base62, hashing, pre-generated key service$sv$, $sv$Explain 301 vs. 302 and its effect on analytics and caching$sv$, $sv$Identify bottlenecks and single points of failure, and how you'd scale them$sv$, $sv$Summarise the key trade-offs you made and what you'd revisit with more time$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 13),
-  ($sv$cs-chat$sv$, $sv$hld$sv$, $sv$Case Study: Chat Application$sv$, $sv$case_study$sv$, $sv$Real-time delivery over WebSockets, message storage, ordering, presence and offline sync.$sv$, array[$sv$Design persistent connections and routing between chat servers$sv$, $sv$Store and order messages per conversation$sv$, $sv$Handle presence, receipts and offline delivery$sv$]::text[], 4, $sv$## 0. What we're building
+  ($sv$cs-chat$sv$, $sv$hld$sv$, $sv$Case Study: Chat Application$sv$, $sv$case_study$sv$, $sv$Real-time delivery over WebSockets, message storage, ordering, presence and offline sync.$sv$, array[$sv$Design persistent connections and routing between chat servers$sv$, $sv$Store and order messages per conversation$sv$, $sv$Handle presence, receipts and offline delivery$sv$]::text[], 4, $sv$## How does a phone catch up after a tunnel?
+
+Three messages arrive while the phone has no signal. A live connection alone has nowhere to put them, and reconnecting can repeat the last message.
+
+Save messages with stable IDs and a conversation order. The phone can ask for everything after its last confirmed position and ignore duplicates.
+
+## 0. What we're building
 
 A chat system like WhatsApp, Messenger or Slack DMs: people send short messages to one person or a small group, and the other side sees them almost instantly. If the recipient is offline, the message waits and arrives (with a push notification) when they come back.
 
@@ -12813,7 +13101,13 @@ Presence is heartbeats with TTL keys, published only to contacts who are current
 ### Multi-device and encryption
 
 Each device has its own sync cursor. With end-to-end encryption (Signal protocol), the server stores only ciphertext per device; search, previews and spam detection move to the client, and adding a new device needs key distribution.$sv$, array[$sv$Write functional and non-functional requirements (with explicit out-of-scope items)$sv$, $sv$Do a back-of-the-envelope estimate: QPS (peak), storage and bandwidth$sv$, $sv$Define the core API endpoints with request/response shapes$sv$, $sv$Choose the datastore(s) and sketch the data model$sv$, $sv$Draw the high-level architecture and walk one request end to end$sv$, $sv$Explain how a message reaches a recipient connected to a different server$sv$, $sv$Design message IDs/ordering and read receipts$sv$, $sv$Identify bottlenecks and single points of failure, and how you'd scale them$sv$, $sv$Summarise the key trade-offs you made and what you'd revisit with more time$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 14),
-  ($sv$cs-notifications$sv$, $sv$hld$sv$, $sv$Case Study: Notification Service$sv$, $sv$case_study$sv$, $sv$Fan-out to push, email and SMS providers with preferences, templating, retries and deduplication.$sv$, array[$sv$Decouple producers from channel workers with queues$sv$, $sv$Respect user preferences and rate limits$sv$, $sv$Guarantee at-least-once delivery without spamming duplicates$sv$]::text[], 3, $sv$## 0. What we're building
+  ($sv$cs-notifications$sv$, $sv$hld$sv$, $sv$Case Study: Notification Service$sv$, $sv$case_study$sv$, $sv$Fan-out to push, email and SMS providers with preferences, templating, retries and deduplication.$sv$, array[$sv$Decouple producers from channel workers with queues$sv$, $sv$Respect user preferences and rate limits$sv$, $sv$Guarantee at-least-once delivery without spamming duplicates$sv$]::text[], 3, $sv$## Why did one order trigger three texts?
+
+A worker sends a message, then stops before saving the receipt. Its replacement sees unfinished work and sends it again.
+
+Give each intended delivery a stable identity and track its outcome. Use that identity with a provider that recognizes retries, and check the user’s channel preferences before sending.
+
+## 0. What we're building
 
 A notification service is the shared platform that every other part of a company uses to reach users: "your order shipped" (push), "reset your password" (email), "your login code is 482913" (SMS), "Ana commented on your post" (in-app). Instead of each team integrating with Apple, Google, an email provider and an SMS provider separately, they call one internal API and the notification service handles templates, preferences, retries, rate limits and tracking.
 
@@ -12990,7 +13284,13 @@ Store versioned, localised templates outside code, render with variables at send
 ### Observability
 
 Track sent, delivered, opened, clicked, bounced and failed per channel and template; alert on provider error rates and queue lag. A dashboard of "time from event to delivery" per priority lane shows whether OTPs are meeting their latency target.$sv$, array[$sv$Write functional and non-functional requirements (with explicit out-of-scope items)$sv$, $sv$Do a back-of-the-envelope estimate: QPS (peak), storage and bandwidth$sv$, $sv$Define the core API endpoints with request/response shapes$sv$, $sv$Choose the datastore(s) and sketch the data model$sv$, $sv$Draw the high-level architecture and walk one request end to end$sv$, $sv$Design retry, backoff and dead-letter handling per channel$sv$, $sv$Explain deduplication and user preference checks$sv$, $sv$Identify bottlenecks and single points of failure, and how you'd scale them$sv$, $sv$Summarise the key trade-offs you made and what you'd revisit with more time$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 15),
-  ($sv$cs-news-feed$sv$, $sv$hld$sv$, $sv$Case Study: News Feed$sv$, $sv$case_study$sv$, $sv$Fan-out on write vs. read, celebrity handling, ranking and feed caching.$sv$, array[$sv$Compare push, pull and hybrid fan-out$sv$, $sv$Handle celebrity accounts$sv$, $sv$Paginate and cache feeds$sv$]::text[], 4, $sv$## 0. What we're building
+  ($sv$cs-news-feed$sv$, $sv$hld$sv$, $sv$Case Study: News Feed$sv$, $sv$case_study$sv$, $sv$Fan-out on write vs. read, celebrity handling, ranking and feed caching.$sv$, array[$sv$Compare push, pull and hybrid fan-out$sv$, $sv$Handle celebrity accounts$sv$, $sv$Paginate and cache feeds$sv$]::text[], 4, $sv$## Why does following a celebrity change the design?
+
+A post from a friend reaches twenty feeds. A celebrity’s post might require ten million writes at once. Building every feed only on demand creates a different delay when readers arrive.
+
+Compare doing the work at posting time with doing it at reading time. The number of followers helps decide where to pay that cost.
+
+## 0. What we're building
 
 A news feed is the scrolling home screen of a social app: posts from people and pages you follow, newest or most relevant first. Twitter/X's home timeline, Instagram's feed, LinkedIn's feed and Facebook's News Feed are all versions of it.
 
@@ -13162,7 +13462,13 @@ Rank a page set once and paginate it with a cursor so users don't see duplicates
 ### Counters
 
 Like and view counts are high-write, low-precision data: increment sharded counters or buffer increments in memory and flush periodically. Show approximate numbers ("1.2 M").$sv$, array[$sv$Write functional and non-functional requirements (with explicit out-of-scope items)$sv$, $sv$Do a back-of-the-envelope estimate: QPS (peak), storage and bandwidth$sv$, $sv$Define the core API endpoints with request/response shapes$sv$, $sv$Choose the datastore(s) and sketch the data model$sv$, $sv$Draw the high-level architecture and walk one request end to end$sv$, $sv$Choose fan-out-on-write vs. read and handle high-follower accounts$sv$, $sv$Design feed pagination and ranking inputs$sv$, $sv$Identify bottlenecks and single points of failure, and how you'd scale them$sv$, $sv$Summarise the key trade-offs you made and what you'd revisit with more time$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 16),
-  ($sv$cs-file-storage$sv$, $sv$hld$sv$, $sv$Case Study: File Storage & Sync$sv$, $sv$case_study$sv$, $sv$Chunked uploads to object storage, metadata service, deduplication, sync and conflict handling.$sv$, array[$sv$Upload large files reliably with chunks and pre-signed URLs$sv$, $sv$Separate metadata from blob storage$sv$, $sv$Sync changes and resolve conflicts$sv$]::text[], 4, $sv$## 0. What we're building
+  ($sv$cs-file-storage$sv$, $sv$hld$sv$, $sv$Case Study: File Storage & Sync$sv$, $sv$case_study$sv$, $sv$Chunked uploads to object storage, metadata service, deduplication, sync and conflict handling.$sv$, array[$sv$Upload large files reliably with chunks and pre-signed URLs$sv$, $sv$Separate metadata from blob storage$sv$, $sv$Sync changes and resolve conflicts$sv$]::text[], 4, $sv$## Should a failed upload restart at 99 percent?
+
+A large file takes an hour to upload. A brief connection drop near the end can wipe out almost an hour of work.
+
+Split the file into numbered pieces and remember which ones arrived intact. Finish the file only when every required piece is present.
+
+## 0. What we're building
 
 A cloud file storage and sync service like Dropbox, Google Drive or OneDrive: users put files in a folder, the files are stored safely in the cloud, and every device the user owns stays in sync. Files can be shared with others and old versions restored.
 
@@ -13331,7 +13637,13 @@ Object stores achieve 11 nines through replication or **erasure coding** (e.g. 1
 ### Sharing and security
 
 Permissions live in metadata and are checked on every access. Downloads use short-lived presigned URLs or a CDN with signed URLs, so file bytes never pass through app servers. Per-user encryption keys enable crypto-shredding but prevent cross-user deduplication; decide which matters more.$sv$, array[$sv$Write functional and non-functional requirements (with explicit out-of-scope items)$sv$, $sv$Do a back-of-the-envelope estimate: QPS (peak), storage and bandwidth$sv$, $sv$Define the core API endpoints with request/response shapes$sv$, $sv$Choose the datastore(s) and sketch the data model$sv$, $sv$Draw the high-level architecture and walk one request end to end$sv$, $sv$Design chunking, resumable uploads and content-hash deduplication$sv$, $sv$Explain how clients learn about changes and resolve conflicting edits$sv$, $sv$Identify bottlenecks and single points of failure, and how you'd scale them$sv$, $sv$Summarise the key trade-offs you made and what you'd revisit with more time$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 17),
-  ($sv$cs-rate-limiter$sv$, $sv$hld$sv$, $sv$Case Study: Distributed Rate Limiter$sv$, $sv$case_study$sv$, $sv$A shared, low-latency limiter across many API servers with per-user and per-endpoint rules.$sv$, array[$sv$Implement token bucket atomically in a shared store$sv$, $sv$Handle limiter failures (fail open vs. closed)$sv$, $sv$Support configurable rules$sv$]::text[], 3, $sv$## 0. What we're building
+  ($sv$cs-rate-limiter$sv$, $sv$hld$sv$, $sv$Case Study: Distributed Rate Limiter$sv$, $sv$case_study$sv$, $sv$A shared, low-latency limiter across many API servers with per-user and per-endpoint rules.$sv$, array[$sv$Implement token bucket atomically in a shared store$sv$, $sv$Handle limiter failures (fail open vs. closed)$sv$, $sv$Support configurable rules$sv$]::text[], 3, $sv$## Can a client multiply its quota by switching servers?
+
+A limit of ten requests per minute becomes thirty if three servers each keep their own independent count.
+
+Decide which requests share a budget and where that budget lives. Checking and spending a token together keeps two simultaneous requests from using the last one twice.
+
+## 0. What we're building
 
 A distributed rate limiter for an API platform: a shared component that decides, for every incoming request, whether the caller is still within their allowance (say 100 requests per minute) and rejects the request with `429` if not. (The algorithms themselves are covered in the Rate limiting topic; this case study is about building it as a system.)
 
@@ -13507,7 +13819,13 @@ Run new rules in **shadow mode** (log would-be rejections), review who'd be affe
 ### Multi-region
 
 A truly global limit needs cross-region coordination on every request, which is slow. Usually each region enforces its share of the quota and regions rebalance shares every few seconds based on observed traffic.$sv$, array[$sv$Write functional and non-functional requirements (with explicit out-of-scope items)$sv$, $sv$Do a back-of-the-envelope estimate: QPS (peak), storage and bandwidth$sv$, $sv$Define the core API endpoints with request/response shapes$sv$, $sv$Choose the datastore(s) and sketch the data model$sv$, $sv$Draw the high-level architecture and walk one request end to end$sv$, $sv$Show how counters update atomically (e.g., Redis Lua) across servers$sv$, $sv$Decide fail-open vs. fail-closed and justify$sv$, $sv$Identify bottlenecks and single points of failure, and how you'd scale them$sv$, $sv$Summarise the key trade-offs you made and what you'd revisit with more time$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 18),
-  ($sv$cs-ride-booking$sv$, $sv$hld$sv$, $sv$Case Study: Ride-Booking Platform$sv$, $sv$case_study$sv$, $sv$Location updates at scale, geospatial matching, trip state machines and payments.$sv$, array[$sv$Ingest frequent driver location updates$sv$, $sv$Find nearby drivers with geospatial indexes$sv$, $sv$Model the trip lifecycle reliably$sv$]::text[], 4, $sv$## 0. What we're building
+  ($sv$cs-ride-booking$sv$, $sv$hld$sv$, $sv$Case Study: Ride-Booking Platform$sv$, $sv$case_study$sv$, $sv$Location updates at scale, geospatial matching, trip state machines and payments.$sv$, array[$sv$Ingest frequent driver location updates$sv$, $sv$Find nearby drivers with geospatial indexes$sv$, $sv$Model the trip lifecycle reliably$sv$]::text[], 4, $sv$## What if two riders choose the same driver?
+
+Both riders see the same nearby car as available. The map is already out of date by the time one taps Book.
+
+Finding nearby drivers can tolerate some delay. Reserving a driver needs a single decision that only one rider can win.
+
+## 0. What we're building
 
 A ride-hailing platform like Uber, Lyft or Ola: a rider asks for a ride, the system finds a nearby available driver, the driver accepts, both see each other live on a map, and the trip ends with payment and ratings.
 
@@ -13663,7 +13981,13 @@ Surge multipliers come from supply/demand per cell over recent minutes, computed
 ### Reliability
 
 Region-level partitioning limits blast radius; the matching path keeps working if analytics or surge computation are degraded (fall back to the last multiplier). Fraud checks (GPS spoofing via impossible speeds, collusion) run asynchronously with the ability to hold payouts.$sv$, array[$sv$Write functional and non-functional requirements (with explicit out-of-scope items)$sv$, $sv$Do a back-of-the-envelope estimate: QPS (peak), storage and bandwidth$sv$, $sv$Define the core API endpoints with request/response shapes$sv$, $sv$Choose the datastore(s) and sketch the data model$sv$, $sv$Draw the high-level architecture and walk one request end to end$sv$, $sv$Design driver location ingestion and a geospatial index (geohash/quadtree/H3)$sv$, $sv$Model the trip state machine and prevent double-assignment of drivers$sv$, $sv$Identify bottlenecks and single points of failure, and how you'd scale them$sv$, $sv$Summarise the key trade-offs you made and what you'd revisit with more time$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 19),
-  ($sv$oop-pillars$sv$, $sv$lld$sv$, $sv$OOP Pillars$sv$, $sv$concept$sv$, $sv$Encapsulation, abstraction, inheritance and polymorphism — what they buy you and how they're misused.$sv$, array[$sv$Explain each pillar with a concrete example$sv$, $sv$Use polymorphism to replace conditionals$sv$, $sv$Protect invariants with encapsulation$sv$]::text[], 3, $sv$## The basics
+  ($sv$oop-pillars$sv$, $sv$lld$sv$, $sv$OOP Pillars$sv$, $sv$concept$sv$, $sv$Encapsulation, abstraction, inheritance and polymorphism — what they buy you and how they're misused.$sv$, array[$sv$Explain each pillar with a concrete example$sv$, $sv$Use polymorphism to replace conditionals$sv$, $sv$Protect invariants with encapsulation$sv$]::text[], 3, $sv$## Why can an account balance become negative?
+
+Every screen can change a shared balance directly. One screen forgets to check the available amount and the account breaks its own rule.
+
+Give the account control over withdrawals. Callers ask for an operation and the account enforces its rules in one place.
+
+## The basics
 
 **Object-oriented programming (OOP)** organises a program around **objects**: bundles of data (fields, attributes) together with the operations on that data (methods). A **class** is the blueprint; an **object** (instance) is one thing built from it.
 
@@ -13968,7 +14292,13 @@ Can you explain why a field is private, why a method belongs on this class, why 
 - Inheritance only for genuine substitutable subtypes.
 - Polymorphism replaces type-based conditionals.
 - High cohesion, low coupling; immutable value objects where you can.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 1),
-  ($sv$composition$sv$, $sv$lld$sv$, $sv$Composition, Interfaces & Dependency Injection$sv$, $sv$concept$sv$, $sv$Prefer composition over inheritance, program to interfaces, and inject dependencies for testability.$sv$, array[$sv$Recognise inheritance misuse$sv$, $sv$Design against interfaces$sv$, $sv$Inject dependencies through constructors$sv$]::text[], 3, $sv$## The basics
+  ($sv$composition$sv$, $sv$lld$sv$, $sv$Composition, Interfaces & Dependency Injection$sv$, $sv$concept$sv$, $sv$Prefer composition over inheritance, program to interfaces, and inject dependencies for testability.$sv$, array[$sv$Recognise inheritance misuse$sv$, $sv$Design against interfaces$sv$, $sv$Inject dependencies through constructors$sv$]::text[], 3, $sv$## How many kinds of notifications do we need?
+
+Email and SMS each need versions with retries, logging or both. A subclass for every combination quickly creates a tangle.
+
+Build a sender and wrap it with the behaviours required for each job. The same retry logic can serve either delivery method.
+
+## The basics
 
 There are two main ways for one class to reuse another's behaviour:
 
@@ -14243,7 +14573,13 @@ A `Bird` hierarchy with `fly()` breaks for penguins. Model capabilities as compo
 - Depend on interfaces; inject dependencies through constructors.
 - Build real objects in one composition root.
 - Subtypes must be substitutable.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 2),
-  ($sv$solid$sv$, $sv$lld$sv$, $sv$SOLID Principles$sv$, $sv$concept$sv$, $sv$Single responsibility, open/closed, Liskov, interface segregation and dependency inversion — with code.$sv$, array[$sv$Spot violations of each principle$sv$, $sv$Refactor towards SOLID without over-engineering$sv$, $sv$Explain trade-offs$sv$]::text[], 3, $sv$## The basics
+  ($sv$solid$sv$, $sv$lld$sv$, $sv$SOLID Principles$sv$, $sv$concept$sv$, $sv$Single responsibility, open/closed, Liskov, interface segregation and dependency inversion — with code.$sv$, array[$sv$Spot violations of each principle$sv$, $sv$Refactor towards SOLID without over-engineering$sv$, $sv$Explain trade-offs$sv$]::text[], 3, $sv$## Why does adding a receipt format break checkout?
+
+A single class calculates totals, charges cards and prints receipts. Changing the printer forces a retest of payment code.
+
+Separate responsibilities that change for different reasons. A stable boundary around printing lets a new format plug in without editing the pricing rules.
+
+## The basics
 
 **SOLID** is an acronym for five object-oriented design principles collected by Robert C. Martin. They aim at one goal: **code that is easy to change**. Real code changes constantly (new payment methods, new report formats, a different database), and these principles keep each change small, local and safe.
 
@@ -14507,7 +14843,13 @@ Dozens of one-method classes, interfaces with a single implementation, and indir
 - One reason to change; extend by adding; substitutable subtypes; small interfaces; depend on abstractions.
 - Apply where change is likely — not everywhere.
 - DIP + injection keep business logic independent of databases and vendors.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 3),
-  ($sv$design-patterns$sv$, $sv$lld$sv$, $sv$Design Patterns$sv$, $sv$concept$sv$, $sv$Creational, structural and behavioural patterns that recur in machine-coding rounds.$sv$, array[$sv$Apply Strategy, Observer, Factory, Builder, Singleton, Decorator, Adapter, State and Command$sv$, $sv$Explain when a pattern is overkill$sv$, $sv$Combine patterns in a design$sv$]::text[], 6, $sv$## The basics
+  ($sv$design-patterns$sv$, $sv$lld$sv$, $sv$Design Patterns$sv$, $sv$concept$sv$, $sv$Creational, structural and behavioural patterns that recur in machine-coding rounds.$sv$, array[$sv$Apply Strategy, Observer, Factory, Builder, Singleton, Decorator, Adapter, State and Command$sv$, $sv$Explain when a pattern is overkill$sv$, $sv$Combine patterns in a design$sv$]::text[], 6, $sv$## Why does every new discount require editing checkout?
+
+A checkout method contains a growing chain of special cases for holiday, member and bulk prices. A new promotion risks changing the old ones.
+
+Move each pricing rule behind the same small operation. Checkout can ask for a price without knowing every discount formula. This recurring arrangement is called Strategy.
+
+## The basics
 
 A **design pattern** is a named, reusable solution to a problem that keeps coming up in object-oriented code. The classic catalogue is the 1994 book *Design Patterns* by the "Gang of Four", which grouped 23 patterns into three families:
 
@@ -14871,7 +15213,13 @@ Name a pattern only when it solves a problem in front of you, and say what it bu
 - Name the pattern and the pain it removes.
 - Patterns are composition + interfaces with good names.
 - Don't add patterns that don't earn their keep.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 4),
-  ($sv$uml$sv$, $sv$lld$sv$, $sv$UML & Class Diagrams$sv$, $sv$concept$sv$, $sv$Class diagrams, relationships (association, aggregation, composition, inheritance) and sequence diagrams.$sv$, array[$sv$Draw class diagrams quickly on a whiteboard$sv$, $sv$Choose the right relationship$sv$, $sv$Use sequence diagrams for flows$sv$]::text[], 2, $sv$## The basics
+  ($sv$uml$sv$, $sv$lld$sv$, $sv$UML & Class Diagrams$sv$, $sv$concept$sv$, $sv$Class diagrams, relationships (association, aggregation, composition, inheritance) and sequence diagrams.$sv$, array[$sv$Draw class diagrams quickly on a whiteboard$sv$, $sv$Choose the right relationship$sv$, $sv$Use sequence diagrams for flows$sv$]::text[], 2, $sv$## Why did two developers build incompatible APIs?
+
+One developer expects a booking to contain a payment. Another expects payment to happen later through a callback. The same nouns hid a disagreement about timing.
+
+Sketch what the objects hold, then draw the messages for one booking in order. A class diagram and a sequence diagram answer different questions.
+
+## The basics
 
 **UML** (Unified Modeling Language) is a standard visual notation for describing software. It defines over a dozen diagram types, but in practice, and in LLD interviews, two do almost all the work:
 
@@ -15117,7 +15465,13 @@ Mermaid and PlantUML keep diagrams as text in the repo, reviewed like code. In i
 - Composition ◆ owns lifetime; aggregation ◇ doesn't.
 - Use a sequence diagram to walk through the main flow, and a state diagram for lifecycles.
 - Clarity and consistency with the code matter more than perfect notation.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 5),
-  ($sv$clean-code$sv$, $sv$lld$sv$, $sv$Clean Code, Error Handling & Extensibility$sv$, $sv$concept$sv$, $sv$Naming, small functions, cohesion, error handling strategies and designing for change.$sv$, array[$sv$Write readable, intention-revealing code$sv$, $sv$Choose exceptions vs. result types$sv$, $sv$Identify likely axes of change$sv$]::text[], 3, $sv$## The basics
+  ($sv$clean-code$sv$, $sv$lld$sv$, $sv$Clean Code, Error Handling & Extensibility$sv$, $sv$concept$sv$, $sv$Naming, small functions, cohesion, error handling strategies and designing for change.$sv$, array[$sv$Write readable, intention-revealing code$sv$, $sv$Choose exceptions vs. result types$sv$, $sv$Identify likely axes of change$sv$]::text[], 3, $sv$## What does a call like charge(50, true, false) mean?
+
+A reviewer has to open the function to learn which flag enables a refund. Swapping the flags still looks valid.
+
+Name the choices where they are used and keep each function focused on one decision. The next reader can check intent against behaviour directly.
+
+## The basics
 
 **Clean code** is code that another engineer (or you, in six months) can read, understand and change safely without needing the author to explain it. It isn't about style preferences; it's about cost. Most of a codebase's lifetime is spent being read and modified, so code that's easy to read is cheaper to own.
 
@@ -15387,7 +15741,13 @@ Long functions, large classes, duplicated logic that drifts apart, primitive obs
 - Fail fast; specific domain errors; never swallow exceptions.
 - Extensibility only along real axes of change; DRY knowledge, not just text.
 - Tests and small, injected dependencies keep code safe to change.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 6),
-  ($sv$concurrency-lld$sv$, $sv$lld$sv$, $sv$Concurrency in Low-Level Design$sv$, $sv$concept$sv$, $sv$Thread safety, locks, atomics, concurrent collections and producer/consumer in object designs.$sv$, array[$sv$Identify shared mutable state$sv$, $sv$Choose locks, atomics or immutable designs$sv$, $sv$Implement a thread-safe component$sv$]::text[], 4, $sv$## The basics
+  ($sv$concurrency-lld$sv$, $sv$lld$sv$, $sv$Concurrency in Low-Level Design$sv$, $sv$concept$sv$, $sv$Thread safety, locks, atomics, concurrent collections and producer/consumer in object designs.$sv$, array[$sv$Identify shared mutable state$sv$, $sv$Choose locks, atomics or immutable designs$sv$, $sv$Implement a thread-safe component$sv$]::text[], 4, $sv$## Why are two threads given the same job?
+
+Both workers check that a queue has one job before either removes it. The answer becomes stale between the check and the action.
+
+Offer one operation that takes a job if it exists. Keeping that decision inside the queue makes it possible to enforce the rule for every caller.
+
+## The basics
 
 **Concurrency** means several things are in progress at the same time: many web requests handled by a server, several threads updating a cache, multiple kiosks selling tickets. When those activities share **mutable state** (data that can change), their steps can interleave in ways that produce wrong results, even though each piece of code looks correct on its own.
 
@@ -15700,7 +16060,13 @@ Stress tests with many threads and randomised timing, deterministic schedulers w
 - Prefer immutability; then atomics/locks; then concurrent collections.
 - Order locks to avoid deadlocks; keep critical sections small.
 - Bounded queues and thread pools for producer–consumer work.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 7),
-  ($sv$ex-parking-lot$sv$, $sv$lld$sv$, $sv$Exercise: Parking Lot$sv$, $sv$exercise$sv$, $sv$Multi-floor lot with spot types, tickets, fees and pluggable pricing.$sv$, array[$sv$Model spots, vehicles, tickets and gates$sv$, $sv$Use Strategy for pricing and spot allocation$sv$, $sv$Handle concurrent entry$sv$]::text[], 2, $sv$## The problem in plain words
+  ($sv$ex-parking-lot$sv$, $sv$lld$sv$, $sv$Exercise: Parking Lot$sv$, $sv$exercise$sv$, $sv$Multi-floor lot with spot types, tickets, fees and pluggable pricing.$sv$, array[$sv$Model spots, vehicles, tickets and gates$sv$, $sv$Use Strategy for pricing and spot allocation$sv$, $sv$Handle concurrent entry$sv$]::text[], 2, $sv$## Who owns the last parking space?
+
+Two gates see one free space. If each gate both chooses and issues a ticket, two drivers may be sent to the same bay.
+
+Let the lot reserve a space as one operation. Give the ticket a stable link to that reservation so exiting releases exactly the right space.
+
+## The problem in plain words
 
 Design the software for a multi-storey car park. Cars, motorbikes and trucks arrive at an entrance, get a ticket and a spot that fits them, park, and pay by duration when they leave. The software tracks which spots are free, assigns spots, computes fees and shows how many spots of each type are free.
 
@@ -16018,7 +16384,13 @@ Lost tickets (charge a policy fee, look up by plate), a vehicle leaving without 
 - Strategies for allocation and pricing; observers for displays.
 - Atomic `try_occupy` with fallback to the next candidate.
 - Inject the clock; money in integer cents; test the edge cases.$sv$, array[$sv$List requirements and clarify assumptions (write them down)$sv$, $sv$Identify core entities and their responsibilities$sv$, $sv$Draw a class diagram with relationships and key methods$sv$, $sv$Make spot allocation and pricing pluggable strategies$sv$, $sv$Prevent two vehicles from taking the same spot concurrently$sv$, $sv$Implement the core flow in your interview language and run it$sv$, $sv$Write at least three unit tests, including an edge case$sv$, $sv$Explain how you'd extend it for one new requirement without modifying existing classes$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 8),
-  ($sv$ex-elevator$sv$, $sv$lld$sv$, $sv$Exercise: Elevator System$sv$, $sv$exercise$sv$, $sv$Multiple elevators, request scheduling, direction/state handling and a controller.$sv$, array[$sv$Model elevator state with the State pattern$sv$, $sv$Implement a scheduling strategy (e.g., SCAN/LOOK)$sv$, $sv$Simulate requests over time$sv$]::text[], 2, $sv$## The problem in plain words
+  ($sv$ex-elevator$sv$, $sv$lld$sv$, $sv$Exercise: Elevator System$sv$, $sv$exercise$sv$, $sv$Multiple elevators, request scheduling, direction/state handling and a controller.$sv$, array[$sv$Model elevator state with the State pattern$sv$, $sv$Implement a scheduling strategy (e.g., SCAN/LOOK)$sv$, $sv$Simulate requests over time$sv$]::text[], 2, $sv$## What if someone calls the lift while it is moving?
+
+A lift heading from floor 1 to 8 receives requests for 4 and 2. Serving requests strictly in arrival order can make it travel past people and double back.
+
+Separate the car’s current motion from the rule for choosing its next stop. Then test the rule with a request ahead and another behind.
+
+## The problem in plain words
 
 Design the control software for a bank of elevators in a building. People press **up/down buttons on a floor** (hall calls) and **floor buttons inside a car** (car calls). The system decides which elevator answers each hall call, in what order each elevator visits its stops, when doors open and close, and what happens in special modes (maintenance, emergency).
 
@@ -16316,7 +16688,13 @@ Model elevator states explicitly (state pattern): doors can't open while moving;
 - Hall calls are dispatched; car calls belong to their car.
 - Model time as ticks; a single event queue removes most concurrency issues.
 - Special modes override normal behaviour at the system level.$sv$, array[$sv$List requirements and clarify assumptions (write them down)$sv$, $sv$Identify core entities and their responsibilities$sv$, $sv$Draw a class diagram with relationships and key methods$sv$, $sv$Model elevator states (idle, moving up/down, doors open) explicitly$sv$, $sv$Implement a dispatch strategy and explain its trade-offs$sv$, $sv$Implement the core flow in your interview language and run it$sv$, $sv$Write at least three unit tests, including an edge case$sv$, $sv$Explain how you'd extend it for one new requirement without modifying existing classes$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 9),
-  ($sv$ex-expense-sharing$sv$, $sv$lld$sv$, $sv$Exercise: Expense Sharing App$sv$, $sv$exercise$sv$, $sv$Groups, expenses split equally/exactly/by percentage, balances and debt simplification.$sv$, array[$sv$Model users, groups, expenses and splits$sv$, $sv$Use Strategy for split types with validation$sv$, $sv$Compute and simplify balances$sv$]::text[], 2, $sv$## The problem in plain words
+  ($sv$ex-expense-sharing$sv$, $sv$lld$sv$, $sv$Exercise: Expense Sharing App$sv$, $sv$exercise$sv$, $sv$Groups, expenses split equally/exactly/by percentage, balances and debt simplification.$sv$, array[$sv$Model users, groups, expenses and splits$sv$, $sv$Use Strategy for split types with validation$sv$, $sv$Compute and simplify balances$sv$]::text[], 2, $sv$## Who owes whom after dinner?
+
+A pays 60 for three people including A. Splitting the bill makes each share 20. A should receive 40, while B and C each owe 20.
+
+Record payments and shares separately, then subtract each person’s share from what they paid. The balances must add to zero even after another bill.
+
+## The problem in plain words
 
 Design an app like Splitwise: friends share costs (a dinner, rent, a trip), one person pays, and the app tracks who owes whom. Expenses can be split equally, by exact amounts, or by percentages, and the app can suggest the fewest payments needed to settle everything.
 
@@ -16606,7 +16984,13 @@ Multiple currencies (store currency per expense and the rate used at settlement)
 - Split types as strategies with their own validation.
 - Net balances per pair; derive from an append-only ledger.
 - Greedy largest-creditor/largest-debtor matching simplifies debts in ≤ n − 1 transfers.$sv$, array[$sv$List requirements and clarify assumptions (write them down)$sv$, $sv$Identify core entities and their responsibilities$sv$, $sv$Draw a class diagram with relationships and key methods$sv$, $sv$Implement equal, exact and percentage splits with validation$sv$, $sv$Compute net balances and a simplified settle-up plan$sv$, $sv$Implement the core flow in your interview language and run it$sv$, $sv$Write at least three unit tests, including an edge case$sv$, $sv$Explain how you'd extend it for one new requirement without modifying existing classes$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 10),
-  ($sv$ex-notification-dispatcher$sv$, $sv$lld$sv$, $sv$Exercise: Notification Dispatcher$sv$, $sv$exercise$sv$, $sv$Send notifications over pluggable channels with templates, retries and per-user preferences.$sv$, array[$sv$Abstract channels behind an interface$sv$, $sv$Apply Observer/Strategy/Decorator where useful$sv$, $sv$Add retries without tangling business logic$sv$]::text[], 2, $sv$## The problem in plain words
+  ($sv$ex-notification-dispatcher$sv$, $sv$lld$sv$, $sv$Exercise: Notification Dispatcher$sv$, $sv$exercise$sv$, $sv$Send notifications over pluggable channels with templates, retries and per-user preferences.$sv$, array[$sv$Abstract channels behind an interface$sv$, $sv$Apply Observer/Strategy/Decorator where useful$sv$, $sv$Add retries without tangling business logic$sv$]::text[], 2, $sv$## What should happen when email fails but SMS succeeds?
+
+Retrying the whole notification sends the text twice. Giving up loses the email.
+
+Track a separate delivery for each channel. Each can retry independently while a shared dispatcher decides which channels the recipient wants.
+
+## The problem in plain words
 
 Design the in-process component that sends notifications: given "tell user 42 that their order shipped", it decides which channels to use (email, SMS, push), renders the message for each channel, sends them without making the caller wait, retries temporary failures, and reports what happened.
 
@@ -16906,7 +17290,13 @@ Preference filtering, dedupe on repeat events, retry then success, retry exhaust
 - Preferences and templates decide what is sent where.
 - An executor makes sending asynchronous; observers handle outcomes.
 - Distinguish transient from permanent failures; inject sleep and clocks for fast tests.$sv$, array[$sv$List requirements and clarify assumptions (write them down)$sv$, $sv$Identify core entities and their responsibilities$sv$, $sv$Draw a class diagram with relationships and key methods$sv$, $sv$Add a new channel (e.g., Slack) without modifying existing channel classes$sv$, $sv$Wrap channels with a retry/backoff decorator$sv$, $sv$Implement the core flow in your interview language and run it$sv$, $sv$Write at least three unit tests, including an edge case$sv$, $sv$Explain how you'd extend it for one new requirement without modifying existing classes$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 11),
-  ($sv$ex-rate-limiter-lld$sv$, $sv$lld$sv$, $sv$Exercise: In-Process Rate Limiter$sv$, $sv$exercise$sv$, $sv$A thread-safe, pluggable rate limiter library with token bucket and sliding window.$sv$, array[$sv$Design a RateLimiter interface with multiple algorithms$sv$, $sv$Make it thread-safe$sv$, $sv$Test time-dependent code with an injectable clock$sv$]::text[], 2, $sv$## The problem in plain words
+  ($sv$ex-rate-limiter-lld$sv$, $sv$lld$sv$, $sv$Exercise: In-Process Rate Limiter$sv$, $sv$exercise$sv$, $sv$A thread-safe, pluggable rate limiter library with token bucket and sliding window.$sv$, array[$sv$Design a RateLimiter interface with multiple algorithms$sv$, $sv$Make it thread-safe$sv$, $sv$Test time-dependent code with an injectable clock$sv$]::text[], 2, $sv$## Can two requests spend the same token?
+
+One token is left. Two callers ask if they may proceed and both see it. Checking and deducting in separate methods lets both through.
+
+Expose one operation that returns a decision and spends the token together. Supply a clock so tests can advance time without sleeping.
+
+## The problem in plain words
 
 Implement a rate limiter **class** (or small library) that application code calls before doing work: `if limiter.allow(user_id): handle(request) else: reject()`. It must support at least two algorithms, work correctly when many threads call it at once, keep memory bounded when there are millions of keys, and be testable without waiting in real time.
 
@@ -17210,7 +17600,13 @@ Decorators (`@rate_limited(key=lambda req: req.user_id)`), multiple rules per ke
 - Per-key locking; monotonic, injected clocks.
 - Evict idle keys safely to bound memory.
 - Fake clocks make the tests instant and deterministic.$sv$, array[$sv$List requirements and clarify assumptions (write them down)$sv$, $sv$Identify core entities and their responsibilities$sv$, $sv$Draw a class diagram with relationships and key methods$sv$, $sv$Implement token bucket and sliding-window limiters behind one interface$sv$, $sv$Inject a clock so tests control time deterministically$sv$, $sv$Implement the core flow in your interview language and run it$sv$, $sv$Write at least three unit tests, including an edge case$sv$, $sv$Explain how you'd extend it for one new requirement without modifying existing classes$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 12),
-  ($sv$ex-library$sv$, $sv$lld$sv$, $sv$Exercise: Library Management System$sv$, $sv$exercise$sv$, $sv$Books vs. copies, members, loans, holds, fines and search.$sv$, array[$sv$Distinguish catalogue items from physical copies$sv$, $sv$Model loan lifecycles and holds$sv$, $sv$Keep fine policies pluggable$sv$]::text[], 2, $sv$## The problem in plain words
+  ($sv$ex-library$sv$, $sv$lld$sv$, $sv$Exercise: Library Management System$sv$, $sv$exercise$sv$, $sv$Books vs. copies, members, loans, holds, fines and search.$sv$, array[$sv$Distinguish catalogue items from physical copies$sv$, $sv$Model loan lifecycles and holds$sv$, $sv$Keep fine policies pluggable$sv$]::text[], 2, $sv$## How can a book be both borrowed and available?
+
+A library owns three copies of the same novel. Marking the title as borrowed after one loan hides two available copies.
+
+Give every physical copy its own ID. A loan connects a reader to that copy, while the title holds shared details such as the author.
+
+## The problem in plain words
 
 Design the software for a library: members search the catalogue, borrow physical copies of books, return them, place holds when every copy is out, and pay fines when they're late. Different kinds of members (students, faculty) have different borrowing limits, loan durations and fine rules.
 
@@ -17502,7 +17898,13 @@ Search by title, author or ISBN (indexes or a search engine), multiple branches 
 - Copy lifecycle as explicit states and checked transitions.
 - Policies for limits, durations and fines; events for hold notifications.
 - Atomic checkout, enforced by a lock in memory or a unique constraint in the database.$sv$, array[$sv$List requirements and clarify assumptions (write them down)$sv$, $sv$Identify core entities and their responsibilities$sv$, $sv$Draw a class diagram with relationships and key methods$sv$, $sv$Separate Book (title) from BookItem (copy) and model loan states$sv$, $sv$Implement holds/reservations and a pluggable fine policy$sv$, $sv$Implement the core flow in your interview language and run it$sv$, $sv$Write at least three unit tests, including an edge case$sv$, $sv$Explain how you'd extend it for one new requirement without modifying existing classes$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 13),
-  ($sv$relational-fundamentals$sv$, $sv$db$sv$, $sv$Relational Fundamentals$sv$, $sv$concept$sv$, $sv$Tables, keys, constraints, NULL semantics and how SQL is evaluated.$sv$, array[$sv$Define primary, foreign and candidate keys$sv$, $sv$Use constraints to protect data$sv$, $sv$Explain NULL's three-valued logic$sv$]::text[], 2, $sv$## The basics
+  ($sv$relational-fundamentals$sv$, $sv$db$sv$, $sv$Relational Fundamentals$sv$, $sv$concept$sv$, $sv$Tables, keys, constraints, NULL semantics and how SQL is evaluated.$sv$, array[$sv$Define primary, foreign and candidate keys$sv$, $sv$Use constraints to protect data$sv$, $sv$Explain NULL's three-valued logic$sv$]::text[], 2, $sv$## Which Alex placed the order?
+
+Two customers have the same name. A spreadsheet that links orders by name makes their histories indistinguishable.
+
+Give each customer a stable ID and store that ID on the order. A foreign key lets the database reject an order pointing to nobody.
+
+## The basics
 
 A **database** stores data so it survives restarts, can be queried flexibly, and stays correct when many users change it at once. A **relational database** (PostgreSQL, MySQL, SQL Server, Oracle, SQLite) organises data into **tables** and is queried with **SQL** (Structured Query Language).
 
@@ -17744,7 +18146,13 @@ LeetCode SQL 50 covers these fundamentals: Recyclable and Low Fat Products, Find
 - NULL is unknown: use IS NULL; beware NOT IN with nulls.
 - Logical order: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT.
 - Pick types deliberately: bigint ids, integer money, timestamptz.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 1),
-  ($sv$schema-normalization$sv$, $sv$db$sv$, $sv$Schema Design & Normalisation$sv$, $sv$concept$sv$, $sv$Entities and relationships, 1NF–BCNF, anomalies, and when to denormalise.$sv$, array[$sv$Model 1:1, 1:N and M:N relationships$sv$, $sv$Normalise to 3NF/BCNF$sv$, $sv$Denormalise for read performance with a plan to stay consistent$sv$]::text[], 3, $sv$## The basics
+  ($sv$schema-normalization$sv$, $sv$db$sv$, $sv$Schema Design & Normalisation$sv$, $sv$concept$sv$, $sv$Entities and relationships, 1NF–BCNF, anomalies, and when to denormalise.$sv$, array[$sv$Model 1:1, 1:N and M:N relationships$sv$, $sv$Normalise to 3NF/BCNF$sv$, $sv$Denormalise for read performance with a plan to stay consistent$sv$]::text[], 3, $sv$## Why did changing an address take twenty edits?
+
+A customer’s current address is repeated on every row of a contact export. Miss one edit and two different addresses now claim to be current.
+
+Store a fact once with the thing it describes. Historical delivery addresses are separate facts and may need their own snapshots.
+
+## The basics
 
 **Schema design** is deciding which tables exist, which columns they have, and how they reference each other. **Normalisation** is a set of rules for doing that so each fact is stored in **exactly one place**.
 
@@ -17962,7 +18370,13 @@ Store derived values when reads vastly outnumber writes and you can keep them co
 - Normalise to 3NF to remove anomalies; every fact in one place.
 - Snapshots of historical facts are correct, not redundant.
 - Denormalise deliberately, with a consistency plan.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 2),
-  ($sv$joins$sv$, $sv$db$sv$, $sv$Joins$sv$, $sv$concept$sv$, $sv$Inner, left, right, full and self joins; anti-joins; join pitfalls with duplicates and NULLs.$sv$, array[$sv$Pick the right join type$sv$, $sv$Write anti-joins with NOT EXISTS / LEFT JOIN … IS NULL$sv$, $sv$Use self joins for hierarchical comparisons$sv$]::text[], 3, $sv$## The basics
+  ($sv$joins$sv$, $sv$db$sv$, $sv$Joins$sv$, $sv$concept$sv$, $sv$Inner, left, right, full and self joins; anti-joins; join pitfalls with duplicates and NULLs.$sv$, array[$sv$Pick the right join type$sv$, $sv$Write anti-joins with NOT EXISTS / LEFT JOIN … IS NULL$sv$, $sv$Use self joins for hierarchical comparisons$sv$]::text[], 3, $sv$## Why did a customer disappear from the report?
+
+You need every customer and their order count. Matching only customers who have orders silently removes the people with zero orders.
+
+Start with the customers you must keep and attach any matching orders. A left join preserves the empty matches, and counting order IDs returns zero for them.
+
+## The basics
 
 Normalised data is spread across tables: customers in one, orders in another, products in a third. A **join** puts related rows back together for a query, by matching values in key columns.
 
@@ -18235,7 +18649,13 @@ LeetCode SQL: Combine Two Tables, Employees Earning More Than Their Managers, Cu
 - Outer-join filters on the right table belong in ON.
 - Aggregate before joining multiple 1:N relationships.
 - Index join keys; the planner picks nested loop, hash or merge accordingly.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 3),
-  ($sv$aggregations$sv$, $sv$db$sv$, $sv$Aggregation & Subqueries$sv$, $sv$concept$sv$, $sv$GROUP BY, HAVING, conditional aggregation, correlated subqueries and the 'nth highest' family.$sv$, array[$sv$Aggregate with GROUP BY/HAVING$sv$, $sv$Use CASE inside aggregates$sv$, $sv$Write correlated and scalar subqueries$sv$]::text[], 3, $sv$## The basics
+  ($sv$aggregations$sv$, $sv$db$sv$, $sv$Aggregation & Subqueries$sv$, $sv$concept$sv$, $sv$GROUP BY, HAVING, conditional aggregation, correlated subqueries and the 'nth highest' family.$sv$, array[$sv$Aggregate with GROUP BY/HAVING$sv$, $sv$Use CASE inside aggregates$sv$, $sv$Write correlated and scalar subqueries$sv$]::text[], 3, $sv$## Which store earned the most today?
+
+Store A made sales of 3 and 8. Store B made one sale of 10. Choosing the biggest receipt would name the wrong store.
+
+Group the receipts by store before adding them. Now compare 11 with 10. Decide whether a filter belongs on individual receipts or on the finished totals.
+
+## The basics
 
 An **aggregate function** turns many rows into one value: how many orders, the total revenue, the average rating, the most recent login.
 
@@ -18491,7 +18911,13 @@ LeetCode SQL: Duplicate Emails, Second Highest Salary, Nth Highest Salary, Not B
 - COUNT(*) vs. COUNT(col) vs. COUNT(DISTINCT col).
 - CASE/FILTER inside aggregates pivots data in one pass.
 - Aggregates over empty sets return NULL — useful for "or NULL" requirements.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 4),
-  ($sv$ctes-windows$sv$, $sv$db$sv$, $sv$CTEs & Window Functions$sv$, $sv$concept$sv$, $sv$WITH clauses, recursive CTEs, ROW_NUMBER/RANK/DENSE_RANK, LAG/LEAD, running totals and gaps-and-islands.$sv$, array[$sv$Structure queries with CTEs$sv$, $sv$Rank within partitions$sv$, $sv$Solve consecutive/streak problems with window functions$sv$]::text[], 4, $sv$## The basics
+  ($sv$ctes-windows$sv$, $sv$db$sv$, $sv$CTEs & Window Functions$sv$, $sv$concept$sv$, $sv$WITH clauses, recursive CTEs, ROW_NUMBER/RANK/DENSE_RANK, LAG/LEAD, running totals and gaps-and-islands.$sv$, array[$sv$Structure queries with CTEs$sv$, $sv$Rank within partitions$sv$, $sv$Solve consecutive/streak problems with window functions$sv$]::text[], 4, $sv$## How can each sale show its running total?
+
+Receipts of 4, 6 and 3 should display balances of 4, 10 and 13. An ordinary sum collapses all three receipts into one row.
+
+Keep each receipt and define the earlier rows it can see. A window computes that value, and a named query step can make the calculation easier to follow.
+
+## The basics
 
 Two SQL features turn long, nested queries into readable ones and answer questions that `GROUP BY` can't:
 
@@ -18794,7 +19220,13 @@ LeetCode SQL: Rank Scores, Consecutive Numbers, Department Top Three Salaries, L
 - Windows compute per row over partitions: ranking, LAG/LEAD, running totals.
 - ROW_NUMBER for picking one, DENSE_RANK for top-N with ties, `id − row_number` for islands.
 - Filter window results in an outer query.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 5),
-  ($sv$indexing$sv$, $sv$db$sv$, $sv$Indexing & Query Plans$sv$, $sv$concept$sv$, $sv$B-tree and hash indexes, composite index order, covering indexes, selectivity and EXPLAIN.$sv$, array[$sv$Explain how a B-tree index speeds lookups$sv$, $sv$Order composite index columns correctly$sv$, $sv$Read EXPLAIN / EXPLAIN ANALYZE output$sv$]::text[], 4, $sv$## The basics
+  ($sv$indexing$sv$, $sv$db$sv$, $sv$Indexing & Query Plans$sv$, $sv$concept$sv$, $sv$B-tree and hash indexes, composite index order, covering indexes, selectivity and EXPLAIN.$sv$, array[$sv$Explain how a B-tree index speeds lookups$sv$, $sv$Order composite index columns correctly$sv$, $sv$Read EXPLAIN / EXPLAIN ANALYZE output$sv$]::text[], 4, $sv$## How do you find one order among ten million?
+
+Reading orders from the first row until you find a matching ID gets slower as the table grows.
+
+Maintain a smaller ordered guide from IDs to rows. Lookups get cheaper, but every new order has to update the guide too.
+
+## The basics
 
 Without help, finding rows that match a condition means reading **every row** in the table (a *sequential scan* or *full table scan*). That's fine for a thousand rows and painful for a hundred million.
 
@@ -19040,7 +19472,13 @@ Every index slows writes, uses memory and disk, and adds WAL. Drop unused ones (
 - Composite indexes follow the leftmost-prefix rule: equality first, then range/sort.
 - Covering and partial indexes target hot queries cheaply.
 - Use EXPLAIN ANALYZE to confirm; indexes cost writes.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 6),
-  ($sv$query-optimization$sv$, $sv$db$sv$, $sv$Query Optimisation$sv$, $sv$concept$sv$, $sv$Finding slow queries, sargable predicates, N+1, pagination, statistics and rewriting queries.$sv$, array[$sv$Find slow queries from logs/metrics$sv$, $sv$Make predicates index-friendly$sv$, $sv$Fix N+1 and deep-offset pagination$sv$]::text[], 3, $sv$## The basics
+  ($sv$query-optimization$sv$, $sv$db$sv$, $sv$Query Optimisation$sv$, $sv$concept$sv$, $sv$Finding slow queries, sargable predicates, N+1, pagination, statistics and rewriting queries.$sv$, array[$sv$Find slow queries from logs/metrics$sv$, $sv$Make predicates index-friendly$sv$, $sv$Fix N+1 and deep-offset pagination$sv$]::text[], 3, $sv$## Why does a query returning five rows take ten seconds?
+
+The database might sort a million rows and discard nearly all of them. The size of the answer tells you little about the work behind it.
+
+Read the execution plan and compare the rows scanned with the rows kept. That points to where an index or an earlier filter could save work.
+
+## The basics
 
 When you run a SQL query, the database doesn't execute your text literally. A component called the **query planner** (or optimiser) considers many ways to produce the same result (which indexes to use, which table to read first, which join algorithm) and estimates the cost of each, then runs the cheapest **execution plan** it found.
 
@@ -19280,7 +19718,13 @@ Connection pooling (PgBouncer in transaction mode) for many short connections; r
 - Sargable predicates, keyset pagination, no N+1.
 - Fetch only what you need; batch writes; keep transactions short.
 - Pre-aggregate heavy analytics; keep statistics fresh.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 7),
-  ($sv$transactions$sv$, $sv$db$sv$, $sv$ACID & Transaction Isolation$sv$, $sv$concept$sv$, $sv$Atomicity, consistency, isolation, durability; anomalies and isolation levels; MVCC.$sv$, array[$sv$Explain ACID with examples$sv$, $sv$Map anomalies to isolation levels$sv$, $sv$Describe how MVCC provides snapshots$sv$]::text[], 3, $sv$## The basics
+  ($sv$transactions$sv$, $sv$db$sv$, $sv$ACID & Transaction Isolation$sv$, $sv$concept$sv$, $sv$Atomicity, consistency, isolation, durability; anomalies and isolation levels; MVCC.$sv$, array[$sv$Explain ACID with examples$sv$, $sv$Map anomalies to isolation levels$sv$, $sv$Describe how MVCC provides snapshots$sv$]::text[], 3, $sv$## What if a transfer stops halfway?
+
+A bank debits 20 from one account and crashes before crediting the other. Both individual updates are valid, yet the combined result loses money.
+
+Treat the two writes as one unit. Commit them together or roll both back so a crash cannot leave half a transfer.
+
+## The basics
 
 A **transaction** groups several database operations into one unit that either fully happens or doesn't happen at all.
 
@@ -19535,7 +19979,13 @@ On commit, the WAL record is flushed (`fsync`) before success is reported. `sync
 - Know the anomalies and which levels prevent them; engines differ.
 - MVCC gives snapshots; prevent lost updates with atomic, locked or versioned writes.
 - Constraints are the most reliable concurrency guard.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 8),
-  ($sv$locking$sv$, $sv$db$sv$, $sv$Locks & Deadlocks$sv$, $sv$concept$sv$, $sv$Row and table locks, SELECT … FOR UPDATE, optimistic vs. pessimistic concurrency, deadlock handling.$sv$, array[$sv$Choose optimistic vs. pessimistic locking$sv$, $sv$Prevent lost updates$sv$, $sv$Diagnose and avoid deadlocks$sv$]::text[], 2, $sv$## The basics
+  ($sv$locking$sv$, $sv$db$sv$, $sv$Locks & Deadlocks$sv$, $sv$concept$sv$, $sv$Row and table locks, SELECT … FOR UPDATE, optimistic vs. pessimistic concurrency, deadlock handling.$sv$, array[$sv$Choose optimistic vs. pessimistic locking$sv$, $sv$Prevent lost updates$sv$, $sv$Diagnose and avoid deadlocks$sv$]::text[], 2, $sv$## Can two buyers both get the last seat?
+
+Both requests read one seat remaining. Both send a confirmation. The final count can still show zero even though the seat was sold twice.
+
+Make the availability check and reservation one protected operation. A conditional update or a lock can force the second buyer to see the first decision.
+
+## The basics
 
 A **lock** is a database's way of saying "this row (or table) is being changed; wait your turn". Locks are how the database stops two transactions from changing the same data in conflicting ways at the same moment.
 
@@ -19772,7 +20222,13 @@ A single counter row updated by every request serialises all writers. Spread wri
 - Pessimistic (`FOR UPDATE`) for hot rows; optimistic (version column) for low contention.
 - `SKIP LOCKED` builds safe job queues; advisory locks coordinate jobs.
 - Deadlocks: consistent lock order, short transactions, retries.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 9),
-  ($sv$db-scaling$sv$, $sv$db$sv$, $sv$Replication & Database Scaling$sv$, $sv$concept$sv$, $sv$Read replicas, connection pooling, partitioning, sharding and choosing when to scale.$sv$, array[$sv$Order scaling steps from cheapest to most complex$sv$, $sv$Handle replica lag in application code$sv$, $sv$Partition large tables$sv$]::text[], 3, $sv$## The basics
+  ($sv$db-scaling$sv$, $sv$db$sv$, $sv$Replication & Database Scaling$sv$, $sv$concept$sv$, $sv$Read replicas, connection pooling, partitioning, sharding and choosing when to scale.$sv$, array[$sv$Order scaling steps from cheapest to most complex$sv$, $sv$Handle replica lag in application code$sv$, $sv$Partition large tables$sv$]::text[], 3, $sv$## Why did a bigger database barely improve checkout?
+
+Most of the traffic is browsing products, but the slowdown comes from many buyers trying to update the same inventory row.
+
+Measure reads, writes and waiting separately. Read replicas can help browsing while leaving that busy row untouched.
+
+## The basics
 
 A database usually becomes the first bottleneck of a growing application: application servers are stateless and easy to add, but the database holds the data, enforces its rules, and coordinates every write. "Scaling the database" means getting it to handle more queries, more data, or more concurrent users, while staying correct and available.
 
@@ -19951,7 +20407,13 @@ When write throughput or data size exceeds one primary, shard by a key that keep
 - Replicas lag; design reads accordingly.
 - Partitioning prunes and simplifies retention; sharding is a last resort with real costs.
 - Keep production data small; move analytics and archives elsewhere.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 10),
-  ($sv$processes-threads$sv$, $sv$cs$sv$, $sv$Processes & Threads$sv$, $sv$concept$sv$, $sv$Address spaces, PCBs, threads vs. processes, user vs. kernel threads and IPC.$sv$, array[$sv$Contrast processes and threads$sv$, $sv$Explain what a thread shares and owns$sv$, $sv$List IPC mechanisms$sv$]::text[], 2, $sv$## The basics
+  ($sv$processes-threads$sv$, $sv$cs$sv$, $sv$Processes & Threads$sv$, $sv$concept$sv$, $sv$Address spaces, PCBs, threads vs. processes, user vs. kernel threads and IPC.$sv$, array[$sv$Contrast processes and threads$sv$, $sv$Explain what a thread shares and owns$sv$, $sv$List IPC mechanisms$sv$]::text[], 2, $sv$## Why can one frozen tab leave another working?
+
+A browser has many jobs. Sharing memory makes communication cheap, but one job can overwrite another’s state.
+
+Processes provide separate address spaces. Threads share an address space and need coordination. The right boundary depends on how much isolation each job needs.
+
+## The basics
 
 An **operating system (OS)** (Linux, Windows, macOS, Android) sits between programs and the hardware. It decides which program uses the CPU, gives each program its own memory, and mediates access to disks, networks and devices, so that many programs can run safely on one machine at once.
 
@@ -20179,7 +20641,13 @@ Processes for isolation and true parallelism in Python (GIL); threads for shared
 - Threads share heap and globals, not stacks.
 - Pick processes for isolation, threads for cheap sharing, green threads for massive I/O concurrency.
 - fork + exec + wait is how Unix starts programs; copy-on-write makes fork cheap.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 1),
-  ($sv$scheduling$sv$, $sv$cs$sv$, $sv$CPU Scheduling & Context Switching$sv$, $sv$concept$sv$, $sv$Preemptive vs. cooperative scheduling, FCFS/SJF/RR/priority/MLFQ, and the cost of context switches.$sv$, array[$sv$Compare scheduling algorithms$sv$, $sv$Explain what a context switch saves and costs$sv$, $sv$Relate scheduling to thread-pool sizing$sv$]::text[], 2, $sv$## The basics
+  ($sv$scheduling$sv$, $sv$cs$sv$, $sv$CPU Scheduling & Context Switching$sv$, $sv$concept$sv$, $sv$Preemptive vs. cooperative scheduling, FCFS/SJF/RR/priority/MLFQ, and the cost of context switches.$sv$, array[$sv$Compare scheduling algorithms$sv$, $sv$Explain what a context switch saves and costs$sv$, $sv$Relate scheduling to thread-pool sizing$sv$]::text[], 2, $sv$## Why does typing lag during a long export?
+
+With one CPU, an export that never yields can make a short keystroke wait behind minutes of work.
+
+Give tasks turns and decide who runs next. Shorter turns help responsiveness but switching tasks also consumes time.
+
+## The basics
 
 A computer usually has far more runnable threads than CPU cores: your laptop may have 8 cores and 2 000 threads. The **CPU scheduler** is the part of the OS that decides, moment to moment, which thread runs on each core and for how long.
 
@@ -20379,7 +20847,13 @@ A high-priority task waits on a lock held by a low-priority task, which is preem
 - RR quantum size matters; SJF minimises waiting but starves; aging fixes starvation.
 - MLFQ and CFS adapt to how tasks behave.
 - Context switches are costly — size thread pools to the workload.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 2),
-  ($sv$memory$sv$, $sv$cs$sv$, $sv$Memory Management & Virtual Memory$sv$, $sv$concept$sv$, $sv$Stack vs. heap, paging, page tables, TLB, page faults, thrashing and memory-mapped files.$sv$, array[$sv$Explain virtual-to-physical translation$sv$, $sv$Describe page faults and replacement policies$sv$, $sv$Recognise thrashing$sv$]::text[], 3, $sv$## The basics
+  ($sv$memory$sv$, $sv$cs$sv$, $sv$Memory Management & Virtual Memory$sv$, $sv$concept$sv$, $sv$Stack vs. heap, paging, page tables, TLB, page faults, thrashing and memory-mapped files.$sv$, array[$sv$Explain virtual-to-physical translation$sv$, $sv$Describe page faults and replacement policies$sv$, $sv$Recognise thrashing$sv$]::text[], 3, $sv$## How can two programs use the same address?
+
+Two programs each read address 4096 and get different values. Giving every program direct access to the same physical addresses would make this unsafe.
+
+Each program sees a private address space. The operating system and hardware translate the addresses to physical storage and enforce access boundaries.
+
+## The basics
 
 **Memory (RAM)** is where running programs keep their instructions and data. It's fast compared with disk but limited and volatile (wiped when power is lost). The OS's **memory management** decides which program gets which part of RAM, keeps programs from reading or corrupting each other's memory, and makes the machine behave as if there were more memory than physically exists.
 
@@ -20591,7 +21065,13 @@ ASLR randomises layout, NX/DEP marks data pages non-executable, stack canaries d
 - Virtual memory: per-process address spaces translated by page tables and the TLB.
 - Page faults load pages; replacement approximates LRU (Clock).
 - Thrashing = working sets exceed RAM.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 3),
-  ($sv$synchronization$sv$, $sv$cs$sv$, $sv$Synchronisation: Mutexes & Semaphores$sv$, $sv$concept$sv$, $sv$Race conditions, critical sections, mutexes, semaphores, condition variables and monitors.$sv$, array[$sv$Identify race conditions$sv$, $sv$Choose mutex vs. semaphore vs. condition variable$sv$, $sv$Implement producer–consumer$sv$]::text[], 3, $sv$## The basics
+  ($sv$synchronization$sv$, $sv$cs$sv$, $sv$Synchronisation: Mutexes & Semaphores$sv$, $sv$concept$sv$, $sv$Race conditions, critical sections, mutexes, semaphores, condition variables and monitors.$sv$, array[$sv$Identify race conditions$sv$, $sv$Choose mutex vs. semaphore vs. condition variable$sv$, $sv$Implement producer–consumer$sv$]::text[], 3, $sv$## Why do two increments sometimes add just one?
+
+Two workers read 10, each calculates 11, and both store 11. One completed increment vanishes.
+
+Protect the whole read, change and write sequence, or use a single atomic increment. Protecting only the final write still leaves the stale reads.
+
+## The basics
 
 When several threads share data, their steps interleave unpredictably: the scheduler can pause a thread between any two instructions. **Synchronisation** means coordinating threads so that shared data stays correct and threads wait for each other only when they must.
 
@@ -20847,7 +21327,13 @@ Without synchronisation, compilers and CPUs reorder reads and writes, and other 
 - Mutex = exclusive with ownership; semaphore = counter/signal; condition variable = wait for a predicate in a loop.
 - CAS-based atomics for simple lock-free counters; beware ABA.
 - Prefer high-level primitives (blocking queues, executors) in real code.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 4),
-  ($sv$deadlocks$sv$, $sv$cs$sv$, $sv$Deadlocks$sv$, $sv$concept$sv$, $sv$Coffman conditions, prevention, avoidance (Banker's), detection and recovery; livelock and starvation.$sv$, array[$sv$State the four necessary conditions$sv$, $sv$Prevent deadlocks in real code$sv$, $sv$Distinguish deadlock, livelock and starvation$sv$]::text[], 2, $sv$## The basics
+  ($sv$deadlocks$sv$, $sv$cs$sv$, $sv$Deadlocks$sv$, $sv$concept$sv$, $sv$Coffman conditions, prevention, avoidance (Banker's), detection and recovery; livelock and starvation.$sv$, array[$sv$State the four necessary conditions$sv$, $sv$Prevent deadlocks in real code$sv$, $sv$Distinguish deadlock, livelock and starvation$sv$]::text[], 2, $sv$## Why does a healthy server stop making progress?
+
+One transfer locks account A and waits for B. Another locks B and waits for A. Neither can reach the step that releases its lock.
+
+Require both transfers to lock accounts in the same order. Drawing the waiting cycle makes it easier to see which rule would break it.
+
+## The basics
 
 A **deadlock** is a standstill: two or more threads (or processes, or database transactions) each wait for something another one holds, so none of them can ever continue. Nothing crashes and no error appears; the program just stops making progress.
 
@@ -21098,7 +21584,13 @@ Livelock: threads keep reacting to each other (both back off and retry at the sa
 - Lock ordering is the everyday fix; try-lock with back-off is the fallback.
 - Banker's algorithm keeps the system in a safe state; detection finds cycles in a wait-for graph.
 - Databases detect and abort; your code must retry.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 5),
-  ($sv$concurrency$sv$, $sv$cs$sv$, $sv$Concurrency in Practice$sv$, $sv$concept$sv$, $sv$Thread pools, futures, async I/O, memory visibility, atomics and classic coordination problems.$sv$, array[$sv$Choose threads vs. async I/O$sv$, $sv$Explain visibility and happens-before$sv$, $sv$Solve coordination problems with primitives$sv$]::text[], 4, $sv$## The basics
+  ($sv$concurrency$sv$, $sv$cs$sv$, $sv$Concurrency in Practice$sv$, $sv$concept$sv$, $sv$Thread pools, futures, async I/O, memory visibility, atomics and classic coordination problems.$sv$, array[$sv$Choose threads vs. async I/O$sv$, $sv$Explain visibility and happens-before$sv$, $sv$Solve coordination problems with primitives$sv$]::text[], 4, $sv$## How can a single worker serve two customers?
+
+One customer waits for a file download while another needs a quick answer. Blocking until the download finishes wastes time the worker could use.
+
+Let the first task pause while it waits and resume it when the file arrives. Overlapping work can help even with a single CPU.
+
+## The basics
 
 Programs often need to do many things at once: a web server handles thousands of requests, a mobile app downloads images while staying responsive, a data pipeline processes files on every core. **Concurrent programming** is the set of techniques for structuring that work so it's fast *and* correct.
 
@@ -21331,7 +21823,13 @@ LeetCode concurrency problems: Print in Order, Print FooBar Alternately, Print Z
 - Visibility requires happens-before via synchronisation.
 - Bound concurrency; time out and cancel.
 - Use high-level coordination primitives; avoid blocking the event loop.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65,"coreSolvedPct":60}$sv$::jsonb, $sv${"quizPct":80,"independentCorePct":70,"revisionsPassed":1}$sv$::jsonb, 6),
-  ($sv$network-models$sv$, $sv$cs$sv$, $sv$OSI & TCP/IP Models$sv$, $sv$concept$sv$, $sv$Layers, encapsulation, and where common protocols and devices sit.$sv$, array[$sv$Map protocols to layers$sv$, $sv$Explain encapsulation$sv$, $sv$Use layers to reason about failures$sv$]::text[], 2, $sv$## The basics
+  ($sv$network-models$sv$, $sv$cs$sv$, $sv$OSI & TCP/IP Models$sv$, $sv$concept$sv$, $sv$Layers, encapsulation, and where common protocols and devices sit.$sv$, array[$sv$Map protocols to layers$sv$, $sv$Explain encapsulation$sv$, $sv$Use layers to reason about failures$sv$]::text[], 2, $sv$## Where did the message go wrong?
+
+A chat message can fail because Wi-Fi dropped, a route vanished or the receiving app rejected the text. Each failure looks like a missing message.
+
+Split the journey into layers. Test the local connection, routing, delivery and application response separately to narrow the cause.
+
+## The basics
 
 A **computer network** lets machines exchange data. When your browser loads a web page, the request travels from your laptop over Wi-Fi to a router, across your internet provider and several other networks, to a server in a datacenter, and the response comes back the same way, usually in a fraction of a second.
 
@@ -21513,7 +22011,13 @@ VPCs and subnets, route tables, security groups (stateful firewalls per instance
 - Encapsulation adds a header per layer.
 - Ports identify processes, IPs identify hosts, MACs identify local network cards.
 - Debug layer by layer.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 7),
-  ($sv$tcp-udp$sv$, $sv$cs$sv$, $sv$TCP vs. UDP$sv$, $sv$concept$sv$, $sv$Handshakes, reliability, flow and congestion control, head-of-line blocking, and when UDP wins.$sv$, array[$sv$Explain the three-way handshake and teardown$sv$, $sv$Contrast reliability guarantees$sv$, $sv$Choose TCP or UDP for a use case$sv$]::text[], 2, $sv$## The basics
+  ($sv$tcp-udp$sv$, $sv$cs$sv$, $sv$TCP vs. UDP$sv$, $sv$concept$sv$, $sv$Handshakes, reliability, flow and congestion control, head-of-line blocking, and when UDP wins.$sv$, array[$sv$Explain the three-way handshake and teardown$sv$, $sv$Contrast reliability guarantees$sv$, $sv$Choose TCP or UDP for a use case$sv$]::text[], 2, $sv$## Should a late packet hold up the next one?
+
+A missing byte can corrupt a downloaded file. A missing voice sample during a call may be less disruptive than pausing the whole conversation.
+
+Choose the delivery promise the application needs. TCP provides ordered reliable bytes. UDP lets the application decide how to handle missing or late data.
+
+## The basics
 
 IP (the network layer) delivers packets from one machine to another, **on a best-effort basis**: packets can be lost, duplicated, delayed or arrive out of order, and IP doesn't care which program they're for. The **transport layer** sits on top and gives programs something usable. The two classic transport protocols make very different promises:
 
@@ -21711,7 +22215,13 @@ UDP is just ports and a checksum: no handshake, no ordering, no retransmission, 
 - UDP: minimal, fast, unreliable; reliability (if needed) built above it.
 - QUIC brings TCP-like guarantees over UDP without head-of-line blocking between streams.
 - Reuse connections and always set timeouts.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 8),
-  ($sv$dns$sv$, $sv$cs$sv$, $sv$DNS$sv$, $sv$concept$sv$, $sv$Resolution path, record types, TTLs and caching, and DNS in system design.$sv$, array[$sv$Trace a DNS lookup$sv$, $sv$Know A, AAAA, CNAME, MX, TXT, NS records$sv$, $sv$Reason about TTLs during migrations$sv$]::text[], 1, $sv$## The basics
+  ($sv$dns$sv$, $sv$cs$sv$, $sv$DNS$sv$, $sv$concept$sv$, $sv$Resolution path, record types, TTLs and caching, and DNS in system design.$sv$, array[$sv$Trace a DNS lookup$sv$, $sv$Know A, AAAA, CNAME, MX, TXT, NS records$sv$, $sv$Reason about TTLs during migrations$sv$]::text[], 1, $sv$## How does a browser find a site that moved?
+
+You remember a name, but servers connect using addresses that can change. Updating every visitor’s bookmarks after a move would be impractical.
+
+Look up the address from the name. Saving the answer speeds up later visits, while its expiry controls how long an old address might linger.
+
+## The basics
 
 Computers on the internet find each other by **IP address** (`142.250.183.14`), but people remember **names** (`google.com`). The **Domain Name System (DNS)** is the internet's phone book: it turns names into addresses (and other information).
 
@@ -21900,7 +22410,13 @@ DNSSEC signs records so resolvers can verify them (protecting against cache pois
 - Know A/AAAA/CNAME/MX/TXT/NS.
 - Lower TTLs before migrations; DNS routing is coarse and cached.
 - Protect DNS: registrar locks, DNSSEC where appropriate, no dangling records.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 9),
-  ($sv$http-https$sv$, $sv$cs$sv$, $sv$HTTP, HTTPS & TLS$sv$, $sv$concept$sv$, $sv$HTTP semantics, headers, caching, HTTP/1.1 vs. 2 vs. 3, TLS handshakes and certificates.$sv$, array[$sv$Explain request/response semantics and caching headers$sv$, $sv$Compare HTTP versions$sv$, $sv$Describe what TLS guarantees$sv$]::text[], 3, $sv$## The basics
+  ($sv$http-https$sv$, $sv$cs$sv$, $sv$HTTP, HTTPS & TLS$sv$, $sv$concept$sv$, $sv$HTTP semantics, headers, caching, HTTP/1.1 vs. 2 vs. 3, TLS handshakes and certificates.$sv$, array[$sv$Explain request/response semantics and caching headers$sv$, $sv$Compare HTTP versions$sv$, $sv$Describe what TLS guarantees$sv$]::text[], 3, $sv$## Who else could read a sign-in request?
+
+A browser can send a perfectly valid request across a network you do not control. An observer on the path could read or change unprotected data.
+
+HTTP defines the request and response. TLS authenticates the server and protects those messages in transit, giving us HTTPS.
+
+## The basics
 
 **HTTP** (HyperText Transfer Protocol) is the language web browsers, mobile apps and servers use to talk to each other. It's a simple **request–response** protocol: a client sends a request ("give me this page", "create this order"), and the server sends back exactly one response.
 
@@ -22116,7 +22632,13 @@ Cookies should be `Secure; HttpOnly; SameSite=Lax` (or `Strict`) by default. The
 - Cookies with HttpOnly, Secure and SameSite; CORS is a browser rule.
 - HTTP/2 multiplexes; HTTP/3 uses QUIC.
 - TLS: ECDHE key exchange + certificates + symmetric encryption, with forward secrecy.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 10),
-  ($sv$rest-websockets$sv$, $sv$cs$sv$, $sv$REST, WebSockets & Connection Management$sv$, $sv$concept$sv$, $sv$REST constraints, keep-alive and pooling, long polling vs. SSE vs. WebSockets, timeouts.$sv$, array[$sv$Choose a real-time transport$sv$, $sv$Use connection pooling and keep-alive$sv$, $sv$Set sensible timeouts$sv$]::text[], 2, $sv$## The basics
+  ($sv$rest-websockets$sv$, $sv$cs$sv$, $sv$REST, WebSockets & Connection Management$sv$, $sv$concept$sv$, $sv$REST constraints, keep-alive and pooling, long polling vs. SSE vs. WebSockets, timeouts.$sv$, array[$sv$Choose a real-time transport$sv$, $sv$Use connection pooling and keep-alive$sv$, $sv$Set sensible timeouts$sv$]::text[], 2, $sv$## Why does a live score need constant refreshing?
+
+Checking once a minute makes scores stale. Checking every second creates thousands of empty requests when nothing changes.
+
+A regular request suits a one-time lookup. A persistent connection lets the server send updates as events happen, at the cost of maintaining that connection.
+
+## The basics
 
 Two communication styles cover most of what web and mobile apps do:
 
@@ -22344,7 +22866,13 @@ Stateless requests, resource-oriented URLs, correct methods and status codes, pa
 - Pick polling, SSE or WebSockets by direction and frequency.
 - Real-time systems need routing between servers, heartbeats and resync.
 - Always set timeouts; pool connections; retry carefully.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 11),
-  ($sv$net-troubleshooting$sv$, $sv$cs$sv$, $sv$Network Troubleshooting$sv$, $sv$concept$sv$, $sv$A layered method and the tools: ping, traceroute, dig, curl, netstat/ss, tcpdump.$sv$, array[$sv$Debug connectivity layer by layer$sv$, $sv$Use the right tool for each layer$sv$, $sv$Interpret common errors$sv$]::text[], 2, $sv$## The basics
+  ($sv$net-troubleshooting$sv$, $sv$cs$sv$, $sv$Network Troubleshooting$sv$, $sv$concept$sv$, $sv$A layered method and the tools: ping, traceroute, dig, curl, netstat/ss, tcpdump.$sv$, array[$sv$Debug connectivity layer by layer$sv$, $sv$Use the right tool for each layer$sv$, $sv$Interpret common errors$sv$]::text[], 2, $sv$## Why does one website fail when everything else works?
+
+A browser timeout gives few clues. The name might fail to resolve, a port might be unreachable, or the application might be taking too long.
+
+Test one stage at a time. A successful name lookup narrows the next question to connecting, securing the connection and receiving a response.
+
+## The basics
 
 "The site is down", "the API is slow", "it works on my machine but not in production": network problems arrive as vague symptoms. Troubleshooting means turning the vague symptom into a precise question, then answering it with tools, one layer at a time.
 
@@ -22548,7 +23076,13 @@ Security groups or NACLs, wrong DNS records or stale caches, expired certificate
 - Refused ≠ timed out; 502 ≠ 504.
 - Test from where the problem happens; ask what changed.
 - `curl -v` and timing variables answer most questions quickly.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 12),
-  ($sv$language-fundamentals$sv$, $sv$swe$sv$, $sv$Language Fundamentals & Collections$sv$, $sv$concept$sv$, $sv$Core types, collections and their complexities, equality/hashing, immutability and idioms in C++, Java and Python.$sv$, array[$sv$Know the complexity of standard collection operations$sv$, $sv$Implement equality and hashing correctly$sv$, $sv$Write idiomatic code in your interview language$sv$]::text[], 4, $sv$## The basics
+  ($sv$language-fundamentals$sv$, $sv$swe$sv$, $sv$Language Fundamentals & Collections$sv$, $sv$concept$sv$, $sv$Core types, collections and their complexities, equality/hashing, immutability and idioms in C++, Java and Python.$sv$, array[$sv$Know the complexity of standard collection operations$sv$, $sv$Implement equality and hashing correctly$sv$, $sv$Write idiomatic code in your interview language$sv$]::text[], 4, $sv$## Why did changing a copy also change the original?
+
+Two variables refer to the same list. Appending through one name changes what the other name sees.
+
+Trace what each variable holds and which objects are shared. That picture explains when an assignment is enough and when you need a separate copy.
+
+## The basics
 
 In coding interviews and in everyday work, your programming language is the tool you think in. Fluency means you don't spend attention on syntax: you know which collection to reach for, how to iterate idiomatically, how values and references behave, and which surprises the language has in store.
 
@@ -22780,7 +23314,13 @@ Java generics are erased at runtime; Python type hints are checked only by tools
 - Implement equality and hashing together.
 - Know whether assignment copies values or references.
 - Learn the top gotchas so they don't cost you an interview.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 1),
-  ($sv$memory-internals$sv$, $sv$swe$sv$, $sv$Memory & Runtime Internals$sv$, $sv$concept$sv$, $sv$Stack vs. heap, references, garbage collection, RAII/smart pointers, leaks and object overhead.$sv$, array[$sv$Explain how your language manages memory$sv$, $sv$Diagnose leaks and excessive allocation$sv$, $sv$Use RAII / try-with-resources / context managers$sv$]::text[], 3, $sv$## The basics
+  ($sv$memory-internals$sv$, $sv$swe$sv$, $sv$Memory & Runtime Internals$sv$, $sv$concept$sv$, $sv$Stack vs. heap, references, garbage collection, RAII/smart pointers, leaks and object overhead.$sv$, array[$sv$Explain how your language manages memory$sv$, $sv$Diagnose leaks and excessive allocation$sv$, $sv$Use RAII / try-with-resources / context managers$sv$]::text[], 3, $sv$## Why does memory keep growing after a request ends?
+
+Each request saves its result in a global list. The request finishes, but the list still points to every result.
+
+Trace what keeps the objects reachable. Giving cached entries a lifetime can release memory that a garbage collector has no reason to reclaim yet.
+
+## The basics
 
 Every value your program creates lives somewhere in memory, and every value must eventually be cleaned up so the memory can be reused. How a language handles this decides a lot about it: how fast it is, which bugs are possible, and how much the programmer has to think about memory.
 
@@ -23023,7 +23563,13 @@ Set the JVM heap relative to the container limit (`-XX:MaxRAMPercentage`), leavi
 - C++: RAII and smart pointers; Java: GC and reachability leaks; Python: refcounting + cycle GC.
 - Allocation pressure and boxing cost real time; stream and use compact structures.
 - Measure memory with profilers before optimising.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 2),
-  ($sv$debugging$sv$, $sv$swe$sv$, $sv$Debugging$sv$, $sv$concept$sv$, $sv$Reproduce, isolate, hypothesise, verify: debuggers, logging, bisecting and rubber-ducking.$sv$, array[$sv$Follow a systematic debugging loop$sv$, $sv$Use a debugger with breakpoints and watches$sv$, $sv$Bisect regressions with git bisect$sv$]::text[], 2, $sv$## The basics
+  ($sv$debugging$sv$, $sv$swe$sv$, $sv$Debugging$sv$, $sv$concept$sv$, $sv$Reproduce, isolate, hypothesise, verify: debuggers, logging, bisecting and rubber-ducking.$sv$, array[$sv$Follow a systematic debugging loop$sv$, $sv$Use a debugger with breakpoints and watches$sv$, $sv$Bisect regressions with git bisect$sv$]::text[], 2, $sv$## Why does checkout fail only on the second attempt?
+
+A fresh run succeeds. Repeating the same action fails. Changing several parts of the code at once may hide the cause.
+
+Reproduce the two calls and compare the state just before each. The first unexpected difference gives you a smaller hypothesis to test.
+
+## The basics
 
 **Debugging** is finding out *why* a program behaves differently from what you expect, and fixing the cause. It's a skill, not luck: experienced engineers debug faster mainly because they follow a disciplined process, not because they guess better.
 
@@ -23238,7 +23784,13 @@ Fix the root cause rather than the symptom, add a test that fails without the fi
 - Read stack traces from the error, then the deepest frame in your code.
 - Bisect inputs and history; use a real debugger; verify assumptions.
 - Fix root causes and lock them in with tests.$sv$, array[$sv$Use a debugger to step through a failing test in your project$sv$, $sv$Find a past regression with git bisect (or practise on a toy repo)$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 3),
-  ($sv$testing$sv$, $sv$swe$sv$, $sv$Unit & Integration Testing$sv$, $sv$concept$sv$, $sv$The test pyramid, good unit tests, fakes vs. mocks, integration tests with real dependencies, and TDD.$sv$, array[$sv$Write fast, deterministic unit tests$sv$, $sv$Choose fakes, stubs or mocks appropriately$sv$, $sv$Write integration tests against real infrastructure$sv$]::text[], 3, $sv$## The basics
+  ($sv$testing$sv$, $sv$swe$sv$, $sv$Unit & Integration Testing$sv$, $sv$concept$sv$, $sv$The test pyramid, good unit tests, fakes vs. mocks, integration tests with real dependencies, and TDD.$sv$, array[$sv$Write fast, deterministic unit tests$sv$, $sv$Choose fakes, stubs or mocks appropriately$sv$, $sv$Write integration tests against real infrastructure$sv$]::text[], 3, $sv$## How do you know a discount applies at exactly 100?
+
+A cart worth 120 passes with either a strict or inclusive comparison. The bug appears only at the threshold.
+
+Try 99, 100 and 101 and write down the expected totals first. These cases make the boundary visible and catch an accidental rule change later.
+
+## The basics
 
 **Automated tests** are code that checks other code. A test runs a piece of your program with known inputs and asserts that the result is what it should be. Run hundreds of them in seconds after every change, and you find out immediately when something breaks, instead of hearing about it from users.
 
@@ -23486,7 +24038,13 @@ Fast feedback (unit suite in seconds), parallel execution, isolated test data (t
 - Test behaviour; prefer fakes; mock only at boundaries.
 - Cover boundaries and error paths; property-based tests find the cases you didn't think of.
 - Coverage is a hint; flakiness is a bug.$sv$, array[$sv$Write unit tests for a pure function including edge cases$sv$, $sv$Write one integration test that uses a real database or HTTP server$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 4),
-  ($sv$git-review$sv$, $sv$swe$sv$, $sv$Git & Code Review$sv$, $sv$concept$sv$, $sv$Branching, rebasing vs. merging, clean history, pull requests and giving/receiving review.$sv$, array[$sv$Use branches, rebase and interactive history cleanup safely$sv$, $sv$Write reviewable PRs$sv$, $sv$Give specific, kind, actionable review comments$sv$]::text[], 2, $sv$## The basics
+  ($sv$git-review$sv$, $sv$swe$sv$, $sv$Git & Code Review$sv$, $sv$concept$sv$, $sv$Branching, rebasing vs. merging, clean history, pull requests and giving/receiving review.$sv$, array[$sv$Use branches, rebase and interactive history cleanup safely$sv$, $sv$Write reviewable PRs$sv$, $sv$Give specific, kind, actionable review comments$sv$]::text[], 2, $sv$## How can a reviewer spot a one-line bug fix?
+
+A change mixes a large rename, formatting and a tiny correction. The important line disappears in the diff.
+
+Separate mechanical edits from behaviour changes. A focused commit gives the reviewer a specific claim to check and a smaller change to undo.
+
+## The basics
 
 **Version control** records every change to a project's files over time, so you can see who changed what and why, go back to any earlier state, and work in parallel with others without overwriting each other's work. **Git** is the version control system almost everyone uses; GitHub, GitLab and Bitbucket host Git repositories and add pull requests, code review and CI.
 
@@ -23746,7 +24304,13 @@ Trunk-based development (short-lived branches, frequent merges, feature flags) s
 - Rebase local work, merge shared history.
 - Small, focused commits and PRs with context.
 - Review for correctness first; be specific and kind.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 5),
-  ($sv$api-implementation$sv$, $sv$swe$sv$, $sv$API Implementation & Error Handling$sv$, $sv$concept$sv$, $sv$Layered services, validation at the boundary, error mapping, idempotency, pagination and security basics in code.$sv$, array[$sv$Structure handlers, services and repositories$sv$, $sv$Validate input and map errors to status codes$sv$, $sv$Implement idempotent endpoints$sv$]::text[], 3, $sv$## The basics
+  ($sv$api-implementation$sv$, $sv$swe$sv$, $sv$API Implementation & Error Handling$sv$, $sv$concept$sv$, $sv$Layered services, validation at the boundary, error mapping, idempotency, pagination and security basics in code.$sv$, array[$sv$Structure handlers, services and repositories$sv$, $sv$Validate input and map errors to status codes$sv$, $sv$Implement idempotent endpoints$sv$]::text[], 3, $sv$## Which failed request should a client retry?
+
+An invalid quantity and a temporarily unavailable database both return a generic error. Retrying the bad input wastes work and hiding a temporary outage loses valid orders.
+
+Validate input at the boundary and give each failure a clear response. Callers can then decide whether to fix the request or wait.
+
+## The basics
 
 Designing an API (deciding its endpoints and shapes) is covered in the HLD track. **Implementing** one is about writing the server code behind those endpoints so that it's correct, secure, maintainable and fast: parsing and validating requests, enforcing permissions, running business logic, talking to the database, and returning consistent responses and errors.
 
@@ -24031,7 +24595,13 @@ Parameterised queries, output encoding, CORS restricted to known origins, CSRF p
 - Validate on the server; map domain errors to consistent responses.
 - Authorize with server-derived identity in every query; make writes idempotent.
 - Parameterised SQL, transactions in the service, request ids everywhere.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 6),
-  ($sv$logging-observability$sv$, $sv$swe$sv$, $sv$Logging & Observability$sv$, $sv$concept$sv$, $sv$Structured logs, log levels, correlation IDs, metrics (RED/USE), tracing and alerting in code.$sv$, array[$sv$Emit structured logs with context$sv$, $sv$Instrument key metrics$sv$, $sv$Propagate trace/correlation IDs$sv$]::text[], 2, $sv$## The basics
+  ($sv$logging-observability$sv$, $sv$swe$sv$, $sv$Logging & Observability$sv$, $sv$concept$sv$, $sv$Structured logs, log levels, correlation IDs, metrics (RED/USE), tracing and alerting in code.$sv$, array[$sv$Emit structured logs with context$sv$, $sv$Instrument key metrics$sv$, $sv$Propagate trace/correlation IDs$sv$]::text[], 2, $sv$## Which request caused a failed payment?
+
+Hundreds of orders pass through three services in one minute. A log saying payment failed gives no way to follow that order.
+
+Carry a request ID through each service. Logs show the events, traces show where time went and metrics show how many customers were affected.
+
+## The basics
 
 Once software runs in production, you can't attach a debugger or watch it run. **Observability** is the ability to understand what a running system is doing, and why, from the data it emits. Good observability lets you answer questions like "why are checkouts failing for users in Germany since 14:05?" without deploying new code to find out.
 
@@ -24261,7 +24831,13 @@ Put trace IDs in logs, attach exemplars (trace IDs) to metric data points, and y
 - RED + USE metrics with latency histograms; keep labels low-cardinality.
 - Traces for cross-service latency; alerts on user-facing symptoms with runbooks.
 - Signals work together: metrics detect, traces locate, logs explain.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 7),
-  ($sv$refactoring$sv$, $sv$swe$sv$, $sv$Refactoring & Code Quality$sv$, $sv$concept$sv$, $sv$Code smells, safe refactoring steps under tests, and keeping quality high with linters and conventions.$sv$, array[$sv$Recognise common code smells$sv$, $sv$Refactor in small, test-backed steps$sv$, $sv$Use static analysis and conventions$sv$]::text[], 2, $sv$## The basics
+  ($sv$refactoring$sv$, $sv$swe$sv$, $sv$Refactoring & Code Quality$sv$, $sv$concept$sv$, $sv$Code smells, safe refactoring steps under tests, and keeping quality high with linters and conventions.$sv$, array[$sv$Recognise common code smells$sv$, $sv$Refactor in small, test-backed steps$sv$, $sv$Use static analysis and conventions$sv$]::text[], 2, $sv$## How do you simplify a risky billing function?
+
+A long calculation mixes rounding, tax and discounts. A tidy rewrite could silently change the final amount by a cent.
+
+Capture the current answers for tricky inputs. Extract one rule at a time and rerun those examples after each change.
+
+## The basics
 
 **Refactoring** means improving the internal structure of code (making it clearer, simpler, easier to change) **without changing what it does**. Users see no difference; developers do.
 
@@ -24523,7 +25099,13 @@ Refactor code you're about to change, code where bugs cluster, and code that's h
 - Learn the smell → refactoring map.
 - Small steps, separate commits, automated tools.
 - Strangle big systems incrementally; manage technical debt deliberately.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 8),
-  ($sv$cicd$sv$, $sv$swe$sv$, $sv$CI/CD$sv$, $sv$concept$sv$, $sv$Pipelines, build/test/deploy stages, environments, deployment strategies, feature flags and rollbacks.$sv$, array[$sv$Design a CI pipeline$sv$, $sv$Compare blue-green, canary and rolling deploys$sv$, $sv$Plan safe rollbacks and migrations$sv$]::text[], 2, $sv$## The basics
+  ($sv$cicd$sv$, $sv$swe$sv$, $sv$CI/CD$sv$, $sv$concept$sv$, $sv$Pipelines, build/test/deploy stages, environments, deployment strategies, feature flags and rollbacks.$sv$, array[$sv$Design a CI pipeline$sv$, $sv$Compare blue-green, canary and rolling deploys$sv$, $sv$Plan safe rollbacks and migrations$sv$]::text[], 2, $sv$## Why does a release work on only one laptop?
+
+A developer’s machine has an extra package and a local configuration file. Manual releases quietly depend on both.
+
+Build from a clean checkout and run the same checks on every change. Deploy the tested build so the release uses what the checks actually covered.
+
+## The basics
 
 Before automation, releasing software meant someone building it on their laptop, running a few tests by hand, copying files to servers and hoping. Releases were rare, big and scary, and broke often.
 
@@ -24754,7 +25336,13 @@ DORA metrics: deployment frequency, lead time for changes, change failure rate a
 - CD: one artifact promoted through environments; canary/blue-green/flags reduce risk.
 - Backward-compatible migrations and practised rollbacks.
 - Small, frequent releases are both faster and safer.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 9),
-  ($sv$profiling$sv$, $sv$swe$sv$, $sv$Performance Profiling$sv$, $sv$concept$sv$, $sv$Measuring before optimising: CPU and memory profilers, flame graphs, benchmarks and load tests.$sv$, array[$sv$Read a flame graph$sv$, $sv$Write a fair micro-benchmark$sv$, $sv$Find allocation hot spots$sv$]::text[], 2, $sv$## The basics
+  ($sv$profiling$sv$, $sv$swe$sv$, $sv$Performance Profiling$sv$, $sv$concept$sv$, $sv$Measuring before optimising: CPU and memory profilers, flame graphs, benchmarks and load tests.$sv$, array[$sv$Read a flame graph$sv$, $sv$Write a fair micro-benchmark$sv$, $sv$Find allocation hot spots$sv$]::text[], 2, $sv$## Which part of a slow request deserves attention?
+
+A request takes two seconds. Formatting takes ten milliseconds and a database call takes 1.8 seconds. Even perfect formatting barely changes the wait.
+
+Measure where the time goes first. Optimize the expensive step and repeat the same measurement to see whether the user gained anything.
+
+## The basics
 
 **Performance work** is making software faster or cheaper: lower latency for users, more throughput per server, less memory, smaller bills. **Profiling** is measuring where a program actually spends its time and memory, so you optimise the part that matters.
 
@@ -24973,7 +25561,13 @@ If a function takes 20% of runtime, making it infinitely fast gives at most a 1.
 - Flame graphs show where CPU goes; traces show where waiting goes.
 - Use proper harnesses for benchmarks and load tests.
 - The big wins are algorithms, queries and avoiding unnecessary work.$sv$, '{}'::text[], $sv${"notes":true,"quizPct":65}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 10),
-  ($sv$project-planning$sv$, $sv$projects$sv$, $sv$Requirements & Architecture Decisions$sv$, $sv$concept$sv$, $sv$Write a one-page spec, choose a stack and data model, and record decisions as ADRs.$sv$, array[$sv$Write a concise product/tech spec$sv$, $sv$Record decisions with context and consequences$sv$, $sv$Scope an MVP ruthlessly$sv$]::text[], 4, $sv$## Why build a project at all
+  ($sv$project-planning$sv$, $sv$projects$sv$, $sv$Requirements & Architecture Decisions$sv$, $sv$concept$sv$, $sv$Write a one-page spec, choose a stack and data model, and record decisions as ADRs.$sv$, array[$sv$Write a concise product/tech spec$sv$, $sv$Record decisions with context and consequences$sv$, $sv$Scope an MVP ruthlessly$sv$]::text[], 4, $sv$## What can you finish in a weekend?
+
+A habit tracker sounds small until you add reminders, accounts and charts. Building every screen first can leave you with nothing usable on Sunday.
+
+Pick one complete journey, such as recording today’s habit and seeing it after a reload. That gives the project a first finish line.
+
+## Why build a project at all
 
 Interviewers ask "tell me about something you built" in almost every loop, and a project you planned, built, deployed and operated yourself gives you answers that tutorials can't: real trade-offs you made, real bugs you chased, real numbers you measured. This track walks through one deliberately ordinary project from plan to postmortem, so the engineering, not the idea, becomes the story.
 
@@ -25162,7 +25756,13 @@ Deployed at a public URL, CI running tests on every push, README with setup and 
 - User stories with acceptance criteria become tests.
 - Data model and API before code; plan vertical slices.
 - ADRs capture the *why* — and become interview material.$sv$, array[$sv$Write a one-page spec: problem, users, MVP features, non-goals$sv$, $sv$List non-functional requirements (latency, availability, data retention, security)$sv$, $sv$Design the data model and core API endpoints$sv$, $sv$Write at least two Architecture Decision Records (e.g., database choice, auth approach)$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 1),
-  ($sv$project-build$sv$, $sv$projects$sv$, $sv$Build: API, Auth, Validation & Tests$sv$, $sv$concept$sv$, $sv$Implement the service with migrations, authentication, authorization, validation, error handling and automated tests.$sv$, array[$sv$Implement a layered API with migrations$sv$, $sv$Add authentication and per-resource authorization$sv$, $sv$Reach meaningful test coverage of business logic$sv$]::text[], 12, $sv$## The basics
+  ($sv$project-build$sv$, $sv$projects$sv$, $sv$Build: API, Auth, Validation & Tests$sv$, $sv$concept$sv$, $sv$Implement the service with migrations, authentication, authorization, validation, error handling and automated tests.$sv$, array[$sv$Implement a layered API with migrations$sv$, $sv$Add authentication and per-resource authorization$sv$, $sv$Reach meaningful test coverage of business logic$sv$]::text[], 12, $sv$## How soon can you discover that your design is wrong?
+
+A polished form can look complete before a single record is saved. Connecting it to the database at the end reveals mismatched fields late.
+
+Build one thin path from input to storage and back to the screen. Add features after that path works for a real example.
+
+## The basics
 
 Building a project well is mostly about **order and discipline**: get the boring foundations working first (repository, tooling, CI, database migrations, auth), then add features as thin, complete, tested slices. Projects fail far more often from a tangle of half-finished parts than from any single hard problem.
 
@@ -25396,7 +25996,13 @@ Emails, image processing and webhooks belong in a job queue with retries and ide
 - Constraints and migrations make the database guard your invariants.
 - Scope every query by the authenticated user, and test it.
 - Keep business logic pure and tested; keep an engineering log.$sv$, array[$sv$Create the schema with versioned migrations and seed data$sv$, $sv$Implement CRUD endpoints with input validation and consistent error responses$sv$, $sv$Add authentication and enforce that users can only access their own resources$sv$, $sv$Write unit tests for business logic and integration tests for at least two endpoints$sv$, $sv$Set up linting/formatting and run tests in CI on every push$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 2),
-  ($sv$project-deploy$sv$, $sv$projects$sv$, $sv$Deploy, Logging & Monitoring$sv$, $sv$concept$sv$, $sv$Containerise or deploy to a platform, manage configuration and secrets, add structured logs, metrics and alerts.$sv$, array[$sv$Deploy reproducibly with environment-based config$sv$, $sv$Add structured logs and request IDs$sv$, $sv$Define an SLO and an alert$sv$]::text[], 6, $sv$## The basics
+  ($sv$project-deploy$sv$, $sv$projects$sv$, $sv$Deploy, Logging & Monitoring$sv$, $sv$concept$sv$, $sv$Containerise or deploy to a platform, manage configuration and secrets, add structured logs, metrics and alerts.$sv$, array[$sv$Deploy reproducibly with environment-based config$sv$, $sv$Add structured logs and request IDs$sv$, $sv$Define an SLO and an alert$sv$]::text[], 6, $sv$## What changes when the app leaves your laptop?
+
+The frontend goes live while the database still lacks a table used by a new page. A successful build gives no sign of the missing table.
+
+List the dependencies of the user journey. Apply compatible schema changes, deploy the app, then open the affected page and verify a real read.
+
+## The basics
 
 Code on your laptop helps nobody. **Deploying** means running your application on servers that the world can reach, reliably, securely, and in a way you can repeat and undo. **Operating** it means knowing whether it's healthy, finding out quickly when it isn't, and recovering.
 
@@ -25596,7 +26202,13 @@ Automated daily backups with point-in-time recovery if available, and a restore 
 - Structured logs with request IDs; RED metrics; one real SLO with a burn-rate alert.
 - Test backups and practise a rollback before you need them.
 - Know your costs and limits.$sv$, array[$sv$Deploy the service to a cloud platform with environment variables for config and secrets$sv$, $sv$Add structured logging with request/correlation IDs$sv$, $sv$Expose health checks and basic metrics (request rate, errors, latency)$sv$, $sv$Define one SLO and configure an alert for it$sv$, $sv$Practise a rollback of a bad deploy$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 3),
-  ($sv$project-docs$sv$, $sv$projects$sv$, $sv$Documentation & Performance$sv$, $sv$concept$sv$, $sv$README, API docs, runbooks, a load test, and one evidence-based performance improvement.$sv$, array[$sv$Write docs a new teammate can follow$sv$, $sv$Load-test a key endpoint$sv$, $sv$Make and measure one optimisation$sv$]::text[], 4, $sv$## The basics
+  ($sv$project-docs$sv$, $sv$projects$sv$, $sv$Documentation & Performance$sv$, $sv$concept$sv$, $sv$README, API docs, runbooks, a load test, and one evidence-based performance improvement.$sv$, array[$sv$Write docs a new teammate can follow$sv$, $sv$Load-test a key endpoint$sv$, $sv$Make and measure one optimisation$sv$]::text[], 4, $sv$## Can a teammate run your project from scratch?
+
+Your app works on your laptop because you remember three setup steps. A teammate only sees a blank page.
+
+Follow the setup from a clean checkout. Record the missing steps, the expected result and one way to diagnose a failed start.
+
+## The basics
 
 Two things turn a working project into a convincing one: **documentation** that lets someone else understand, run and operate it, and **evidence** that you measured and improved it. Both are what reviewers, teammates and interviewers actually look at. A hiring manager may spend two minutes on your repository: the README decides what they take away.
 
@@ -25807,7 +26419,13 @@ Short sentences, concrete numbers, diagrams (Mermaid renders on GitHub), and hon
 - Load-test with realistic data and percentiles, and find the knee.
 - One measured before/after improvement is worth more than ten guesses.
 - Keep docs next to code and update them with the code.$sv$, array[$sv$Write a README covering setup, architecture and decisions$sv$, $sv$Publish API documentation (e.g., OpenAPI)$sv$, $sv$Write a runbook for one likely incident$sv$, $sv$Load-test a key endpoint and record p50/p95/p99 latency$sv$, $sv$Make one performance improvement and record before/after numbers$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 4),
-  ($sv$prod-debugging$sv$, $sv$projects$sv$, $sv$Production Debugging Exercises$sv$, $sv$concept$sv$, $sv$Scenario drills: latency spikes, memory leaks, error bursts after deploys, and data inconsistencies.$sv$, array[$sv$Form and test hypotheses from telemetry$sv$, $sv$Mitigate before root-causing when users are impacted$sv$, $sv$Communicate status during an incident$sv$]::text[], 4, $sv$## The basics
+  ($sv$prod-debugging$sv$, $sv$projects$sv$, $sv$Production Debugging Exercises$sv$, $sv$concept$sv$, $sv$Scenario drills: latency spikes, memory leaks, error bursts after deploys, and data inconsistencies.$sv$, array[$sv$Form and test hypotheses from telemetry$sv$, $sv$Mitigate before root-causing when users are impacted$sv$, $sv$Communicate status during an incident$sv$]::text[], 4, $sv$## Why are users seeing errors you cannot reproduce?
+
+A page fails in production and works locally. The two systems may have different settings, data or database versions.
+
+Start with one failed request and its timestamp. Compare the release and its dependencies with a working request before changing production.
+
+## The basics
 
 Debugging in production is different from debugging on your laptop. You can't pause the program, you often can't reproduce the problem on demand, real users are affected while you investigate, and the evidence is whatever the system already recorded: logs, metrics, traces, database state.
 
@@ -25993,7 +26611,13 @@ Capture evidence (logs, dumps, graphs) before it expires, write the timeline whi
 - Segment the problem; follow one request end to end.
 - Ask what changed, who is affected, and since when.
 - Each scenario should end with a guardrail, not just a fix.$sv$, array[$sv$Work through the four scenarios in the notes and write your investigation steps for each$sv$, $sv$Inject a fault into your own project (slow query, exception) and find it using only logs/metrics$sv$, $sv$Practise a 'mitigate first' decision: roll back or feature-flag off, then investigate$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 5),
-  ($sv$incident-analysis$sv$, $sv$projects$sv$, $sv$Incident Analysis & Root-Cause Investigation$sv$, $sv$concept$sv$, $sv$Timelines, contributing factors, five whys, blameless postmortems and follow-up actions that stick.$sv$, array[$sv$Build an incident timeline$sv$, $sv$Find contributing factors beyond the trigger$sv$, $sv$Write actionable, owned follow-ups$sv$]::text[], 3, $sv$## The basics
+  ($sv$incident-analysis$sv$, $sv$projects$sv$, $sv$Incident Analysis & Root-Cause Investigation$sv$, $sv$concept$sv$, $sv$Timelines, contributing factors, five whys, blameless postmortems and follow-up actions that stick.$sv$, array[$sv$Build an incident timeline$sv$, $sv$Find contributing factors beyond the trigger$sv$, $sv$Write actionable, owned follow-ups$sv$]::text[], 3, $sv$## Why did the same outage happen twice?
+
+Restarting a worker clears a backlog, but the next traffic spike fills it again. The restart restored service without explaining the buildup.
+
+Reconstruct the timeline from the first warning to recovery. Identify what allowed the backlog to grow and which signal could have warned you sooner.
+
+## The basics
 
 After an incident is resolved, the team writes a **postmortem** (also called an incident review or retrospective): a document describing what happened, its impact, why it happened, and what will change so it doesn't happen again the same way.
 
@@ -26189,7 +26813,13 @@ Blameless doesn't mean accountability-free; it means people describe what happen
 - Timeline → impact → root cause → contributing factors → actions.
 - Look at prevention, detection, diagnosis, mitigation and blast radius.
 - Actions must be owned, verifiable, and prefer eliminating hazards over documenting them.$sv$, array[$sv$Write a blameless postmortem for one of the debugging scenarios (timeline, impact, root cause, contributing factors)$sv$, $sv$Apply 'five whys' and identify at least one systemic contributing factor$sv$, $sv$List three follow-up actions with owners and a verification plan$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 6),
-  ($sv$coding-rounds$sv$, $sv$interview$sv$, $sv$Timed Coding Rounds$sv$, $sv$concept$sv$, $sv$A repeatable 45-minute approach: clarify, examples, brute force, optimise, code, test, analyse.$sv$, array[$sv$Follow a consistent problem-solving script$sv$, $sv$Communicate while coding$sv$, $sv$Test your own code before the interviewer does$sv$]::text[], 4, $sv$## The basics
+  ($sv$coding-rounds$sv$, $sv$interview$sv$, $sv$Timed Coding Rounds$sv$, $sv$concept$sv$, $sv$A repeatable 45-minute approach: clarify, examples, brute force, optimise, code, test, analyse.$sv$, array[$sv$Follow a consistent problem-solving script$sv$, $sv$Communicate while coding$sv$, $sv$Test your own code before the interviewer does$sv$]::text[], 4, $sv$## What if your solution passes only the example?
+
+A pair-sum example uses distinct positive numbers. Your code might reuse one index or fail with duplicates.
+
+Clarify whether positions must differ. Try one 5 and then two 5s for a target of 10. Those tiny tests explain the constraint before you optimize.
+
+## The basics
 
 A **coding round** is usually a 45–60 minute session where you solve one or two algorithm problems while an interviewer watches, either on a shared editor or a whiteboard. It's not an exam graded only on the final answer. Interviewers assess four things, roughly equally:
 
@@ -26384,7 +27014,13 @@ Mix problems across patterns, timed, without looking at solutions for at least 2
 - Use constraints to pick the target complexity; name the pattern and the trade-off.
 - Communicate continuously; take hints gracefully.
 - Test your own code before the interviewer asks.$sv$, array[$sv$Solve three medium problems under a 30-minute timer, talking aloud$sv$, $sv$Record yourself once and note where you went silent or skipped testing$sv$, $sv$Complete one DSA mock interview on the Mock Interview page$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 1),
-  ($sv$dsa-mocks$sv$, $sv$interview$sv$, $sv$DSA Mock Interviews$sv$, $sv$concept$sv$, $sv$How to run mocks with your partner: roles, timing, rubrics and useful feedback.$sv$, array[$sv$Run a realistic mock as interviewer and candidate$sv$, $sv$Score with a consistent rubric$sv$, $sv$Turn feedback into a practice plan$sv$]::text[], 4, $sv$## The basics
+  ($sv$dsa-mocks$sv$, $sv$interview$sv$, $sv$DSA Mock Interviews$sv$, $sv$concept$sv$, $sv$How to run mocks with your partner: roles, timing, rubrics and useful feedback.$sv$, array[$sv$Run a realistic mock as interviewer and candidate$sv$, $sv$Score with a consistent rubric$sv$, $sv$Turn feedback into a practice plan$sv$]::text[], 4, $sv$## Why can a familiar problem still take the whole round?
+
+Recognizing a pattern feels quick. Explaining it, coding it and testing it under a timer can expose a different bottleneck.
+
+Run one full round and record where the minutes go. Use the next practice session to target the stage that stalled.
+
+## The basics
 
 A **mock interview** is a practice interview run under realistic conditions: a timer, a problem you haven't seen, someone watching, talking out loud, and feedback afterwards. It trains the part of interviewing that solving problems alone at your desk doesn't: performing under observation and time pressure.
 
@@ -26553,7 +27189,13 @@ Interviewing a peer shows you what clear communication looks like from the other
 - Interviewers hint minimally (smallest hint first) and score against a fixed rubric with timestamped notes.
 - Three-point, specific feedback, tracked over time.
 - Mocks train the performance; solo practice trains the patterns.$sv$, array[$sv$Complete two DSA mocks as the candidate$sv$, $sv$Act as interviewer once and submit a partner review$sv$, $sv$Write down one improvement from each mock and practise it$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 2),
-  ($sv$sd-mocks$sv$, $sv$interview$sv$, $sv$System Design Mock Interviews$sv$, $sv$concept$sv$, $sv$Running 45-minute design mocks, interviewer prompts, and evaluating depth and trade-offs.$sv$, array[$sv$Drive a full design mock$sv$, $sv$Handle interviewer pushback$sv$, $sv$Evaluate a design against a rubric$sv$]::text[], 4, $sv$## The basics
+  ($sv$sd-mocks$sv$, $sv$interview$sv$, $sv$System Design Mock Interviews$sv$, $sv$concept$sv$, $sv$Running 45-minute design mocks, interviewer prompts, and evaluating depth and trade-offs.$sv$, array[$sv$Drive a full design mock$sv$, $sv$Handle interviewer pushback$sv$, $sv$Evaluate a design against a rubric$sv$]::text[], 4, $sv$## Why did the interview end before you discussed failures?
+
+You spent twenty minutes choosing a database before learning that the service must survive a regional outage.
+
+Set a short time budget for requirements, a first design and one deep dive. Leave time to walk through a failure and explain the tradeoff.
+
+## The basics
 
 A **system design interview** asks you to design a large system ("design a URL shortener", "design a chat app") in about 45 minutes, talking through requirements, components, data and trade-offs with the interviewer. There's no single correct answer; you're assessed on how you **structure** an open-ended problem, the **depth** of your knowledge, and the **judgement** behind your choices.
 
@@ -26714,7 +27356,13 @@ After each mock, read how a real company solved a similar problem (engineering b
 - Score on six criteria; trade-offs and depth matter most at SDE-2.
 - Handle pushback by comparing on criteria, then deciding.
 - Redo the weak section within a day.$sv$, array[$sv$Complete two system design mocks on the Mock Interview page$sv$, $sv$Review one of your partner's design mocks$sv$, $sv$Redo the weakest part of a mock (e.g., estimation or a deep dive) on paper$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 3),
-  ($sv$machine-coding$sv$, $sv$interview$sv$, $sv$Machine-Coding Rounds$sv$, $sv$concept$sv$, $sv$Delivering working, extensible code in 60–90 minutes: scoping, structure, time-boxing and demoing.$sv$, array[$sv$Scope to a demoable core quickly$sv$, $sv$Structure code for extensibility$sv$, $sv$Demo and explain extension points$sv$]::text[], 4, $sv$## The basics
+  ($sv$machine-coding$sv$, $sv$interview$sv$, $sv$Machine-Coding Rounds$sv$, $sv$concept$sv$, $sv$Delivering working, extensible code in 60–90 minutes: scoping, structure, time-boxing and demoing.$sv$, array[$sv$Scope to a demoable core quickly$sv$, $sv$Structure code for extensibility$sv$, $sv$Demo and explain extension points$sv$]::text[], 4, $sv$## What can you demonstrate when the timer rings?
+
+A parking app with a detailed class diagram but no working entry or exit leaves the main behaviour untested.
+
+Implement one vehicle entering, paying and leaving. Use that path to decide which boundaries matter before adding more vehicle types.
+
+## The basics
 
 A **machine-coding round** asks you to build a small but complete program in 60–120 minutes: a parking lot system, a Splitwise clone, a snake-and-ladder game, an in-memory key-value store, a cab-booking backend. Unlike a DSA round, the hard part isn't the algorithm. It's producing **working, well-structured, extensible code** under time pressure, often followed by the interviewer asking you to add a feature live.
 
@@ -26977,7 +27625,13 @@ Parking lot, Splitwise, snake and ladder, tic-tac-toe, chess move validation, el
 - Clean layering, strategies at axes of change, in-memory repositories behind interfaces.
 - Inject randomness and time so behaviour is testable and demoable.
 - Always finish with a running demo and an extension story.$sv$, array[$sv$Complete two LLD exercises from Track C within 90 minutes each$sv$, $sv$Complete one LLD mock interview on the Mock Interview page$sv$, $sv$Prepare a reusable project skeleton (models, services, tests) in your language$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 4),
-  ($sv$project-deep-dive$sv$, $sv$interview$sv$, $sv$Project Deep Dives$sv$, $sv$concept$sv$, $sv$Presenting a project: context, your role, architecture, hard problems, trade-offs, results and lessons.$sv$, array[$sv$Tell a project story in 5 minutes and go deep for 20$sv$, $sv$Quantify impact honestly$sv$, $sv$Handle 'what would you change?'$sv$]::text[], 3, $sv$## The basics
+  ($sv$project-deep-dive$sv$, $sv$interview$sv$, $sv$Project Deep Dives$sv$, $sv$concept$sv$, $sv$Presenting a project: context, your role, architecture, hard problems, trade-offs, results and lessons.$sv$, array[$sv$Tell a project story in 5 minutes and go deep for 20$sv$, $sv$Quantify impact honestly$sv$, $sv$Handle 'what would you change?'$sv$]::text[], 3, $sv$## What will the interviewer ask after the demo?
+
+A demo shows what the product does. It rarely shows why you chose a design or what went wrong at scale.
+
+Choose one request, trace it through the system and point out the hardest decision. Bring an example of a rejected alternative and the evidence behind your choice.
+
+## The basics
 
 In a **project deep dive**, the interviewer picks something you've built (from your resume, or asks you to choose) and spends 20–45 minutes digging into it: what it does, how it's built, why you made the choices you made, what went wrong, and what you'd change. Some companies run it as a dedicated round; in others it's the first part of a hiring-manager or system design conversation.
 
@@ -27139,7 +27793,13 @@ Use "I" for what you did and "we" for the team. If you don't know a detail of a 
 - Prepare answers to the standard follow-ups; answer "why" with constraints, options and costs.
 - Quantify with honest baselines; show ownership.
 - When you don't know, say so and reason out loud.$sv$, array[$sv$Write a one-page brief for your strongest project (problem, role, architecture, impact)$sv$, $sv$Draw its architecture from memory in under 5 minutes$sv$, $sv$Prepare answers for: hardest bug, biggest trade-off, what you'd change, how it failed$sv$, $sv$Present it to your partner and ask them to probe for 20 minutes$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 5),
-  ($sv$resume$sv$, $sv$interview$sv$, $sv$Resume Preparation$sv$, $sv$concept$sv$, $sv$A one-page SDE-2 resume: impact bullets, ownership, scope, and tailoring per role.$sv$, array[$sv$Write impact-first bullets$sv$, $sv$Show scope and ownership appropriate to SDE-2$sv$, $sv$Tailor to a job description$sv$]::text[], 2, $sv$## The basics
+  ($sv$resume$sv$, $sv$interview$sv$, $sv$Resume Preparation$sv$, $sv$concept$sv$, $sv$A one-page SDE-2 resume: impact bullets, ownership, scope, and tailoring per role.$sv$, array[$sv$Write impact-first bullets$sv$, $sv$Show scope and ownership appropriate to SDE-2$sv$, $sv$Tailor to a job description$sv$]::text[], 2, $sv$## How can a reviewer tell what you contributed?
+
+A bullet saying worked on search leaves the reader guessing about your role and the result.
+
+Describe the user problem, your specific change and the evidence it helped. If you measured the result, include the original value and the new one.
+
+## The basics
 
 Your **resume** (CV) has one job: get you an interview. It's read in two very different ways:
 
@@ -27310,7 +27970,13 @@ Spelling and grammar, consistent tense (past for previous roles), no first-perso
 - Skimmable for the 30-second scan, defensible for the deep interview.
 - Tailor per role; keep a master copy.
 - Only list what you can defend in depth.$sv$, array[$sv$Rewrite every bullet as action + scope + measurable result$sv$, $sv$Ask your partner to review it and mark anything vague$sv$, $sv$Tailor one version to a specific job description$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 6),
-  ($sv$behavioral-star$sv$, $sv$interview$sv$, $sv$Behavioural Interviews & STAR$sv$, $sv$concept$sv$, $sv$Building a story bank and answering with Situation, Task, Action, Result (+ Learnings).$sv$, array[$sv$Prepare 8–10 reusable stories$sv$, $sv$Answer in STAR within two minutes$sv$, $sv$Map stories to common competencies$sv$]::text[], 4, $sv$## The basics
+  ($sv$behavioral-star$sv$, $sv$interview$sv$, $sv$Behavioural Interviews & STAR$sv$, $sv$concept$sv$, $sv$Building a story bank and answering with Situation, Task, Action, Result (+ Learnings).$sv$, array[$sv$Prepare 8–10 reusable stories$sv$, $sv$Answer in STAR within two minutes$sv$, $sv$Map stories to common competencies$sv$]::text[], 4, $sv$## Why does a good teamwork story sound vague?
+
+Saying the team fixed a late release leaves out what you did and why it mattered.
+
+Give enough context to explain the deadline, name your responsibility, walk through one decision and finish with the outcome. That sequence gives the interviewer something concrete to ask about.
+
+## The basics
 
 **Behavioural interviews** ask about your past behaviour to predict your future behaviour: "Tell me about a time you disagreed with a colleague", "Describe a project that failed", "When did you take ownership of something outside your role?". The assumption is simple: how you actually handled real situations is better evidence than what you say you'd do in hypothetical ones.
 
@@ -27480,7 +28146,13 @@ Two to three minutes per answer, practise aloud, avoid blaming others, and end w
 - 8–10 reusable stories mapped to competencies, each surviving three "why?"s.
 - Own failures honestly, and end with systemic changes.
 - Quantify results; ask thoughtful questions back.$sv$, array[$sv$Write eight STAR stories (conflict, failure, leadership, ambiguity, deadline, mentoring, disagreement with a manager, proudest work)$sv$, $sv$Practise each aloud under two minutes$sv$, $sv$Complete one behavioural mock on the Mock Interview page$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 7),
-  ($sv$tradeoffs-communication$sv$, $sv$interview$sv$, $sv$Explaining Trade-offs & Communication$sv$, $sv$concept$sv$, $sv$Structuring technical explanations, comparing options, and adapting to the listener.$sv$, array[$sv$Compare options with explicit criteria$sv$, $sv$Explain a concept at two levels of depth$sv$, $sv$Signal structure while talking$sv$]::text[], 2, $sv$## The basics
+  ($sv$tradeoffs-communication$sv$, $sv$interview$sv$, $sv$Explaining Trade-offs & Communication$sv$, $sv$concept$sv$, $sv$Structuring technical explanations, comparing options, and adapting to the listener.$sv$, array[$sv$Compare options with explicit criteria$sv$, $sv$Explain a concept at two levels of depth$sv$, $sv$Signal structure while talking$sv$]::text[], 2, $sv$## Is a cache worth adding?
+
+A cache can make a product page fast but show an old stock count. Two engineers can disagree because each cares about a different failure.
+
+Name the requirement first. Compare latency, freshness and complexity under the same workload, then explain when you would change your decision.
+
+## The basics
 
 Almost every engineering decision is a **trade-off**: you gain something and give something up. A cache makes reads faster and data staler; microservices let teams deploy independently and add network failures; a quick manual fix ships today and costs effort every week after. There is rarely a choice with no downside.
 
@@ -27636,7 +28308,13 @@ Say what you know, what you'd assume, and how you'd validate ("I'd load-test thi
 - Name the axis, then the criteria that decide it here.
 - Two depths for every concept; answer first, then explain.
 - Signpost, summarise, listen, and be honest about gaps.$sv$, array[$sv$Explain three trade-offs from your projects using 'options → criteria → choice → cost'$sv$, $sv$Explain one concept (e.g., consistent hashing) to your partner in 2 minutes, then in 10$sv$]::text[], $sv${"notes":true,"quizPct":65,"checklist":true}$sv$::jsonb, $sv${"quizPct":80,"revisionsPassed":1}$sv$::jsonb, 8),
-  ($sv$company-prep$sv$, $sv$interview$sv$, $sv$Company-Specific Preparation$sv$, $sv$concept$sv$, $sv$Researching loops, values (e.g., Amazon Leadership Principles), and building a targeted two-week plan.$sv$, array[$sv$Research a company's interview loop and values$sv$, $sv$Map stories to its values$sv$, $sv$Plan focused final preparation$sv$]::text[], 3, $sv$## The basics
+  ($sv$company-prep$sv$, $sv$interview$sv$, $sv$Company-Specific Preparation$sv$, $sv$concept$sv$, $sv$Researching loops, values (e.g., Amazon Leadership Principles), and building a targeted two-week plan.$sv$, array[$sv$Research a company's interview loop and values$sv$, $sv$Map stories to its values$sv$, $sv$Plan focused final preparation$sv$]::text[], 3, $sv$## What should you study with three evenings left?
+
+You have a broad syllabus and a role that emphasizes backend debugging. Dividing time equally can leave the most relevant skill untested.
+
+Read the role and interview outline, then try one representative task. Spend the remaining sessions on gaps that task exposed.
+
+## The basics
 
 General preparation (patterns, design fundamentals, stories) gets you most of the way. **Company-specific preparation** in the final weeks adjusts it to the loop you're actually facing: which rounds there are, what each emphasises, what the company values, and the practical logistics.
 
@@ -28734,318 +29412,6 @@ insert into public.problems (id, title, platform, url, difficulty, pattern, tags
   ($sv$gfg-subset-sum-problem$sv$, $sv$Subset Sum Problem$sv$, $sv$gfg$sv$, $sv$https://www.geeksforgeeks.org/dsa/subset-sum-problem-dp-25/$sv$, $sv$medium$sv$::public.difficulty, $sv$boolean knapsack$sv$, array[$sv$boolean knapsack$sv$, $sv$dsa$sv$]::text[], 25, $sv$dp[s] |= dp[s − x] iterating s downward; dp[0] = true.$sv$, false),
   ($sv$gfg-cutting-a-rod$sv$, $sv$Cutting a Rod$sv$, $sv$gfg$sv$, $sv$https://www.geeksforgeeks.org/dsa/cutting-a-rod-dp-13/$sv$, $sv$medium$sv$::public.difficulty, $sv$unbounded knapsack$sv$, array[$sv$unbounded knapsack$sv$, $sv$dsa$sv$]::text[], 25, $sv$best[len] = max over first piece i of price[i] + best[len − i].$sv$, false),
   ($sv$gfg-count-ways-to-cover-distance$sv$, $sv$Count Ways to Cover a Distance$sv$, $sv$gfg$sv$, $sv$https://www.geeksforgeeks.org/dsa/count-number-of-ways-to-cover-a-distance/$sv$, $sv$easy$sv$::public.difficulty, $sv$Fibonacci-style DP$sv$, array[$sv$Fibonacci-style DP$sv$, $sv$dsa$sv$]::text[], 15, $sv$ways[n] = ways[n − 1] + ways[n − 2] + ways[n − 3] with steps 1, 2 and 3.$sv$, false),
-  ($sv$dsamaster-equal-partition-array$sv$, $sv$Equal Partition Array$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/equal-partition-array$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-sum-of-array-elements$sv$, $sv$Sum of Array Elements$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/sum-of-array-elements$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-maximum-contiguous-sum$sv$, $sv$Maximum Contiguous Sum$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maximum-contiguous-sum$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-array-reflection-height-maximization$sv$, $sv$Array Reflection Height Maximization$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/array-reflection-height-maximization$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-optimal-stage-index-shifts$sv$, $sv$Optimal Stage Index Shifts$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/optimal-stage-index-shifts$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-alternate-price-variations$sv$, $sv$Alternate Price Variations$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/alternate-price-variations$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-min-length-alternating-subarray$sv$, $sv$Min Length Alternating Subarray$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/min-length-alternating-subarray$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-array-transformation-under-cyclic-shifts$sv$, $sv$Array Transformation Under Cyclic Shifts$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/array-transformation-under-cyclic-shifts$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-cyclic-array-maximization$sv$, $sv$Cyclic Array Maximization$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/cyclic-array-maximization$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-circular-array-subset-sum$sv$, $sv$Circular Array Subset Sum$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/circular-array-subset-sum$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-optimal-single-transaction-gain$sv$, $sv$Optimal Single Transaction Gain$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/optimal-single-transaction-gain$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-minimized-rotation-string$sv$, $sv$Minimized Rotation String$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/minimized-rotation-string$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-consecutive-resource-allocation$sv$, $sv$Consecutive Resource Allocation$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/consecutive-resource-allocation$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-vowel-frequency-analysis$sv$, $sv$Vowel Frequency Analysis$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/vowel-frequency-analysis$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-array-rotation-alignment$sv$, $sv$Array Rotation Alignment$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/array-rotation-alignment$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-maximum-subarray-product$sv$, $sv$Maximum Subarray Product$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maximum-subarray-product$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-reconstruct-alternating-sequence$sv$, $sv$Reconstruct Alternating Sequence$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/reconstruct-alternating-sequence$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-longest-alternating-sequences$sv$, $sv$Longest Alternating Sequences$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/longest-alternating-sequences$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-maximize-price-difference$sv$, $sv$Maximize Price Difference$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maximize-price-difference$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-maximal-stock-return$sv$, $sv$Maximal Stock Return$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maximal-stock-return$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-optimal-product-selection$sv$, $sv$Optimal Product Selection$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/optimal-product-selection$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-cyclic-message-rotation$sv$, $sv$Cyclic Message Rotation$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/cyclic-message-rotation$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-maximum-triplet-oscillation$sv$, $sv$Maximum Triplet Oscillation$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maximum-triplet-oscillation$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-count-decaying-pairs$sv$, $sv$Count Decaying Pairs$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/count-decaying-pairs$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-maximum-absolute-variance$sv$, $sv$Maximum Absolute Variance$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maximum-absolute-variance$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-magnitude-range-extent$sv$, $sv$Magnitude Range Extent$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/magnitude-range-extent$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-optimized-linear-displacement-metric$sv$, $sv$Optimized Linear Displacement Metric$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/optimized-linear-displacement-metric$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-subarray-rotation-checker$sv$, $sv$Subarray Rotation Checker$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/subarray-rotation-checker$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-galactic-trade-imbalance$sv$, $sv$Galactic Trade Imbalance$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/galactic-trade-imbalance$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-maximum-equalendpoint-subarray-sum$sv$, $sv$Maximum Equal-Endpoint Subarray Sum$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maximum-equalendpoint-subarray-sum$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-maximum-position-adjusted-gain$sv$, $sv$Maximum Position-Adjusted Gain$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maximum-position-adjusted-gain$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-maximum-subarray-sum-single-element-doubling$sv$, $sv$Maximum Subarray Sum with Single Element Doubling$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maximum-subarray-sum-single-element-doubling$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-dominant-array-value$sv$, $sv$Dominant Array Value$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/dominant-array-value$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-max-shifted-pair-score$sv$, $sv$Max Shifted Pair Score$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/max-shifted-pair-score$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-extreme-spread-calculation$sv$, $sv$Extreme Spread Calculation$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/extreme-spread-calculation$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-array-amplitude$sv$, $sv$Array Amplitude$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/array-amplitude$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-magnitude-spread-calculation$sv$, $sv$Magnitude Spread Calculation$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/magnitude-spread-calculation$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-range-span-of-an-integer-sequence$sv$, $sv$Range Span of an Integer Sequence$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/range-span-of-an-integer-sequence$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-difference-of-segment-extremes$sv$, $sv$Difference of Segment Extremes$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/difference-of-segment-extremes$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-calculate-array-range$sv$, $sv$Calculate Array Range$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/calculate-array-range$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-parity-indexed-extremes$sv$, $sv$Parity-Indexed Extremes$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/parity-indexed-extremes$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-calculate-span-of-numeric-sequence$sv$, $sv$Calculate Span of Numeric Sequence$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/calculate-span-of-numeric-sequence$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-maxsubarrayamplitude$sv$, $sv$MaxSubarrayAmplitude$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maxsubarrayamplitude$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-sum-elements-greater-than-k$sv$, $sv$Sum Elements Greater Than K$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/sum-elements-greater-than-k$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-phase-alternating-signal-strength$sv$, $sv$Phase-Alternating Signal Strength$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/phase-alternating-signal-strength$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-eco-grid-effective-energy$sv$, $sv$Eco-Grid Effective Energy$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/eco-grid-effective-energy$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-optimal-range-partitioning$sv$, $sv$Optimal Range Partitioning$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/optimal-range-partitioning$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-balanced-cargo-partitioning$sv$, $sv$Balanced Cargo Partitioning$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/balanced-cargo-partitioning$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-maximized-partition-difference$sv$, $sv$Maximized Partition Difference$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maximized-partition-difference$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-array-product-exclusions$sv$, $sv$Array Product Exclusions$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/array-product-exclusions$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-reverse-character-groups$sv$, $sv$Reverse Character Groups$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/reverse-character-groups$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-corrupted-string-recovery$sv$, $sv$Corrupted String Recovery$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/corrupted-string-recovery$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-alternate-ingredient-sequence-length$sv$, $sv$Alternate Ingredient Sequence Length$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/alternate-ingredient-sequence-length$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-consecutive-nucleotide-count$sv$, $sv$Consecutive Nucleotide Count$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/consecutive-nucleotide-count$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-consecutive-author-constraint$sv$, $sv$Consecutive Author Constraint$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/consecutive-author-constraint$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-alternating-signal-sequences$sv$, $sv$Alternating Signal Sequences$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/alternating-signal-sequences$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-alternating-character-substrings$sv$, $sv$Alternating Character Substrings$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/alternating-character-substrings$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-string-code-replacement$sv$, $sv$String Code Replacement$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/string-code-replacement$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-consecutive-character-blocks$sv$, $sv$Consecutive Character Blocks$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/consecutive-character-blocks$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-lexicographical-phrase-reconstructor$sv$, $sv$Lexicographical Phrase Reconstructor$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/lexicographical-phrase-reconstructor$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-consecutive-character-encoder$sv$, $sv$Consecutive Character Encoder$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/consecutive-character-encoder$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-ingredient-quantity-parser$sv$, $sv$Ingredient Quantity Parser$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/ingredient-quantity-parser$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-count-balanced-strings$sv$, $sv$Count Balanced Strings$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/count-balanced-strings$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-vowel-shift-cipher$sv$, $sv$Vowel Shift Cipher$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/vowel-shift-cipher$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-interstellar-message-repair$sv$, $sv$Interstellar Message Repair$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/interstellar-message-repair$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-string-reconstruction-character-counts$sv$, $sv$String Reconstruction from Character Counts$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/string-reconstruction-character-counts$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-detecting-cyclic-substring$sv$, $sv$Detecting Cyclic Substring$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/detecting-cyclic-substring$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-intergalactic-transmission$sv$, $sv$Intergalactic Transmission$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/intergalactic-transmission$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-string-reconfiguration$sv$, $sv$String Reconfiguration$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/string-reconfiguration$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-symmetry-score-string$sv$, $sv$Symmetry Score of a String$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/symmetry-score-string$sv$, $sv$easy$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-shift-hash-characters$sv$, $sv$Shift Hash Characters$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/shift-hash-characters$sv$, $sv$easy$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-vowelrestricted-identical-border-substring$sv$, $sv$Vowel-Restricted Identical Border Substring$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/vowelrestricted-identical-border-substring$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-matching-extremes$sv$, $sv$Matching Extremes$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/matching-extremes$sv$, $sv$easy$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-maximum-weight-kbalanced-substring$sv$, $sv$Maximum Weight K-Balanced Substring$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maximum-weight-kbalanced-substring$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-count-step-down-character-pairs$sv$, $sv$Count Step-Down Character Pairs$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/count-step-down-character-pairs$sv$, $sv$easy$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-perfect-pairable-string$sv$, $sv$Perfect Pairable String$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/perfect-pairable-string$sv$, $sv$easy$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-balanced-gemstone-exhibits$sv$, $sv$Balanced Gemstone Exhibits$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/balanced-gemstone-exhibits$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-balanced-vowel-casing$sv$, $sv$Balanced Vowel Casing$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/balanced-vowel-casing$sv$, $sv$easy$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-data-center-symmetry-correction$sv$, $sv$Data Center Symmetry Correction$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/data-center-symmetry-correction$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-caseinsensitivestringcomparison$sv$, $sv$CaseInsensitiveStringComparison$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/caseinsensitivestringcomparison$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-earliest-messages-by-timestamp$sv$, $sv$Earliest Messages By Timestamp$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/earliest-messages-by-timestamp$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-reverse-encode-string$sv$, $sv$Reverse Encode String$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/reverse-encode-string$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-sequential-synergy$sv$, $sv$Sequential Synergy$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/sequential-synergy$sv$, $sv$hard$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-determine-prolonged-concordance$sv$, $sv$Determine Prolonged Concordance$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/determine-prolonged-concordance$sv$, $sv$easy$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-categorical-array-segmentation$sv$, $sv$Categorical Array Segmentation$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/categorical-array-segmentation$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-minimum-segment-cost$sv$, $sv$Minimum Segment Cost$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/minimum-segment-cost$sv$, $sv$easy$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-identify-prolonged-string-overlap$sv$, $sv$Identify Prolonged String Overlap$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/identify-prolonged-string-overlap$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-character-array-cohesion$sv$, $sv$Character Array Cohesion$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/character-array-cohesion$sv$, $sv$easy$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-character-composition-classifier$sv$, $sv$Character Composition Classifier$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/character-composition-classifier$sv$, $sv$hard$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-string-reversal-check$sv$, $sv$String Reversal Check$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/string-reversal-check$sv$, $sv$easy$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-rearrangement-equivalence-checker$sv$, $sv$Rearrangement Equivalence Checker$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/rearrangement-equivalence-checker$sv$, $sv$easy$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-string-character-matcher$sv$, $sv$String Character Matcher$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/string-character-matcher$sv$, $sv$easy$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-majority-element-validator$sv$, $sv$Majority Element Validator$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/majority-element-validator$sv$, $sv$medium$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-merge-intervals$sv$, $sv$Merge Intervals$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/merge-intervals$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-merge-sort-segments$sv$, $sv$Merge And Sort Segments$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/merge-sort-segments$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-partition-array-weight$sv$, $sv$Partition Array by Weight$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/partition-array-weight$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-weight-category-partition$sv$, $sv$Weight Category Partition$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/weight-category-partition$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-merge-unsorted-temperature-readings$sv$, $sv$Merge Unsorted Temperature Readings$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/merge-unsorted-temperature-readings$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-timestamp-priority-sort$sv$, $sv$Timestamp Priority Sort$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/timestamp-priority-sort$sv$, $sv$medium$sv$::public.difficulty, $sv$sorting$sv$, array[$sv$sorting$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-custom-digit-sorting$sv$, $sv$Custom Digit Sorting$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/custom-digit-sorting$sv$, $sv$hard$sv$::public.difficulty, $sv$sorting$sv$, array[$sv$sorting$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-ordinal-digit-sorting$sv$, $sv$Ordinal Digit Sorting$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/ordinal-digit-sorting$sv$, $sv$hard$sv$::public.difficulty, $sv$sorting$sv$, array[$sv$sorting$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-three-way-array-partitioning$sv$, $sv$Three-Way Array Partitioning$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/three-way-array-partitioning$sv$, $sv$medium$sv$::public.difficulty, $sv$sorting$sv$, array[$sv$sorting$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-digit-frequency-sorting$sv$, $sv$Digit Frequency Sorting$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/digit-frequency-sorting$sv$, $sv$easy$sv$::public.difficulty, $sv$sorting$sv$, array[$sv$sorting$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-root-sum-sort$sv$, $sv$Root Sum Sort$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/root-sum-sort$sv$, $sv$medium$sv$::public.difficulty, $sv$sorting$sv$, array[$sv$sorting$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-minimum-unique-material-identifiers$sv$, $sv$Minimum Unique Material Identifiers$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/minimum-unique-material-identifiers$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-duplicate-coordinate-pairs$sv$, $sv$Duplicate Coordinate Pairs$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/duplicate-coordinate-pairs$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-detect-duplicate-element$sv$, $sv$Detect Duplicate Element$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/detect-duplicate-element$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-distinct-intensity-counts$sv$, $sv$Distinct Intensity Counts$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/distinct-intensity-counts$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-find-missing-indices$sv$, $sv$Find Missing Indices$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/find-missing-indices$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-first-duplicate-node$sv$, $sv$First Duplicate Node$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/first-duplicate-node$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-group-anagrams$sv$, $sv$Group Anagrams$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/group-anagrams$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-generate-anagrammed-ids$sv$, $sv$Generate Anagrammed IDs$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/generate-anagrammed-ids$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-character-frequency-sorting$sv$, $sv$Character Frequency Sorting$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/character-frequency-sorting$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-substring-pattern-frequency$sv$, $sv$Substring Pattern Frequency$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/substring-pattern-frequency$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-first-odd-frequency-character$sv$, $sv$First Odd Frequency Character$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/first-odd-frequency-character$sv$, $sv$easy$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-fascinating-frequency-string$sv$, $sv$Fascinating Frequency String$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/fascinating-frequency-string$sv$, $sv$easy$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-character-frequency-counter$sv$, $sv$Character Frequency Counter$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/character-frequency-counter$sv$, $sv$easy$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-galaxy-signal-decoding$sv$, $sv$Galaxy Signal Decoding$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/galaxy-signal-decoding$sv$, $sv$medium$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-unique-vehicle-intersections$sv$, $sv$Unique Vehicle Intersections$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/unique-vehicle-intersections$sv$, $sv$medium$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-randomized-set-operations$sv$, $sv$Randomized Set Operations$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/randomized-set-operations$sv$, $sv$medium$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-unified-segment-set$sv$, $sv$Unified Segment Set$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/unified-segment-set$sv$, $sv$easy$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-count-distinct-subarray-elements$sv$, $sv$Count Distinct Subarray Elements$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/count-distinct-subarray-elements$sv$, $sv$medium$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-string-cluster-formation$sv$, $sv$String Cluster Formation$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/string-cluster-formation$sv$, $sv$easy$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-distinct-pair-sum-checker$sv$, $sv$Distinct Pair Sum Checker$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/distinct-pair-sum-checker$sv$, $sv$easy$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-single-occurrence-identifier$sv$, $sv$Single Occurrence Identifier$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/single-occurrence-identifier$sv$, $sv$easy$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-longest-consecutive-sequence$sv$, $sv$Longest Consecutive Sequence$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/longest-consecutive-sequence$sv$, $sv$medium$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-detect-duplicate-packages$sv$, $sv$Detect Duplicate Packages$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/detect-duplicate-packages$sv$, $sv$easy$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-majority-element-identifier$sv$, $sv$Majority Element Identifier$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/majority-element-identifier$sv$, $sv$easy$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-symbol-pattern-verification$sv$, $sv$Symbol Pattern Verification$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/symbol-pattern-verification$sv$, $sv$easy$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-anagram-cluster-formation$sv$, $sv$Anagram Cluster Formation$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/anagram-cluster-formation$sv$, $sv$medium$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-isomorphic-string-mapping$sv$, $sv$Isomorphic String Mapping$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/isomorphic-string-mapping$sv$, $sv$easy$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-common-element-frequencies$sv$, $sv$Common Element Frequencies$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/common-element-frequencies$sv$, $sv$easy$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-peak-temperature-indices$sv$, $sv$Peak Temperature Indices$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/peak-temperature-indices$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-find-ascending-order-disruption-point$sv$, $sv$Find Ascending Order Disruption Point$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/find-ascending-order-disruption-point$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-peak-signals-modified-array$sv$, $sv$Peak Signals in Modified Array$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/peak-signals-modified-array$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-peak-index-array$sv$, $sv$Peak Index in Array$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/peak-index-array$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-peak-index-locator$sv$, $sv$Peak Index Locator$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/peak-index-locator$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-local-maxima-indices$sv$, $sv$Local Maxima Indices$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/local-maxima-indices$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-peak-element-rotated-array$sv$, $sv$Peak Element in Rotated Array$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/peak-element-rotated-array$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-identify-local-maxima$sv$, $sv$Identify Local Maxima$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/identify-local-maxima$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-equilibrium-peak-finder$sv$, $sv$Equilibrium Peak Finder$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/equilibrium-peak-finder$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-rotated-sequence-search$sv$, $sv$Rotated Sequence Search$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/rotated-sequence-search$sv$, $sv$hard$sv$::public.difficulty, $sv$recursion$sv$, array[$sv$recursion$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-search-in-rotated-sorted-array$sv$, $sv$Search in Rotated Sorted Array$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/search-in-rotated-sorted-array$sv$, $sv$easy$sv$::public.difficulty, $sv$binary search$sv$, array[$sv$binary search$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-rotated-array-minimal-element$sv$, $sv$Rotated Array Minimal Element$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/rotated-array-minimal-element$sv$, $sv$hard$sv$::public.difficulty, $sv$binary search$sv$, array[$sv$binary search$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-even-odd-sum-equilibrium$sv$, $sv$Even Odd Sum Equilibrium$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/even-odd-sum-equilibrium$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-balanced-subarray-length$sv$, $sv$Balanced Subarray Length$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/balanced-subarray-length$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-longest-subarray-proportional-sum$sv$, $sv$Longest Subarray with Proportional Sum$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/longest-subarray-proportional-sum$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-range-equilibrium-pivot$sv$, $sv$Range Equilibrium Pivot$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/range-equilibrium-pivot$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-equilibrium-balancing-index$sv$, $sv$Equilibrium Balancing Index$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/equilibrium-balancing-index$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-equilibrium-segment-balance$sv$, $sv$Equilibrium Segment Balance$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/equilibrium-segment-balance$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-maximum-length-balanced-parity-subarray$sv$, $sv$Maximum Length Balanced Parity Subarray$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maximum-length-balanced-parity-subarray$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-equilibrium-subarray-split-queries$sv$, $sv$Equilibrium Subarray Split Queries$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/equilibrium-subarray-split-queries$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-sum-all-odd-length-subarrays$sv$, $sv$Sum of All Odd Length Subarrays$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/sum-all-odd-length-subarrays$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-the-balanced-emission-period$sv$, $sv$The Balanced Emission Period$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/the-balanced-emission-period$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-fluctuating-treasury-balance$sv$, $sv$Fluctuating Treasury Balance$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/fluctuating-treasury-balance$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-alternating-equilibrium-subarrays$sv$, $sv$Alternating Equilibrium Subarrays$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/alternating-equilibrium-subarrays$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-count-subarrays-with-bounded-odd-surplus$sv$, $sv$Count Subarrays with Bounded Odd Surplus$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/count-subarrays-with-bounded-odd-surplus$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-count-of-balanced-parity-subarrays$sv$, $sv$Count of Balanced Parity Subarrays$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/count-of-balanced-parity-subarrays$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-subarrays-with-sum-equal-to-even-count$sv$, $sv$Subarrays with Sum Equal to Even Count$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/subarrays-with-sum-equal-to-even-count$sv$, $sv$hard$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-sequential-sum-frequency$sv$, $sv$Sequential Sum Frequency$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/sequential-sum-frequency$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-cumulative-array-sum$sv$, $sv$Cumulative Array Sum$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/cumulative-array-sum$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-find-balance-index$sv$, $sv$Find Balance Index$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/find-balance-index$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-count-divisible-subarrays$sv$, $sv$Count Divisible Subarrays$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/count-divisible-subarrays$sv$, $sv$medium$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-maximum-alternating-profit$sv$, $sv$Maximum Alternating Profit$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maximum-alternating-profit$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-longest-constrained-subsequence$sv$, $sv$Longest Constrained Subsequence$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/longest-constrained-subsequence$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-consecutive-subsequence-validator$sv$, $sv$Consecutive Subsequence Validator$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/consecutive-subsequence-validator$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-longest-distinct-circular-subsequence$sv$, $sv$Longest Distinct Circular Subsequence$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/longest-distinct-circular-subsequence$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-subsequence-sum-threshold$sv$, $sv$Subsequence Sum Threshold$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/subsequence-sum-threshold$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-alternating-subsequence-sum$sv$, $sv$Alternating Subsequence Sum$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/alternating-subsequence-sum$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-maximum-alternate-chest-sum$sv$, $sv$Maximum Alternate Chest Sum$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maximum-alternate-chest-sum$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-subsequence-sum-matches-target$sv$, $sv$Subsequence Sum Matches Target$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/subsequence-sum-matches-target$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-equal-payload-partition$sv$, $sv$Equal Payload Partition$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/equal-payload-partition$sv$, $sv$medium$sv$::public.difficulty, $sv$recursion$sv$, array[$sv$recursion$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-priority-crate-management$sv$, $sv$Priority Crate Management$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/priority-crate-management$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-top-scoring-entities$sv$, $sv$Top Scoring Entities$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/top-scoring-entities$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-realtime-middle-value-estimator$sv$, $sv$Realtime Middle Value Estimator$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/realtime-middle-value-estimator$sv$, $sv$hard$sv$::public.difficulty, $sv$heap$sv$, array[$sv$heap$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-running-median-calculation$sv$, $sv$Running Median Calculation$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/running-median-calculation$sv$, $sv$hard$sv$::public.difficulty, $sv$heap$sv$, array[$sv$heap$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-kth-smallest-absolute-difference$sv$, $sv$Kth Smallest Absolute Difference$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/kth-smallest-absolute-difference$sv$, $sv$hard$sv$::public.difficulty, $sv$heap$sv$, array[$sv$heap$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-subarray-fuel-capacity-matches$sv$, $sv$Subarray Fuel Capacity Matches$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/subarray-fuel-capacity-matches$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-longest-uniform-subarray$sv$, $sv$Longest Uniform Subarray$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/longest-uniform-subarray$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-longest-bounded-subarray-one-exclusion$sv$, $sv$Longest Bounded Subarray with One Exclusion$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/longest-bounded-subarray-one-exclusion$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-range-constrained-subsegment$sv$, $sv$Range Constrained Subsegment$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/range-constrained-subsegment$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-minimum-size-subarray-sum$sv$, $sv$Minimum Size Subarray Sum$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/minimum-size-subarray-sum$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-minimum-conveyor-segment-for-target-shipments$sv$, $sv$Minimum Conveyor Segment for Target Shipments$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/minimum-conveyor-segment-for-target-shipments$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-shortest-conveyor-section-for-target-shipments$sv$, $sv$Shortest Conveyor Section for Target Shipments$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/shortest-conveyor-section-for-target-shipments$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-longest-distinct-character-substring$sv$, $sv$Longest Distinct Character Substring$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/longest-distinct-character-substring$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-longest-substring-k-unique-characters$sv$, $sv$Longest Substring with K Unique Characters$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/longest-substring-k-unique-characters$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-longest-substring-limited-frequency-diversity$sv$, $sv$Longest Substring with Limited Frequency Diversity$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/longest-substring-limited-frequency-diversity$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-shortest-substring-dominant-characters$sv$, $sv$Shortest Substring of Dominant Characters$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/shortest-substring-dominant-characters$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-longest-strictly-increasing-k-block-substring$sv$, $sv$Longest Strictly Increasing K-Block Substring$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/longest-strictly-increasing-k-block-substring$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-count-unique-substrings-length-7$sv$, $sv$Count Unique Seven-Character Substrings$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/count-unique-substrings-length-7$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-longest-homogeneous-segment$sv$, $sv$Longest Homogeneous Segment$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/longest-homogeneous-segment$sv$, $sv$medium$sv$::public.difficulty, $sv$sliding window$sv$, array[$sv$sliding window$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-anagram-index-finder$sv$, $sv$Anagram Index Finder$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/anagram-index-finder$sv$, $sv$medium$sv$::public.difficulty, $sv$sliding window$sv$, array[$sv$sliding window$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-maximum-average-subsequence$sv$, $sv$Maximum Average Subsequence$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maximum-average-subsequence$sv$, $sv$easy$sv$::public.difficulty, $sv$sliding window$sv$, array[$sv$sliding window$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-longest-unique-segment$sv$, $sv$Longest Unique Segment$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/longest-unique-segment$sv$, $sv$medium$sv$::public.difficulty, $sv$sliding window$sv$, array[$sv$sliding window$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-target-sum-pairs$sv$, $sv$Target Sum Pairs$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/target-sum-pairs$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-max-absolute-difference-partition-extremes$sv$, $sv$Max Absolute Difference of Partition Extremes$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/max-absolute-difference-partition-extremes$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-threeway-pivot-partitioning$sv$, $sv$Three-Way Pivot Partitioning$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/threeway-pivot-partitioning$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-minimum-absolute-difference-of-partition-extremes$sv$, $sv$Minimum Absolute Difference of Partition Extremes$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/minimum-absolute-difference-of-partition-extremes$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-move-zeros-end$sv$, $sv$Move Zeros to End$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/move-zeros-end$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-sorted-squares$sv$, $sv$Sorted Squares$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/sorted-squares$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-partition-even-odd$sv$, $sv$Partition Even Odd$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/partition-even-odd$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-evenodd-boundary-pairs$sv$, $sv$Even-Odd Boundary Pairs$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/evenodd-boundary-pairs$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-verify-nickname-subsequence$sv$, $sv$Verify Nickname Subsequence$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/verify-nickname-subsequence$sv$, $sv$easy$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-optimal-weight-partition$sv$, $sv$Optimal Weight Partition$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/optimal-weight-partition$sv$, $sv$medium$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-min-length-bimodal-subsequence$sv$, $sv$Min Length Bimodal Subsequence$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/min-length-bimodal-subsequence$sv$, $sv$medium$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-optimal-array-partition$sv$, $sv$Optimal Array Partition$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/optimal-array-partition$sv$, $sv$medium$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-balanced-partitioning$sv$, $sv$Balanced Partitioning$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/balanced-partitioning$sv$, $sv$medium$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-balanced-subarray-extraction$sv$, $sv$Balanced Subarray Extraction$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/balanced-subarray-extraction$sv$, $sv$medium$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-galactic-cargo-comparison$sv$, $sv$Galactic Cargo Comparison$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/galactic-cargo-comparison$sv$, $sv$medium$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-optimizing-server-latency-pairs$sv$, $sv$Optimizing Server Latency Pairs$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/optimizing-server-latency-pairs$sv$, $sv$medium$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-closest-difference-pair$sv$, $sv$Closest Difference Pair$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/closest-difference-pair$sv$, $sv$medium$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-paritybased-pointer-convergence$sv$, $sv$Parity-Based Pointer Convergence$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/paritybased-pointer-convergence$sv$, $sv$easy$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-finding-symmetric-opposites$sv$, $sv$Finding Symmetric Opposites$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/finding-symmetric-opposites$sv$, $sv$easy$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-midpoint-tracker-on-an-array-path$sv$, $sv$Midpoint Tracker on an Array Path$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/midpoint-tracker-on-an-array-path$sv$, $sv$easy$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-closest-fair-trade-pair$sv$, $sv$Closest Fair Trade Pair$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/closest-fair-trade-pair$sv$, $sv$medium$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-minimum-conveyor-section-for-k-target-shipments$sv$, $sv$Minimum Conveyor Section for K Target Shipments$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/minimum-conveyor-section-for-k-target-shipments$sv$, $sv$hard$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-unique-integer-sequences$sv$, $sv$Unique Integer Sequences$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/unique-integer-sequences$sv$, $sv$medium$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-contiguous-score-range$sv$, $sv$Contiguous Score Range$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/contiguous-score-range$sv$, $sv$medium$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-pairwise-sum-equality$sv$, $sv$Pairwise Sum Equality$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/pairwise-sum-equality$sv$, $sv$easy$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-valid-palindromic-sequence$sv$, $sv$Valid Palindromic Sequence$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/valid-palindromic-sequence$sv$, $sv$easy$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-triple-sum-zero$sv$, $sv$Triple Sum Zero$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/triple-sum-zero$sv$, $sv$medium$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-container-water-volume$sv$, $sv$Container Water Volume$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/container-water-volume$sv$, $sv$hard$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-segmented-array-rearrangement$sv$, $sv$Segmented Array Rearrangement$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/segmented-array-rearrangement$sv$, $sv$medium$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-elevation-water-accumulation$sv$, $sv$Elevation Water Accumulation$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/elevation-water-accumulation$sv$, $sv$hard$sv$::public.difficulty, $sv$recursion$sv$, array[$sv$recursion$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-energy-grid-load-distribution$sv$, $sv$Energy Grid Load Distribution$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/energy-grid-load-distribution$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-data-center-load-balancing$sv$, $sv$Data Center Load Balancing$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/data-center-load-balancing$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-minimum-node-activation-set$sv$, $sv$Minimum Node Activation Set$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/minimum-node-activation-set$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-minimum-directed-hops$sv$, $sv$Minimum Directed Hops$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/minimum-directed-hops$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-tank-water-allocation$sv$, $sv$Tank Water Allocation$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/tank-water-allocation$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-optimizing-space-station-supplies$sv$, $sv$Optimizing Space Station Supplies$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/optimizing-space-station-supplies$sv$, $sv$hard$sv$::public.difficulty, $sv$arrays$sv$, array[$sv$arrays$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-matrix-stream-evaluator-35$sv$, $sv$Matrix Stream Evaluator$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/matrix-stream-evaluator-35$sv$, $sv$hard$sv$::public.difficulty, $sv$greedy$sv$, array[$sv$greedy$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-maximizing-fractional-values$sv$, $sv$Maximizing Fractional Values$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maximizing-fractional-values$sv$, $sv$hard$sv$::public.difficulty, $sv$greedy$sv$, array[$sv$greedy$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-optimizing-rational-selection$sv$, $sv$Optimizing Rational Selection$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/optimizing-rational-selection$sv$, $sv$hard$sv$::public.difficulty, $sv$greedy$sv$, array[$sv$greedy$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-optimized-subset-selection$sv$, $sv$Optimized Subset Selection$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/optimized-subset-selection$sv$, $sv$hard$sv$::public.difficulty, $sv$greedy$sv$, array[$sv$greedy$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-optimal-placement-of-dominant-entities$sv$, $sv$Optimal Placement of Dominant Entities$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/optimal-placement-of-dominant-entities$sv$, $sv$hard$sv$::public.difficulty, $sv$design$sv$, array[$sv$design$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-count-distinct-subsets-under-capacity$sv$, $sv$Count Distinct Subsets Under Capacity$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/count-distinct-subsets-under-capacity$sv$, $sv$medium$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-nearequal-container-packing$sv$, $sv$Near-Equal Container Packing$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/nearequal-container-packing$sv$, $sv$medium$sv$::public.difficulty, $sv$backtracking$sv$, array[$sv$backtracking$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-lexical-grid-explorer$sv$, $sv$Lexical Grid Explorer$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/lexical-grid-explorer$sv$, $sv$hard$sv$::public.difficulty, $sv$backtracking$sv$, array[$sv$backtracking$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-lexical-grid-exploration$sv$, $sv$Lexical Grid Exploration$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/lexical-grid-exploration$sv$, $sv$medium$sv$::public.difficulty, $sv$backtracking$sv$, array[$sv$backtracking$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-count-safe-xor-permutations$sv$, $sv$Count of Safe XOR Permutations$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/count-safe-xor-permutations$sv$, $sv$hard$sv$::public.difficulty, $sv$backtracking$sv$, array[$sv$backtracking$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-combination-sum-restrictions$sv$, $sv$Combination Sum with Restrictions$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/combination-sum-restrictions$sv$, $sv$medium$sv$::public.difficulty, $sv$backtracking$sv$, array[$sv$backtracking$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-valid-grid-paths$sv$, $sv$Valid Grid Paths$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/valid-grid-paths$sv$, $sv$medium$sv$::public.difficulty, $sv$backtracking$sv$, array[$sv$backtracking$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-unique-grid-paths$sv$, $sv$Unique Grid Paths$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/unique-grid-paths$sv$, $sv$medium$sv$::public.difficulty, $sv$backtracking$sv$, array[$sv$backtracking$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-grid-lexicon-verification$sv$, $sv$Grid Lexicon Verification$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/grid-lexicon-verification$sv$, $sv$hard$sv$::public.difficulty, $sv$backtracking$sv$, array[$sv$backtracking$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-symmetric-substring-division$sv$, $sv$Symmetric Substring Division$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/symmetric-substring-division$sv$, $sv$hard$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-minimum-edits-palindromic-substrings$sv$, $sv$Minimum Edits for Palindromic Substrings$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/minimum-edits-palindromic-substrings$sv$, $sv$hard$sv$::public.difficulty, $sv$strings$sv$, array[$sv$strings$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-minimizing-edits-for-palindromic-decomposition$sv$, $sv$Minimizing Edits for Palindromic Decomposition$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/minimizing-edits-for-palindromic-decomposition$sv$, $sv$hard$sv$::public.difficulty, $sv$recursion$sv$, array[$sv$recursion$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-validate-balanced-brackets$sv$, $sv$Validate Balanced Brackets$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/validate-balanced-brackets$sv$, $sv$medium$sv$::public.difficulty, $sv$stack$sv$, array[$sv$stack$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-lifo-fifo-data-structure-management$sv$, $sv$LIFO-FIFO Data Structure Management$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/lifo-fifo-data-structure-management$sv$, $sv$medium$sv$::public.difficulty, $sv$stack$sv$, array[$sv$stack$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-valid-coordinate-pairs$sv$, $sv$Valid Coordinate Pairs$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/valid-coordinate-pairs$sv$, $sv$medium$sv$::public.difficulty, $sv$stack$sv$, array[$sv$stack$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-valid-nested-tags$sv$, $sv$Valid Nested Tags$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/valid-nested-tags$sv$, $sv$medium$sv$::public.difficulty, $sv$stack$sv$, array[$sv$stack$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-valid-crate-stacking$sv$, $sv$Valid Crate Stacking$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/valid-crate-stacking$sv$, $sv$medium$sv$::public.difficulty, $sv$stack$sv$, array[$sv$stack$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-cargo-stack-operations$sv$, $sv$Cargo Stack Operations$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/cargo-stack-operations$sv$, $sv$medium$sv$::public.difficulty, $sv$stack$sv$, array[$sv$stack$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-validate-crate-sequences$sv$, $sv$Validate Crate Sequences$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/validate-crate-sequences$sv$, $sv$medium$sv$::public.difficulty, $sv$stack$sv$, array[$sv$stack$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-validate-nested-signal-pairs$sv$, $sv$Validate Nested Signal Pairs$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/validate-nested-signal-pairs$sv$, $sv$medium$sv$::public.difficulty, $sv$stack$sv$, array[$sv$stack$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-warehouse-inventory-validation$sv$, $sv$Warehouse Inventory Validation$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/warehouse-inventory-validation$sv$, $sv$medium$sv$::public.difficulty, $sv$stack$sv$, array[$sv$stack$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-evaluating-postfix-expressions-using-stack-1394$sv$, $sv$Evaluating Postfix Expressions Using a Stack$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/evaluating-postfix-expressions-using-stack-1394$sv$, $sv$medium$sv$::public.difficulty, $sv$stack$sv$, array[$sv$stack$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-validated-vehicle-exit-sequence$sv$, $sv$Validated Vehicle Exit Sequence$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/validated-vehicle-exit-sequence$sv$, $sv$medium$sv$::public.difficulty, $sv$stack$sv$, array[$sv$stack$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-efficient-minimal-value-retrieval$sv$, $sv$Efficient Minimal Value Retrieval$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/efficient-minimal-value-retrieval$sv$, $sv$hard$sv$::public.difficulty, $sv$stack$sv$, array[$sv$stack$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-dynamic-minimum-keeper$sv$, $sv$Dynamic Minimum Keeper$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/dynamic-minimum-keeper$sv$, $sv$hard$sv$::public.difficulty, $sv$stack$sv$, array[$sv$stack$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-bracket-sequence-validator$sv$, $sv$Bracket Sequence Validator$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/bracket-sequence-validator$sv$, $sv$medium$sv$::public.difficulty, $sv$stack$sv$, array[$sv$stack$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-efficient-minimum-value-tracker$sv$, $sv$Efficient Minimum Value Tracker$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/efficient-minimum-value-tracker$sv$, $sv$hard$sv$::public.difficulty, $sv$design$sv$, array[$sv$design$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-crushing-heavy-boxes$sv$, $sv$Crushing Heavy Boxes$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/crushing-heavy-boxes$sv$, $sv$medium$sv$::public.difficulty, $sv$stack$sv$, array[$sv$stack$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-daily-temperature-variations$sv$, $sv$Daily Temperature Variations$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/daily-temperature-variations$sv$, $sv$medium$sv$::public.difficulty, $sv$stack$sv$, array[$sv$stack$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-consecutive-next-greater-elements$sv$, $sv$Consecutive Next Greater Elements$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/consecutive-next-greater-elements$sv$, $sv$medium$sv$::public.difficulty, $sv$stack$sv$, array[$sv$stack$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-maximum-histogram-area$sv$, $sv$Maximum Histogram Area$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maximum-histogram-area$sv$, $sv$hard$sv$::public.difficulty, $sv$stack$sv$, array[$sv$stack$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-daily-temperature-threshold$sv$, $sv$Daily Temperature Threshold$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/daily-temperature-threshold$sv$, $sv$easy$sv$::public.difficulty, $sv$stack$sv$, array[$sv$stack$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-maximum-values-in-subsequences$sv$, $sv$Maximum Values in Subsequences$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maximum-values-in-subsequences$sv$, $sv$hard$sv$::public.difficulty, $sv$sliding window$sv$, array[$sv$sliding window$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-maximum-subsequence-value$sv$, $sv$Maximum Subsequence Value$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maximum-subsequence-value$sv$, $sv$hard$sv$::public.difficulty, $sv$sliding window$sv$, array[$sv$sliding window$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-consecutive-maximum-values$sv$, $sv$Consecutive Maximum Values$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/consecutive-maximum-values$sv$, $sv$hard$sv$::public.difficulty, $sv$sliding window$sv$, array[$sv$sliding window$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-triple-element-summation$sv$, $sv$Triple Element Summation$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/triple-element-summation$sv$, $sv$hard$sv$::public.difficulty, $sv$queue$sv$, array[$sv$queue$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-sequence-optimization-problem$sv$, $sv$Sequence Optimization Problem$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/sequence-optimization-problem$sv$, $sv$hard$sv$::public.difficulty, $sv$queue$sv$, array[$sv$queue$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-insert-ingredients-in-sorted-order$sv$, $sv$Insert Ingredients in Sorted Order$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/insert-ingredients-in-sorted-order$sv$, $sv$medium$sv$::public.difficulty, $sv$linked list$sv$, array[$sv$linked list$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-merge-two-sorted-linked-lists$sv$, $sv$Merge Two Sorted Linked Lists$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/merge-two-sorted-linked-lists$sv$, $sv$easy$sv$::public.difficulty, $sv$linked list$sv$, array[$sv$linked list$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-total-node-weight-calculation$sv$, $sv$Total Node Weight Calculation$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/total-node-weight-calculation$sv$, $sv$medium$sv$::public.difficulty, $sv$linked list$sv$, array[$sv$linked list$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-partitioned-linked-list-reordering$sv$, $sv$Partitioned Linked List Reordering$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/partitioned-linked-list-reordering$sv$, $sv$medium$sv$::public.difficulty, $sv$linked list$sv$, array[$sv$linked list$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-invertible-node-chain-reversal$sv$, $sv$Invertible Node Chain Reversal$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/invertible-node-chain-reversal$sv$, $sv$hard$sv$::public.difficulty, $sv$linked list$sv$, array[$sv$linked list$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-invert-interspersed-nodes$sv$, $sv$Invert Interspersed Nodes$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/invert-interspersed-nodes$sv$, $sv$hard$sv$::public.difficulty, $sv$linked list$sv$, array[$sv$linked list$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-interleaved-reversal-of-nodes-in-a-sequence$sv$, $sv$Interleaved Reversal of Nodes in a Sequence$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/interleaved-reversal-of-nodes-in-a-sequence$sv$, $sv$hard$sv$::public.difficulty, $sv$linked list$sv$, array[$sv$linked list$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-invert-node-connections$sv$, $sv$Invert Node Connections$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/invert-node-connections$sv$, $sv$easy$sv$::public.difficulty, $sv$math$sv$, array[$sv$math$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-minimal-node-identification-within-cyclic-linked-l$sv$, $sv$Minimal Node Identification within a Cyclic Linked List$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/minimal-node-identification-within-cyclic-linked-l$sv$, $sv$medium$sv$::public.difficulty, $sv$linked list$sv$, array[$sv$linked list$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-terminal-node-detection-circular-singly-linked-lis$sv$, $sv$Terminal Node Detection in Circular Singly Linked Lists$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/terminal-node-detection-circular-singly-linked-lis$sv$, $sv$medium$sv$::public.difficulty, $sv$linked list$sv$, array[$sv$linked list$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-middle-node-value-retrieval$sv$, $sv$Middle Node Value Retrieval$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/middle-node-value-retrieval$sv$, $sv$easy$sv$::public.difficulty, $sv$linked list$sv$, array[$sv$linked list$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-combinatorial-weight-distribution$sv$, $sv$Combinatorial Weight Distribution$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/combinatorial-weight-distribution$sv$, $sv$medium$sv$::public.difficulty, $sv$recursion$sv$, array[$sv$recursion$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-boundary-length-calculator$sv$, $sv$Boundary Length Calculator$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/boundary-length-calculator$sv$, $sv$medium$sv$::public.difficulty, $sv$recursion$sv$, array[$sv$recursion$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-wormhole-route-combinations$sv$, $sv$Wormhole Route Combinations$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/wormhole-route-combinations$sv$, $sv$medium$sv$::public.difficulty, $sv$recursion$sv$, array[$sv$recursion$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-interleaved-recursive-sequences$sv$, $sv$Interleaved Recursive Sequences$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/interleaved-recursive-sequences$sv$, $sv$medium$sv$::public.difficulty, $sv$recursion$sv$, array[$sv$recursion$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-balanced-hyperjump-sequences$sv$, $sv$Balanced Hyperjump Sequences$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/balanced-hyperjump-sequences$sv$, $sv$medium$sv$::public.difficulty, $sv$recursion$sv$, array[$sv$recursion$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-odd-depth-leaf-sum$sv$, $sv$Odd Depth Leaf Sum$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/odd-depth-leaf-sum$sv$, $sv$easy$sv$::public.difficulty, $sv$trees$sv$, array[$sv$trees$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-binary-tree-diameter$sv$, $sv$Binary Tree Diameter$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/binary-tree-diameter$sv$, $sv$medium$sv$::public.difficulty, $sv$trees$sv$, array[$sv$trees$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-binary-tree-common-ancestor-node$sv$, $sv$Binary Tree Common Ancestor Node$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/binary-tree-common-ancestor-node$sv$, $sv$medium$sv$::public.difficulty, $sv$trees$sv$, array[$sv$trees$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-maximum-root-leaf-path-sum$sv$, $sv$Maximum Root Leaf Path Sum$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maximum-root-leaf-path-sum$sv$, $sv$medium$sv$::public.difficulty, $sv$trees$sv$, array[$sv$trees$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-ask-us-return$sv$, $sv$Ask Us To Return$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/ask-us-return$sv$, $sv$medium$sv$::public.difficulty, $sv$trees$sv$, array[$sv$trees$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-optimal-subtree-sum$sv$, $sv$Optimal Subtree Sum$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/optimal-subtree-sum$sv$, $sv$hard$sv$::public.difficulty, $sv$trees$sv$, array[$sv$trees$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-maximize-element-fit-count$sv$, $sv$Maximize Element Fit Count$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maximize-element-fit-count$sv$, $sv$medium$sv$::public.difficulty, $sv$trees$sv$, array[$sv$trees$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-count-single-child-nodes$sv$, $sv$Count Single-Child Nodes$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/count-single-child-nodes$sv$, $sv$easy$sv$::public.difficulty, $sv$trees$sv$, array[$sv$trees$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-graph-connectivity-checker$sv$, $sv$Graph Connectivity Checker$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/graph-connectivity-checker$sv$, $sv$medium$sv$::public.difficulty, $sv$graphs$sv$, array[$sv$graphs$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-graph-depth-first-traversal-order$sv$, $sv$Graph Depth First Traversal Order$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/graph-depth-first-traversal-order$sv$, $sv$medium$sv$::public.difficulty, $sv$graphs$sv$, array[$sv$graphs$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-closed-path-validator$sv$, $sv$Closed Path Validator$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/closed-path-validator$sv$, $sv$hard$sv$::public.difficulty, $sv$graphs$sv$, array[$sv$graphs$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-identify-cyclic-patterns-in-network-structures$sv$, $sv$Identify Cyclic Patterns in Network Structures$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/identify-cyclic-patterns-in-network-structures$sv$, $sv$hard$sv$::public.difficulty, $sv$graphs$sv$, array[$sv$graphs$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-minimum-cycle-basis-enumeration$sv$, $sv$Minimum Cycle Basis Enumeration$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/minimum-cycle-basis-enumeration$sv$, $sv$hard$sv$::public.difficulty, $sv$graphs$sv$, array[$sv$graphs$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-maximum-path-product-in-a-tree$sv$, $sv$Maximum Path Product in a Tree$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maximum-path-product-in-a-tree$sv$, $sv$hard$sv$::public.difficulty, $sv$dynamic programming$sv$, array[$sv$dynamic programming$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-maximum-tree-diameter$sv$, $sv$Maximum Tree Diameter$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maximum-tree-diameter$sv$, $sv$hard$sv$::public.difficulty, $sv$dynamic programming$sv$, array[$sv$dynamic programming$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-minimal-vertex-partitioning$sv$, $sv$Minimal Vertex Partitioning$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/minimal-vertex-partitioning$sv$, $sv$hard$sv$::public.difficulty, $sv$dynamic programming$sv$, array[$sv$dynamic programming$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-maximum-profit-scheduled-deliveries$sv$, $sv$Maximum Profit from Scheduled Deliveries$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maximum-profit-scheduled-deliveries$sv$, $sv$medium$sv$::public.difficulty, $sv$dynamic programming$sv$, array[$sv$dynamic programming$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-frequent-digit-identifier$sv$, $sv$Frequent Digit Identifier$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/frequent-digit-identifier$sv$, $sv$easy$sv$::public.difficulty, $sv$math$sv$, array[$sv$math$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-element-occurrence-counter$sv$, $sv$Element Occurrence Counter$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/element-occurrence-counter$sv$, $sv$easy$sv$::public.difficulty, $sv$math$sv$, array[$sv$math$sv$, $sv$dsa$sv$]::text[], 15, null, false),
-  ($sv$dsamaster-minimum-value-tracker$sv$, $sv$Minimum Value Tracker$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/minimum-value-tracker$sv$, $sv$medium$sv$::public.difficulty, $sv$math$sv$, array[$sv$math$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-maximum-weighted-subset-sum$sv$, $sv$Maximum Weighted Subset Sum$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/maximum-weighted-subset-sum$sv$, $sv$hard$sv$::public.difficulty, $sv$binary search$sv$, array[$sv$binary search$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-optimal-route-calculation$sv$, $sv$Optimal Route Calculation$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/optimal-route-calculation$sv$, $sv$medium$sv$::public.difficulty, $sv$design$sv$, array[$sv$design$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$dsamaster-minimum-nested-depth$sv$, $sv$Minimum Nested Depth$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/minimum-nested-depth$sv$, $sv$hard$sv$::public.difficulty, $sv$trie$sv$, array[$sv$trie$sv$, $sv$dsa$sv$]::text[], 40, null, false),
-  ($sv$dsamaster-minimal-layer-depth$sv$, $sv$Minimal Layer Depth$sv$, $sv$dsamaster$sv$, $sv$https://www.dsamaster.in/questions/minimal-layer-depth$sv$, $sv$hard$sv$::public.difficulty, $sv$trie$sv$, array[$sv$trie$sv$, $sv$dsa$sv$]::text[], 40, null, false),
   ($sv$design-parking-system$sv$, $sv$Design Parking System$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/design-parking-system/$sv$, $sv$easy$sv$::public.difficulty, $sv$class design$sv$, array[$sv$class design$sv$, $sv$lld$sv$]::text[], 15, $sv$Track remaining capacity per car type.$sv$, false),
   ($sv$design-browser-history$sv$, $sv$Design Browser History$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/design-browser-history/$sv$, $sv$medium$sv$::public.difficulty, $sv$class design$sv$, array[$sv$class design$sv$, $sv$lld$sv$]::text[], 20, $sv$A list plus a current index; visiting truncates forward history.$sv$, false),
   ($sv$design-underground-system$sv$, $sv$Design Underground System$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/design-underground-system/$sv$, $sv$medium$sv$::public.difficulty, $sv$class design$sv$, array[$sv$class design$sv$, $sv$lld$sv$]::text[], 25, $sv$Map check-ins by id; aggregate (start, end) → (total, count).$sv$, false),
@@ -29502,8 +29868,435 @@ insert into public.problems (id, title, platform, url, difficulty, pattern, tags
   ($sv$tuf-minimum-number-of-bracket-reversals-to-make-an-expression-balanced$sv$, $sv$Minimum number of bracket reversals to make an expression balanced$sv$, $sv$takeuforward$sv$, $sv$https://takeuforward.org/practice/dsa/minimum-number-of-bracket-reversals-to-make-an-expression-balanced$sv$, $sv$medium$sv$::public.difficulty, $sv$advanced strings$sv$, array[$sv$advanced strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
   ($sv$tuf-z-function$sv$, $sv$Z function$sv$, $sv$takeuforward$sv$, $sv$https://takeuforward.org/practice/dsa/z-function$sv$, $sv$hard$sv$::public.difficulty, $sv$advanced strings$sv$, array[$sv$advanced strings$sv$, $sv$dsa$sv$]::text[], 45, null, false),
   ($sv$tuf-print-all-primes-till-n$sv$, $sv$Print all primes till N$sv$, $sv$takeuforward$sv$, $sv$https://takeuforward.org/practice/dsa/print-all-primes-till-n$sv$, $sv$medium$sv$::public.difficulty, $sv$maths$sv$, array[$sv$maths$sv$, $sv$dsa$sv$]::text[], 25, null, false),
-  ($sv$tuf-prime-factorisation-of-a-number$sv$, $sv$Prime factorisation of a Number$sv$, $sv$takeuforward$sv$, $sv$https://takeuforward.org/practice/dsa/prime-factorisation-of-a-number$sv$, $sv$medium$sv$::public.difficulty, $sv$maths$sv$, array[$sv$maths$sv$, $sv$dsa$sv$]::text[], 25, null, false)
+  ($sv$tuf-prime-factorisation-of-a-number$sv$, $sv$Prime factorisation of a Number$sv$, $sv$takeuforward$sv$, $sv$https://takeuforward.org/practice/dsa/prime-factorisation-of-a-number$sv$, $sv$medium$sv$::public.difficulty, $sv$maths$sv$, array[$sv$maths$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$maximum-ascending-subarray-sum$sv$, $sv$Maximum Ascending Subarray Sum$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/maximum-ascending-subarray-sum/$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$smallest-rotation-with-highest-score$sv$, $sv$Smallest Rotation with Highest Score$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/smallest-rotation-with-highest-score/$sv$, $sv$hard$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 40, null, false),
+  ($sv$wiggle-subsequence$sv$, $sv$Wiggle Subsequence$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/wiggle-subsequence/$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$longest-alternating-subarray$sv$, $sv$Longest Alternating Subarray$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/longest-alternating-subarray/$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$maximum-sum-circular-subarray$sv$, $sv$Maximum Sum Circular Subarray$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/maximum-sum-circular-subarray/$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$orderly-queue$sv$, $sv$Orderly Queue$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/orderly-queue/$sv$, $sv$hard$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 40, null, false),
+  ($sv$array-with-elements-not-equal-to-average-of-neighbors$sv$, $sv$Array With Elements Not Equal to Average of Neighbors$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/array-with-elements-not-equal-to-average-of-neighbors/$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$maximum-difference-between-increasing-elements$sv$, $sv$Maximum Difference Between Increasing Elements$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/maximum-difference-between-increasing-elements/$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$maximum-product-of-three-numbers$sv$, $sv$Maximum Product of Three Numbers$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/maximum-product-of-three-numbers/$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$maximum-value-of-an-ordered-triplet-ii$sv$, $sv$Maximum Value of an Ordered Triplet II$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/maximum-value-of-an-ordered-triplet-ii/$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$maximum-absolute-sum-of-any-subarray$sv$, $sv$Maximum Absolute Sum of Any Subarray$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/maximum-absolute-sum-of-any-subarray/$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$minimum-difference-between-highest-and-lowest-of-k-scores$sv$, $sv$Minimum Difference Between Highest and Lowest of K Scores$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/minimum-difference-between-highest-and-lowest-of-k-scores/$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$maximum-of-absolute-value-expression$sv$, $sv$Maximum of Absolute Value Expression$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/maximum-of-absolute-value-expression/$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$maximum-good-subarray-sum$sv$, $sv$Maximum Good Subarray Sum$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/maximum-good-subarray-sum/$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$best-sightseeing-pair$sv$, $sv$Best Sightseeing Pair$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/best-sightseeing-pair/$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$maximum-subarray-sum-with-one-deletion$sv$, $sv$Maximum Subarray Sum with One Deletion$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/maximum-subarray-sum-with-one-deletion/$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$maximum-product-of-two-elements-in-an-array$sv$, $sv$Maximum Product of Two Elements in an Array$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/maximum-product-of-two-elements-in-an-array/$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$sort-even-and-odd-indices-independently$sv$, $sv$Sort Even and Odd Indices Independently$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/sort-even-and-odd-indices-independently/$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$kids-with-the-greatest-number-of-candies$sv$, $sv$Kids With the Greatest Number of Candies$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/kids-with-the-greatest-number-of-candies/$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$taking-maximum-energy-from-the-mystic-dungeon$sv$, $sv$Taking Maximum Energy From the Mystic Dungeon$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/taking-maximum-energy-from-the-mystic-dungeon/$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$partition-array-such-that-maximum-difference-is-k$sv$, $sv$Partition Array Such That Maximum Difference Is K$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/partition-array-such-that-maximum-difference-is-k/$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$partition-array-into-two-arrays-to-minimize-sum-difference$sv$, $sv$Partition Array Into Two Arrays to Minimize Sum Difference$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/partition-array-into-two-arrays-to-minimize-sum-difference/$sv$, $sv$hard$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 40, null, false),
+  ($sv$reverse-string-ii$sv$, $sv$Reverse String II$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/reverse-string-ii/$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$sorting-the-sentence$sv$, $sv$Sorting the Sentence$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/sorting-the-sentence/$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$longest-even-odd-subarray-with-threshold$sv$, $sv$Longest Even Odd Subarray With Threshold$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/longest-even-odd-subarray-with-threshold/$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$consecutive-characters$sv$, $sv$Consecutive Characters$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/consecutive-characters/$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$delete-characters-to-make-fancy-string$sv$, $sv$Delete Characters to Make Fancy String$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/delete-characters-to-make-fancy-string/$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$minimum-changes-to-make-alternating-binary-string$sv$, $sv$Minimum Changes To Make Alternating Binary String$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/minimum-changes-to-make-alternating-binary-string/$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$alternating-groups-ii$sv$, $sv$Alternating Groups II$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/alternating-groups-ii/$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$replace-all-digits-with-characters$sv$, $sv$Replace All Digits with Characters$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/replace-all-digits-with-characters/$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$number-of-atoms$sv$, $sv$Number of Atoms$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/number-of-atoms/$sv$, $sv$hard$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 40, null, false),
+  ($sv$split-a-string-in-balanced-strings$sv$, $sv$Split a String in Balanced Strings$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/split-a-string-in-balanced-strings/$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$find-words-that-can-be-formed-by-characters$sv$, $sv$Find Words That Can Be Formed by Characters$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/find-words-that-can-be-formed-by-characters/$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$longest-happy-string$sv$, $sv$Longest Happy String$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/longest-happy-string/$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$merge-strings-alternately$sv$, $sv$Merge Strings Alternately$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/merge-strings-alternately/$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$shuffle-string$sv$, $sv$Shuffle String$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/shuffle-string/$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$score-of-a-string$sv$, $sv$Score of a String$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/score-of-a-string/$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$find-the-longest-substring-containing-vowels-in-even-counts$sv$, $sv$Find the Longest Substring Containing Vowels in Even Counts$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/find-the-longest-substring-containing-vowels-in-even-counts/$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$minimum-length-of-string-after-deleting-similar-ends$sv$, $sv$Minimum Length of String After Deleting Similar Ends$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/minimum-length-of-string-after-deleting-similar-ends/$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$number-of-smooth-descent-periods-of-a-stock$sv$, $sv$Number of Smooth Descent Periods of a Stock$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/number-of-smooth-descent-periods-of-a-stock/$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$construct-k-palindrome-strings$sv$, $sv$Construct K Palindrome Strings$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/construct-k-palindrome-strings/$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$optimal-partition-of-string$sv$, $sv$Optimal Partition of String$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/optimal-partition-of-string/$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$sort-vowels-in-a-string$sv$, $sv$Sort Vowels in a String$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/sort-vowels-in-a-string/$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$break-a-palindrome$sv$, $sv$Break a Palindrome$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/break-a-palindrome/$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$to-lower-case$sv$, $sv$To Lower Case$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/to-lower-case/$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$reorder-data-in-log-files$sv$, $sv$Reorder Data in Log Files$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/reorder-data-in-log-files/$sv$, $sv$medium$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$check-if-two-string-arrays-are-equivalent$sv$, $sv$Check If Two String Arrays are Equivalent$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/check-if-two-string-arrays-are-equivalent/$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$divide-an-array-into-subarrays-with-minimum-cost-i$sv$, $sv$Divide an Array Into Subarrays With Minimum Cost I$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/divide-an-array-into-subarrays-with-minimum-cost-i/$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$detect-capital$sv$, $sv$Detect Capital$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/detect-capital/$sv$, $sv$easy$sv$::public.difficulty, $sv$arrays strings$sv$, array[$sv$arrays strings$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$partition-array-according-to-given-pivot$sv$, $sv$Partition Array According to Given Pivot$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/partition-array-according-to-given-pivot/$sv$, $sv$medium$sv$::public.difficulty, $sv$sorting$sv$, array[$sv$sorting$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$sort-array-by-increasing-frequency$sv$, $sv$Sort Array by Increasing Frequency$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/sort-array-by-increasing-frequency/$sv$, $sv$easy$sv$::public.difficulty, $sv$sorting$sv$, array[$sv$sorting$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$sort-the-jumbled-numbers$sv$, $sv$Sort the Jumbled Numbers$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/sort-the-jumbled-numbers/$sv$, $sv$medium$sv$::public.difficulty, $sv$sorting$sv$, array[$sv$sorting$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$max-sum-of-a-pair-with-equal-sum-of-digits$sv$, $sv$Max Sum of a Pair With Equal Sum of Digits$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/max-sum-of-a-pair-with-equal-sum-of-digits/$sv$, $sv$medium$sv$::public.difficulty, $sv$sorting$sv$, array[$sv$sorting$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$least-number-of-unique-integers-after-k-removals$sv$, $sv$Least Number of Unique Integers after K Removals$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/least-number-of-unique-integers-after-k-removals/$sv$, $sv$medium$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$unique-number-of-occurrences$sv$, $sv$Unique Number of Occurrences$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/unique-number-of-occurrences/$sv$, $sv$easy$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$first-letter-to-appear-twice$sv$, $sv$First Letter to Appear Twice$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/first-letter-to-appear-twice/$sv$, $sv$easy$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$repeated-dna-sequences$sv$, $sv$Repeated DNA Sequences$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/repeated-dna-sequences/$sv$, $sv$medium$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$first-unique-character-in-a-string$sv$, $sv$First Unique Character in a String$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/first-unique-character-in-a-string/$sv$, $sv$easy$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$remove-letter-to-equalize-frequency$sv$, $sv$Remove Letter To Equalize Frequency$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/remove-letter-to-equalize-frequency/$sv$, $sv$easy$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$check-if-all-characters-have-equal-number-of-occurrences$sv$, $sv$Check if All Characters Have Equal Number of Occurrences$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/check-if-all-characters-have-equal-number-of-occurrences/$sv$, $sv$easy$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$decode-the-message$sv$, $sv$Decode the Message$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/decode-the-message/$sv$, $sv$easy$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$intersection-of-two-arrays$sv$, $sv$Intersection of Two Arrays$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/intersection-of-two-arrays/$sv$, $sv$easy$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$find-the-difference-of-two-arrays$sv$, $sv$Find the Difference of Two Arrays$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/find-the-difference-of-two-arrays/$sv$, $sv$easy$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$maximum-sum-of-distinct-subarrays-with-length-k$sv$, $sv$Maximum Sum of Distinct Subarrays With Length K$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/maximum-sum-of-distinct-subarrays-with-length-k/$sv$, $sv$medium$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$intersection-of-two-arrays-ii$sv$, $sv$Intersection of Two Arrays II$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/intersection-of-two-arrays-ii/$sv$, $sv$easy$sv$::public.difficulty, $sv$hashing$sv$, array[$sv$hashing$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$find-the-peaks$sv$, $sv$Find the Peaks$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/find-the-peaks/$sv$, $sv$easy$sv$::public.difficulty, $sv$binary search$sv$, array[$sv$binary search$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$peak-index-in-a-mountain-array$sv$, $sv$Peak Index in a Mountain Array$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/peak-index-in-a-mountain-array/$sv$, $sv$medium$sv$::public.difficulty, $sv$binary search$sv$, array[$sv$binary search$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$ways-to-make-a-fair-array$sv$, $sv$Ways to Make a Fair Array$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/ways-to-make-a-fair-array/$sv$, $sv$medium$sv$::public.difficulty, $sv$prefix sums$sv$, array[$sv$prefix sums$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$find-the-middle-index-in-array$sv$, $sv$Find the Middle Index in Array$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/find-the-middle-index-in-array/$sv$, $sv$easy$sv$::public.difficulty, $sv$prefix sums$sv$, array[$sv$prefix sums$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$can-you-eat-your-favorite-candy-on-your-favorite-day$sv$, $sv$Can You Eat Your Favorite Candy on Your Favorite Day?$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/can-you-eat-your-favorite-candy-on-your-favorite-day/$sv$, $sv$medium$sv$::public.difficulty, $sv$prefix sums$sv$, array[$sv$prefix sums$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$longest-increasing-subsequence-ii$sv$, $sv$Longest Increasing Subsequence II$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/longest-increasing-subsequence-ii/$sv$, $sv$hard$sv$::public.difficulty, $sv$dp 1d$sv$, array[$sv$dp 1d$sv$, $sv$dsa$sv$]::text[], 40, null, false),
+  ($sv$longest-continuous-increasing-subsequence$sv$, $sv$Longest Continuous Increasing Subsequence$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/longest-continuous-increasing-subsequence/$sv$, $sv$easy$sv$::public.difficulty, $sv$dp 1d$sv$, array[$sv$dp 1d$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$longest-subsequence-with-limited-sum$sv$, $sv$Longest Subsequence With Limited Sum$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/longest-subsequence-with-limited-sum/$sv$, $sv$easy$sv$::public.difficulty, $sv$dp 1d$sv$, array[$sv$dp 1d$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$replace-the-substring-for-balanced-string$sv$, $sv$Replace the Substring for Balanced String$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/replace-the-substring-for-balanced-string/$sv$, $sv$medium$sv$::public.difficulty, $sv$sliding window$sv$, array[$sv$sliding window$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$substrings-of-size-three-with-distinct-characters$sv$, $sv$Substrings of Size Three with Distinct Characters$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/substrings-of-size-three-with-distinct-characters/$sv$, $sv$easy$sv$::public.difficulty, $sv$sliding window$sv$, array[$sv$sliding window$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$count-number-of-homogenous-substrings$sv$, $sv$Count Number of Homogenous Substrings$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/count-number-of-homogenous-substrings/$sv$, $sv$medium$sv$::public.difficulty, $sv$sliding window$sv$, array[$sv$sliding window$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$array-partition$sv$, $sv$Array Partition$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/array-partition/$sv$, $sv$easy$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$sort-array-by-parity-ii$sv$, $sv$Sort Array By Parity II$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/sort-array-by-parity-ii/$sv$, $sv$easy$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$longest-mountain-in-array$sv$, $sv$Longest Mountain in Array$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/longest-mountain-in-array/$sv$, $sv$medium$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$minimize-maximum-pair-sum-in-array$sv$, $sv$Minimize Maximum Pair Sum in Array$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/minimize-maximum-pair-sum-in-array/$sv$, $sv$medium$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$minimize-the-maximum-difference-of-pairs$sv$, $sv$Minimize the Maximum Difference of Pairs$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/minimize-the-maximum-difference-of-pairs/$sv$, $sv$medium$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$largest-positive-integer-that-exists-with-its-negative$sv$, $sv$Largest Positive Integer That Exists With Its Negative$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/largest-positive-integer-that-exists-with-its-negative/$sv$, $sv$easy$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$left-and-right-sum-differences$sv$, $sv$Left and Right Sum Differences$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/left-and-right-sum-differences/$sv$, $sv$easy$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$fair-candy-swap$sv$, $sv$Fair Candy Swap$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/fair-candy-swap/$sv$, $sv$easy$sv$::public.difficulty, $sv$two pointers$sv$, array[$sv$two pointers$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$two-city-scheduling$sv$, $sv$Two City Scheduling$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/two-city-scheduling/$sv$, $sv$medium$sv$::public.difficulty, $sv$greedy$sv$, array[$sv$greedy$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$score-after-flipping-matrix$sv$, $sv$Score After Flipping Matrix$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/score-after-flipping-matrix/$sv$, $sv$medium$sv$::public.difficulty, $sv$greedy$sv$, array[$sv$greedy$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$maximum-average-pass-ratio$sv$, $sv$Maximum Average Pass Ratio$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/maximum-average-pass-ratio/$sv$, $sv$medium$sv$::public.difficulty, $sv$greedy$sv$, array[$sv$greedy$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$reducing-dishes$sv$, $sv$Reducing Dishes$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/reducing-dishes/$sv$, $sv$hard$sv$::public.difficulty, $sv$greedy$sv$, array[$sv$greedy$sv$, $sv$dsa$sv$]::text[], 40, null, false),
+  ($sv$can-place-flowers$sv$, $sv$Can Place Flowers$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/can-place-flowers/$sv$, $sv$easy$sv$::public.difficulty, $sv$greedy$sv$, array[$sv$greedy$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$number-of-subsequences-that-satisfy-the-given-sum-condition$sv$, $sv$Number of Subsequences That Satisfy the Given Sum Condition$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/number-of-subsequences-that-satisfy-the-given-sum-condition/$sv$, $sv$medium$sv$::public.difficulty, $sv$backtracking$sv$, array[$sv$backtracking$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$beautiful-arrangement$sv$, $sv$Beautiful Arrangement$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/beautiful-arrangement/$sv$, $sv$medium$sv$::public.difficulty, $sv$backtracking$sv$, array[$sv$backtracking$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$unique-paths-iii$sv$, $sv$Unique Paths III$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/unique-paths-iii/$sv$, $sv$hard$sv$::public.difficulty, $sv$backtracking$sv$, array[$sv$backtracking$sv$, $sv$dsa$sv$]::text[], 40, null, false),
+  ($sv$palindrome-partitioning-iii$sv$, $sv$Palindrome Partitioning III$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/palindrome-partitioning-iii/$sv$, $sv$hard$sv$::public.difficulty, $sv$dp 2d$sv$, array[$sv$dp 2d$sv$, $sv$dsa$sv$]::text[], 40, null, false),
+  ($sv$tag-validator$sv$, $sv$Tag Validator$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/tag-validator/$sv$, $sv$hard$sv$::public.difficulty, $sv$stacks queues$sv$, array[$sv$stacks queues$sv$, $sv$dsa$sv$]::text[], 40, null, false),
+  ($sv$validate-stack-sequences$sv$, $sv$Validate Stack Sequences$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/validate-stack-sequences/$sv$, $sv$medium$sv$::public.difficulty, $sv$stacks queues$sv$, array[$sv$stacks queues$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$jump-game-vi$sv$, $sv$Jump Game VI$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/jump-game-vi/$sv$, $sv$medium$sv$::public.difficulty, $sv$monotonic$sv$, array[$sv$monotonic$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$find-the-most-competitive-subsequence$sv$, $sv$Find the Most Competitive Subsequence$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/find-the-most-competitive-subsequence/$sv$, $sv$medium$sv$::public.difficulty, $sv$monotonic$sv$, array[$sv$monotonic$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$insertion-sort-list$sv$, $sv$Insertion Sort List$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/insertion-sort-list/$sv$, $sv$medium$sv$::public.difficulty, $sv$linked lists$sv$, array[$sv$linked lists$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$convert-binary-number-in-a-linked-list-to-integer$sv$, $sv$Convert Binary Number in a Linked List to Integer$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/convert-binary-number-in-a-linked-list-to-integer/$sv$, $sv$easy$sv$::public.difficulty, $sv$linked lists$sv$, array[$sv$linked lists$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$sum-of-left-leaves$sv$, $sv$Sum of Left Leaves$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/sum-of-left-leaves/$sv$, $sv$easy$sv$::public.difficulty, $sv$trees$sv$, array[$sv$trees$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$maximum-product-of-splitted-binary-tree$sv$, $sv$Maximum Product of Splitted Binary Tree$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/maximum-product-of-splitted-binary-tree/$sv$, $sv$medium$sv$::public.difficulty, $sv$trees$sv$, array[$sv$trees$sv$, $sv$dsa$sv$]::text[], 25, null, false),
+  ($sv$minimum-depth-of-binary-tree$sv$, $sv$Minimum Depth of Binary Tree$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/minimum-depth-of-binary-tree/$sv$, $sv$easy$sv$::public.difficulty, $sv$trees$sv$, array[$sv$trees$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$shortest-cycle-in-a-graph$sv$, $sv$Shortest Cycle in a Graph$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/shortest-cycle-in-a-graph/$sv$, $sv$hard$sv$::public.difficulty, $sv$advanced graphs$sv$, array[$sv$advanced graphs$sv$, $sv$dsa$sv$]::text[], 40, null, false),
+  ($sv$maximum-number-of-balls-in-a-box$sv$, $sv$Maximum Number of Balls in a Box$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/maximum-number-of-balls-in-a-box/$sv$, $sv$easy$sv$::public.difficulty, $sv$math$sv$, array[$sv$math$sv$, $sv$dsa$sv$]::text[], 15, null, false),
+  ($sv$short-encoding-of-words$sv$, $sv$Short Encoding of Words$sv$, $sv$leetcode$sv$, $sv$https://leetcode.com/problems/short-encoding-of-words/$sv$, $sv$medium$sv$::public.difficulty, $sv$tries$sv$, array[$sv$tries$sv$, $sv$dsa$sv$]::text[], 25, null, false)
 on conflict (id) do update set title = excluded.title, platform = excluded.platform, url = excluded.url, difficulty = excluded.difficulty, pattern = excluded.pattern, tags = excluded.tags, estimated_minutes = excluded.estimated_minutes, hint = excluded.hint, is_premium = excluded.is_premium;
+
+update public.problems as p set is_premium = true, url = target.url
+from (values
+  ($sv$dsamaster-equal-partition-array$sv$, $sv$partition-equal-subset-sum$sv$),
+  ($sv$dsamaster-sum-of-array-elements$sv$, $sv$running-sum-of-1d-array$sv$),
+  ($sv$dsamaster-maximum-contiguous-sum$sv$, $sv$maximum-subarray$sv$),
+  ($sv$dsamaster-array-reflection-height-maximization$sv$, $sv$maximum-ascending-subarray-sum$sv$),
+  ($sv$dsamaster-optimal-stage-index-shifts$sv$, $sv$smallest-rotation-with-highest-score$sv$),
+  ($sv$dsamaster-alternate-price-variations$sv$, $sv$wiggle-subsequence$sv$),
+  ($sv$dsamaster-min-length-alternating-subarray$sv$, $sv$longest-alternating-subarray$sv$),
+  ($sv$dsamaster-array-transformation-under-cyclic-shifts$sv$, $sv$check-if-array-is-sorted-and-rotated$sv$),
+  ($sv$dsamaster-cyclic-array-maximization$sv$, $sv$maximum-sum-circular-subarray$sv$),
+  ($sv$dsamaster-circular-array-subset-sum$sv$, $sv$house-robber-ii$sv$),
+  ($sv$dsamaster-optimal-single-transaction-gain$sv$, $sv$best-time-to-buy-and-sell-stock$sv$),
+  ($sv$dsamaster-minimized-rotation-string$sv$, $sv$orderly-queue$sv$),
+  ($sv$dsamaster-consecutive-resource-allocation$sv$, $sv$summary-ranges$sv$),
+  ($sv$dsamaster-vowel-frequency-analysis$sv$, $sv$maximum-number-of-vowels-in-a-substring-of-given-length$sv$),
+  ($sv$dsamaster-array-rotation-alignment$sv$, $sv$rotate-string$sv$),
+  ($sv$dsamaster-maximum-subarray-product$sv$, $sv$maximum-product-subarray$sv$),
+  ($sv$dsamaster-reconstruct-alternating-sequence$sv$, $sv$array-with-elements-not-equal-to-average-of-neighbors$sv$),
+  ($sv$dsamaster-longest-alternating-sequences$sv$, $sv$wiggle-subsequence$sv$),
+  ($sv$dsamaster-maximize-price-difference$sv$, $sv$maximum-difference-between-increasing-elements$sv$),
+  ($sv$dsamaster-maximal-stock-return$sv$, $sv$best-time-to-buy-and-sell-stock-ii$sv$),
+  ($sv$dsamaster-optimal-product-selection$sv$, $sv$maximum-product-of-three-numbers$sv$),
+  ($sv$dsamaster-cyclic-message-rotation$sv$, $sv$rotate-string$sv$),
+  ($sv$dsamaster-maximum-triplet-oscillation$sv$, $sv$maximum-value-of-an-ordered-triplet-ii$sv$),
+  ($sv$dsamaster-count-decaying-pairs$sv$, $sv$reverse-pairs$sv$),
+  ($sv$dsamaster-maximum-absolute-variance$sv$, $sv$maximum-absolute-sum-of-any-subarray$sv$),
+  ($sv$dsamaster-magnitude-range-extent$sv$, $sv$minimum-difference-between-highest-and-lowest-of-k-scores$sv$),
+  ($sv$dsamaster-optimized-linear-displacement-metric$sv$, $sv$maximum-of-absolute-value-expression$sv$),
+  ($sv$dsamaster-subarray-rotation-checker$sv$, $sv$check-if-array-is-sorted-and-rotated$sv$),
+  ($sv$dsamaster-galactic-trade-imbalance$sv$, $sv$best-time-to-buy-and-sell-stock$sv$),
+  ($sv$dsamaster-maximum-equalendpoint-subarray-sum$sv$, $sv$maximum-good-subarray-sum$sv$),
+  ($sv$dsamaster-maximum-position-adjusted-gain$sv$, $sv$best-sightseeing-pair$sv$),
+  ($sv$dsamaster-maximum-subarray-sum-single-element-doubling$sv$, $sv$maximum-subarray-sum-with-one-deletion$sv$),
+  ($sv$dsamaster-dominant-array-value$sv$, $sv$majority-element$sv$),
+  ($sv$dsamaster-max-shifted-pair-score$sv$, $sv$maximum-product-of-two-elements-in-an-array$sv$),
+  ($sv$dsamaster-extreme-spread-calculation$sv$, $sv$minimum-difference-between-highest-and-lowest-of-k-scores$sv$),
+  ($sv$dsamaster-array-amplitude$sv$, $sv$longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit$sv$),
+  ($sv$dsamaster-magnitude-spread-calculation$sv$, $sv$minimum-difference-between-highest-and-lowest-of-k-scores$sv$),
+  ($sv$dsamaster-range-span-of-an-integer-sequence$sv$, $sv$longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit$sv$),
+  ($sv$dsamaster-difference-of-segment-extremes$sv$, $sv$longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit$sv$),
+  ($sv$dsamaster-calculate-array-range$sv$, $sv$minimum-difference-between-highest-and-lowest-of-k-scores$sv$),
+  ($sv$dsamaster-parity-indexed-extremes$sv$, $sv$sort-even-and-odd-indices-independently$sv$),
+  ($sv$dsamaster-calculate-span-of-numeric-sequence$sv$, $sv$minimum-difference-between-highest-and-lowest-of-k-scores$sv$),
+  ($sv$dsamaster-maxsubarrayamplitude$sv$, $sv$maximum-absolute-sum-of-any-subarray$sv$),
+  ($sv$dsamaster-sum-elements-greater-than-k$sv$, $sv$kids-with-the-greatest-number-of-candies$sv$),
+  ($sv$dsamaster-phase-alternating-signal-strength$sv$, $sv$maximum-alternating-subsequence-sum$sv$),
+  ($sv$dsamaster-eco-grid-effective-energy$sv$, $sv$taking-maximum-energy-from-the-mystic-dungeon$sv$),
+  ($sv$dsamaster-optimal-range-partitioning$sv$, $sv$partition-array-such-that-maximum-difference-is-k$sv$),
+  ($sv$dsamaster-balanced-cargo-partitioning$sv$, $sv$partition-equal-subset-sum$sv$),
+  ($sv$dsamaster-maximized-partition-difference$sv$, $sv$partition-array-into-two-arrays-to-minimize-sum-difference$sv$),
+  ($sv$dsamaster-array-product-exclusions$sv$, $sv$product-of-array-except-self$sv$),
+  ($sv$dsamaster-reverse-character-groups$sv$, $sv$reverse-string-ii$sv$),
+  ($sv$dsamaster-corrupted-string-recovery$sv$, $sv$sorting-the-sentence$sv$),
+  ($sv$dsamaster-alternate-ingredient-sequence-length$sv$, $sv$longest-even-odd-subarray-with-threshold$sv$),
+  ($sv$dsamaster-consecutive-nucleotide-count$sv$, $sv$consecutive-characters$sv$),
+  ($sv$dsamaster-consecutive-author-constraint$sv$, $sv$delete-characters-to-make-fancy-string$sv$),
+  ($sv$dsamaster-alternating-signal-sequences$sv$, $sv$minimum-changes-to-make-alternating-binary-string$sv$),
+  ($sv$dsamaster-alternating-character-substrings$sv$, $sv$alternating-groups-ii$sv$),
+  ($sv$dsamaster-string-code-replacement$sv$, $sv$replace-all-digits-with-characters$sv$),
+  ($sv$dsamaster-consecutive-character-blocks$sv$, $sv$consecutive-characters$sv$),
+  ($sv$dsamaster-lexicographical-phrase-reconstructor$sv$, $sv$sorting-the-sentence$sv$),
+  ($sv$dsamaster-consecutive-character-encoder$sv$, $sv$string-compression$sv$),
+  ($sv$dsamaster-ingredient-quantity-parser$sv$, $sv$number-of-atoms$sv$),
+  ($sv$dsamaster-count-balanced-strings$sv$, $sv$split-a-string-in-balanced-strings$sv$),
+  ($sv$dsamaster-vowel-shift-cipher$sv$, $sv$reverse-vowels-of-a-string$sv$),
+  ($sv$dsamaster-interstellar-message-repair$sv$, $sv$find-words-that-can-be-formed-by-characters$sv$),
+  ($sv$dsamaster-string-reconstruction-character-counts$sv$, $sv$longest-happy-string$sv$),
+  ($sv$dsamaster-detecting-cyclic-substring$sv$, $sv$rotate-string$sv$),
+  ($sv$dsamaster-intergalactic-transmission$sv$, $sv$merge-strings-alternately$sv$),
+  ($sv$dsamaster-string-reconfiguration$sv$, $sv$shuffle-string$sv$),
+  ($sv$dsamaster-symmetry-score-string$sv$, $sv$score-of-a-string$sv$),
+  ($sv$dsamaster-shift-hash-characters$sv$, $sv$move-zeroes$sv$),
+  ($sv$dsamaster-vowelrestricted-identical-border-substring$sv$, $sv$find-the-longest-substring-containing-vowels-in-even-counts$sv$),
+  ($sv$dsamaster-matching-extremes$sv$, $sv$minimum-length-of-string-after-deleting-similar-ends$sv$),
+  ($sv$dsamaster-maximum-weight-kbalanced-substring$sv$, $sv$longest-repeating-character-replacement$sv$),
+  ($sv$dsamaster-count-step-down-character-pairs$sv$, $sv$number-of-smooth-descent-periods-of-a-stock$sv$),
+  ($sv$dsamaster-perfect-pairable-string$sv$, $sv$construct-k-palindrome-strings$sv$),
+  ($sv$dsamaster-balanced-gemstone-exhibits$sv$, $sv$optimal-partition-of-string$sv$),
+  ($sv$dsamaster-balanced-vowel-casing$sv$, $sv$sort-vowels-in-a-string$sv$),
+  ($sv$dsamaster-data-center-symmetry-correction$sv$, $sv$break-a-palindrome$sv$),
+  ($sv$dsamaster-caseinsensitivestringcomparison$sv$, $sv$to-lower-case$sv$),
+  ($sv$dsamaster-earliest-messages-by-timestamp$sv$, $sv$reorder-data-in-log-files$sv$),
+  ($sv$dsamaster-reverse-encode-string$sv$, $sv$decode-string$sv$),
+  ($sv$dsamaster-sequential-synergy$sv$, $sv$merge-strings-alternately$sv$),
+  ($sv$dsamaster-determine-prolonged-concordance$sv$, $sv$check-if-two-string-arrays-are-equivalent$sv$),
+  ($sv$dsamaster-categorical-array-segmentation$sv$, $sv$sort-colors$sv$),
+  ($sv$dsamaster-minimum-segment-cost$sv$, $sv$divide-an-array-into-subarrays-with-minimum-cost-i$sv$),
+  ($sv$dsamaster-identify-prolonged-string-overlap$sv$, $sv$longest-happy-prefix$sv$),
+  ($sv$dsamaster-character-array-cohesion$sv$, $sv$consecutive-characters$sv$),
+  ($sv$dsamaster-character-composition-classifier$sv$, $sv$detect-capital$sv$),
+  ($sv$dsamaster-string-reversal-check$sv$, $sv$reverse-string$sv$),
+  ($sv$dsamaster-rearrangement-equivalence-checker$sv$, $sv$valid-anagram$sv$),
+  ($sv$dsamaster-string-character-matcher$sv$, $sv$isomorphic-strings$sv$),
+  ($sv$dsamaster-majority-element-validator$sv$, $sv$majority-element$sv$),
+  ($sv$dsamaster-merge-intervals$sv$, $sv$merge-intervals$sv$),
+  ($sv$dsamaster-merge-sort-segments$sv$, $sv$merge-sorted-array$sv$),
+  ($sv$dsamaster-partition-array-weight$sv$, $sv$partition-array-according-to-given-pivot$sv$),
+  ($sv$dsamaster-weight-category-partition$sv$, $sv$sort-array-by-parity$sv$),
+  ($sv$dsamaster-merge-unsorted-temperature-readings$sv$, $sv$sort-an-array$sv$),
+  ($sv$dsamaster-timestamp-priority-sort$sv$, $sv$sort-array-by-increasing-frequency$sv$),
+  ($sv$dsamaster-custom-digit-sorting$sv$, $sv$sort-the-jumbled-numbers$sv$),
+  ($sv$dsamaster-ordinal-digit-sorting$sv$, $sv$sort-the-jumbled-numbers$sv$),
+  ($sv$dsamaster-three-way-array-partitioning$sv$, $sv$sort-colors$sv$),
+  ($sv$dsamaster-digit-frequency-sorting$sv$, $sv$sort-characters-by-frequency$sv$),
+  ($sv$dsamaster-root-sum-sort$sv$, $sv$max-sum-of-a-pair-with-equal-sum-of-digits$sv$),
+  ($sv$dsamaster-minimum-unique-material-identifiers$sv$, $sv$least-number-of-unique-integers-after-k-removals$sv$),
+  ($sv$dsamaster-duplicate-coordinate-pairs$sv$, $sv$number-of-good-pairs$sv$),
+  ($sv$dsamaster-detect-duplicate-element$sv$, $sv$contains-duplicate$sv$),
+  ($sv$dsamaster-distinct-intensity-counts$sv$, $sv$unique-number-of-occurrences$sv$),
+  ($sv$dsamaster-find-missing-indices$sv$, $sv$find-all-numbers-disappeared-in-an-array$sv$),
+  ($sv$dsamaster-first-duplicate-node$sv$, $sv$first-letter-to-appear-twice$sv$),
+  ($sv$dsamaster-group-anagrams$sv$, $sv$group-anagrams$sv$),
+  ($sv$dsamaster-generate-anagrammed-ids$sv$, $sv$find-all-anagrams-in-a-string$sv$),
+  ($sv$dsamaster-character-frequency-sorting$sv$, $sv$sort-characters-by-frequency$sv$),
+  ($sv$dsamaster-substring-pattern-frequency$sv$, $sv$repeated-dna-sequences$sv$),
+  ($sv$dsamaster-first-odd-frequency-character$sv$, $sv$first-unique-character-in-a-string$sv$),
+  ($sv$dsamaster-fascinating-frequency-string$sv$, $sv$remove-letter-to-equalize-frequency$sv$),
+  ($sv$dsamaster-character-frequency-counter$sv$, $sv$check-if-all-characters-have-equal-number-of-occurrences$sv$),
+  ($sv$dsamaster-galaxy-signal-decoding$sv$, $sv$decode-the-message$sv$),
+  ($sv$dsamaster-unique-vehicle-intersections$sv$, $sv$intersection-of-two-arrays$sv$),
+  ($sv$dsamaster-randomized-set-operations$sv$, $sv$insert-delete-getrandom-o1$sv$),
+  ($sv$dsamaster-unified-segment-set$sv$, $sv$find-the-difference-of-two-arrays$sv$),
+  ($sv$dsamaster-count-distinct-subarray-elements$sv$, $sv$maximum-sum-of-distinct-subarrays-with-length-k$sv$),
+  ($sv$dsamaster-string-cluster-formation$sv$, $sv$group-anagrams$sv$),
+  ($sv$dsamaster-distinct-pair-sum-checker$sv$, $sv$two-sum$sv$),
+  ($sv$dsamaster-single-occurrence-identifier$sv$, $sv$single-number$sv$),
+  ($sv$dsamaster-longest-consecutive-sequence$sv$, $sv$longest-consecutive-sequence$sv$),
+  ($sv$dsamaster-detect-duplicate-packages$sv$, $sv$contains-duplicate-ii$sv$),
+  ($sv$dsamaster-majority-element-identifier$sv$, $sv$majority-element$sv$),
+  ($sv$dsamaster-symbol-pattern-verification$sv$, $sv$word-pattern$sv$),
+  ($sv$dsamaster-anagram-cluster-formation$sv$, $sv$group-anagrams$sv$),
+  ($sv$dsamaster-isomorphic-string-mapping$sv$, $sv$isomorphic-strings$sv$),
+  ($sv$dsamaster-common-element-frequencies$sv$, $sv$intersection-of-two-arrays-ii$sv$),
+  ($sv$dsamaster-peak-temperature-indices$sv$, $sv$find-the-peaks$sv$),
+  ($sv$dsamaster-find-ascending-order-disruption-point$sv$, $sv$find-minimum-in-rotated-sorted-array$sv$),
+  ($sv$dsamaster-peak-signals-modified-array$sv$, $sv$find-peak-element$sv$),
+  ($sv$dsamaster-peak-index-array$sv$, $sv$peak-index-in-a-mountain-array$sv$),
+  ($sv$dsamaster-peak-index-locator$sv$, $sv$find-peak-element$sv$),
+  ($sv$dsamaster-local-maxima-indices$sv$, $sv$find-the-peaks$sv$),
+  ($sv$dsamaster-peak-element-rotated-array$sv$, $sv$find-peak-element$sv$),
+  ($sv$dsamaster-identify-local-maxima$sv$, $sv$find-the-peaks$sv$),
+  ($sv$dsamaster-equilibrium-peak-finder$sv$, $sv$peak-index-in-a-mountain-array$sv$),
+  ($sv$dsamaster-rotated-sequence-search$sv$, $sv$search-in-rotated-sorted-array$sv$),
+  ($sv$dsamaster-search-in-rotated-sorted-array$sv$, $sv$search-in-rotated-sorted-array$sv$),
+  ($sv$dsamaster-rotated-array-minimal-element$sv$, $sv$find-minimum-in-rotated-sorted-array$sv$),
+  ($sv$dsamaster-even-odd-sum-equilibrium$sv$, $sv$ways-to-make-a-fair-array$sv$),
+  ($sv$dsamaster-balanced-subarray-length$sv$, $sv$contiguous-array$sv$),
+  ($sv$dsamaster-longest-subarray-proportional-sum$sv$, $sv$contiguous-array$sv$),
+  ($sv$dsamaster-range-equilibrium-pivot$sv$, $sv$find-pivot-index$sv$),
+  ($sv$dsamaster-equilibrium-balancing-index$sv$, $sv$find-the-middle-index-in-array$sv$),
+  ($sv$dsamaster-equilibrium-segment-balance$sv$, $sv$number-of-ways-to-split-array$sv$),
+  ($sv$dsamaster-maximum-length-balanced-parity-subarray$sv$, $sv$contiguous-array$sv$),
+  ($sv$dsamaster-equilibrium-subarray-split-queries$sv$, $sv$can-you-eat-your-favorite-candy-on-your-favorite-day$sv$),
+  ($sv$dsamaster-sum-all-odd-length-subarrays$sv$, $sv$sum-of-all-odd-length-subarrays$sv$),
+  ($sv$dsamaster-the-balanced-emission-period$sv$, $sv$contiguous-array$sv$),
+  ($sv$dsamaster-fluctuating-treasury-balance$sv$, $sv$find-the-highest-altitude$sv$),
+  ($sv$dsamaster-alternating-equilibrium-subarrays$sv$, $sv$ways-to-make-a-fair-array$sv$),
+  ($sv$dsamaster-count-subarrays-with-bounded-odd-surplus$sv$, $sv$count-number-of-nice-subarrays$sv$),
+  ($sv$dsamaster-count-of-balanced-parity-subarrays$sv$, $sv$contiguous-array$sv$),
+  ($sv$dsamaster-subarrays-with-sum-equal-to-even-count$sv$, $sv$subarray-sum-equals-k$sv$),
+  ($sv$dsamaster-sequential-sum-frequency$sv$, $sv$subarray-sum-equals-k$sv$),
+  ($sv$dsamaster-cumulative-array-sum$sv$, $sv$running-sum-of-1d-array$sv$),
+  ($sv$dsamaster-find-balance-index$sv$, $sv$find-pivot-index$sv$),
+  ($sv$dsamaster-count-divisible-subarrays$sv$, $sv$subarray-sums-divisible-by-k$sv$),
+  ($sv$dsamaster-maximum-alternating-profit$sv$, $sv$maximum-alternating-subsequence-sum$sv$),
+  ($sv$dsamaster-longest-constrained-subsequence$sv$, $sv$longest-increasing-subsequence-ii$sv$),
+  ($sv$dsamaster-consecutive-subsequence-validator$sv$, $sv$longest-continuous-increasing-subsequence$sv$),
+  ($sv$dsamaster-longest-distinct-circular-subsequence$sv$, $sv$longest-increasing-subsequence$sv$),
+  ($sv$dsamaster-subsequence-sum-threshold$sv$, $sv$longest-subsequence-with-limited-sum$sv$),
+  ($sv$dsamaster-alternating-subsequence-sum$sv$, $sv$maximum-alternating-subsequence-sum$sv$),
+  ($sv$dsamaster-maximum-alternate-chest-sum$sv$, $sv$house-robber$sv$),
+  ($sv$dsamaster-subsequence-sum-matches-target$sv$, $sv$target-sum$sv$),
+  ($sv$dsamaster-equal-payload-partition$sv$, $sv$partition-equal-subset-sum$sv$),
+  ($sv$dsamaster-priority-crate-management$sv$, $sv$last-stone-weight$sv$),
+  ($sv$dsamaster-top-scoring-entities$sv$, $sv$top-k-frequent-elements$sv$),
+  ($sv$dsamaster-realtime-middle-value-estimator$sv$, $sv$find-median-from-data-stream$sv$),
+  ($sv$dsamaster-running-median-calculation$sv$, $sv$find-median-from-data-stream$sv$),
+  ($sv$dsamaster-kth-smallest-absolute-difference$sv$, $sv$find-k-th-smallest-pair-distance$sv$),
+  ($sv$dsamaster-subarray-fuel-capacity-matches$sv$, $sv$binary-subarrays-with-sum$sv$),
+  ($sv$dsamaster-longest-uniform-subarray$sv$, $sv$longest-repeating-character-replacement$sv$),
+  ($sv$dsamaster-longest-bounded-subarray-one-exclusion$sv$, $sv$longest-subarray-of-1s-after-deleting-one-element$sv$),
+  ($sv$dsamaster-range-constrained-subsegment$sv$, $sv$longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit$sv$),
+  ($sv$dsamaster-minimum-size-subarray-sum$sv$, $sv$minimum-size-subarray-sum$sv$),
+  ($sv$dsamaster-minimum-conveyor-segment-for-target-shipments$sv$, $sv$minimum-size-subarray-sum$sv$),
+  ($sv$dsamaster-shortest-conveyor-section-for-target-shipments$sv$, $sv$minimum-size-subarray-sum$sv$),
+  ($sv$dsamaster-longest-distinct-character-substring$sv$, $sv$longest-substring-without-repeating-characters$sv$),
+  ($sv$dsamaster-longest-substring-k-unique-characters$sv$, $sv$fruit-into-baskets$sv$),
+  ($sv$dsamaster-longest-substring-limited-frequency-diversity$sv$, $sv$fruit-into-baskets$sv$),
+  ($sv$dsamaster-shortest-substring-dominant-characters$sv$, $sv$replace-the-substring-for-balanced-string$sv$),
+  ($sv$dsamaster-longest-strictly-increasing-k-block-substring$sv$, $sv$longest-continuous-increasing-subsequence$sv$),
+  ($sv$dsamaster-count-unique-substrings-length-7$sv$, $sv$substrings-of-size-three-with-distinct-characters$sv$),
+  ($sv$dsamaster-longest-homogeneous-segment$sv$, $sv$count-number-of-homogenous-substrings$sv$),
+  ($sv$dsamaster-anagram-index-finder$sv$, $sv$find-all-anagrams-in-a-string$sv$),
+  ($sv$dsamaster-maximum-average-subsequence$sv$, $sv$maximum-average-subarray-i$sv$),
+  ($sv$dsamaster-longest-unique-segment$sv$, $sv$longest-substring-without-repeating-characters$sv$),
+  ($sv$dsamaster-target-sum-pairs$sv$, $sv$two-sum-ii-input-array-is-sorted$sv$),
+  ($sv$dsamaster-max-absolute-difference-partition-extremes$sv$, $sv$partition-array-into-two-arrays-to-minimize-sum-difference$sv$),
+  ($sv$dsamaster-threeway-pivot-partitioning$sv$, $sv$partition-array-according-to-given-pivot$sv$),
+  ($sv$dsamaster-minimum-absolute-difference-of-partition-extremes$sv$, $sv$array-partition$sv$),
+  ($sv$dsamaster-move-zeros-end$sv$, $sv$move-zeroes$sv$),
+  ($sv$dsamaster-sorted-squares$sv$, $sv$squares-of-a-sorted-array$sv$),
+  ($sv$dsamaster-partition-even-odd$sv$, $sv$sort-array-by-parity$sv$),
+  ($sv$dsamaster-evenodd-boundary-pairs$sv$, $sv$sort-array-by-parity-ii$sv$),
+  ($sv$dsamaster-verify-nickname-subsequence$sv$, $sv$is-subsequence$sv$),
+  ($sv$dsamaster-optimal-weight-partition$sv$, $sv$boats-to-save-people$sv$),
+  ($sv$dsamaster-min-length-bimodal-subsequence$sv$, $sv$longest-mountain-in-array$sv$),
+  ($sv$dsamaster-optimal-array-partition$sv$, $sv$array-partition$sv$),
+  ($sv$dsamaster-balanced-partitioning$sv$, $sv$partition-array-into-two-arrays-to-minimize-sum-difference$sv$),
+  ($sv$dsamaster-balanced-subarray-extraction$sv$, $sv$contiguous-array$sv$),
+  ($sv$dsamaster-galactic-cargo-comparison$sv$, $sv$minimize-maximum-pair-sum-in-array$sv$),
+  ($sv$dsamaster-optimizing-server-latency-pairs$sv$, $sv$minimize-the-maximum-difference-of-pairs$sv$),
+  ($sv$dsamaster-closest-difference-pair$sv$, $sv$minimum-absolute-difference$sv$),
+  ($sv$dsamaster-paritybased-pointer-convergence$sv$, $sv$sort-array-by-parity$sv$),
+  ($sv$dsamaster-finding-symmetric-opposites$sv$, $sv$largest-positive-integer-that-exists-with-its-negative$sv$),
+  ($sv$dsamaster-midpoint-tracker-on-an-array-path$sv$, $sv$left-and-right-sum-differences$sv$),
+  ($sv$dsamaster-closest-fair-trade-pair$sv$, $sv$fair-candy-swap$sv$),
+  ($sv$dsamaster-minimum-conveyor-section-for-k-target-shipments$sv$, $sv$minimum-size-subarray-sum$sv$),
+  ($sv$dsamaster-unique-integer-sequences$sv$, $sv$remove-duplicates-from-sorted-array$sv$),
+  ($sv$dsamaster-contiguous-score-range$sv$, $sv$minimum-difference-between-highest-and-lowest-of-k-scores$sv$),
+  ($sv$dsamaster-pairwise-sum-equality$sv$, $sv$two-sum-ii-input-array-is-sorted$sv$),
+  ($sv$dsamaster-valid-palindromic-sequence$sv$, $sv$valid-palindrome$sv$),
+  ($sv$dsamaster-triple-sum-zero$sv$, $sv$3sum$sv$),
+  ($sv$dsamaster-container-water-volume$sv$, $sv$container-with-most-water$sv$),
+  ($sv$dsamaster-segmented-array-rearrangement$sv$, $sv$sort-colors$sv$),
+  ($sv$dsamaster-elevation-water-accumulation$sv$, $sv$trapping-rain-water$sv$),
+  ($sv$dsamaster-energy-grid-load-distribution$sv$, $sv$gas-station$sv$),
+  ($sv$dsamaster-data-center-load-balancing$sv$, $sv$two-city-scheduling$sv$),
+  ($sv$dsamaster-minimum-node-activation-set$sv$, $sv$minimum-number-of-vertices-to-reach-all-nodes$sv$),
+  ($sv$dsamaster-minimum-directed-hops$sv$, $sv$jump-game-ii$sv$),
+  ($sv$dsamaster-tank-water-allocation$sv$, $sv$gas-station$sv$),
+  ($sv$dsamaster-optimizing-space-station-supplies$sv$, $sv$maximum-units-on-a-truck$sv$),
+  ($sv$dsamaster-matrix-stream-evaluator-35$sv$, $sv$score-after-flipping-matrix$sv$),
+  ($sv$dsamaster-maximizing-fractional-values$sv$, $sv$maximum-units-on-a-truck$sv$),
+  ($sv$dsamaster-optimizing-rational-selection$sv$, $sv$maximum-average-pass-ratio$sv$),
+  ($sv$dsamaster-optimized-subset-selection$sv$, $sv$reducing-dishes$sv$),
+  ($sv$dsamaster-optimal-placement-of-dominant-entities$sv$, $sv$can-place-flowers$sv$),
+  ($sv$dsamaster-count-distinct-subsets-under-capacity$sv$, $sv$number-of-subsequences-that-satisfy-the-given-sum-condition$sv$),
+  ($sv$dsamaster-nearequal-container-packing$sv$, $sv$partition-to-k-equal-sum-subsets$sv$),
+  ($sv$dsamaster-lexical-grid-explorer$sv$, $sv$word-search$sv$),
+  ($sv$dsamaster-lexical-grid-exploration$sv$, $sv$word-search-ii$sv$),
+  ($sv$dsamaster-count-safe-xor-permutations$sv$, $sv$beautiful-arrangement$sv$),
+  ($sv$dsamaster-combination-sum-restrictions$sv$, $sv$combination-sum-ii$sv$),
+  ($sv$dsamaster-valid-grid-paths$sv$, $sv$unique-paths-iii$sv$),
+  ($sv$dsamaster-unique-grid-paths$sv$, $sv$unique-paths$sv$),
+  ($sv$dsamaster-grid-lexicon-verification$sv$, $sv$word-search$sv$),
+  ($sv$dsamaster-symmetric-substring-division$sv$, $sv$palindrome-partitioning$sv$),
+  ($sv$dsamaster-minimum-edits-palindromic-substrings$sv$, $sv$minimum-insertion-steps-to-make-a-string-palindrome$sv$),
+  ($sv$dsamaster-minimizing-edits-for-palindromic-decomposition$sv$, $sv$palindrome-partitioning-iii$sv$),
+  ($sv$dsamaster-validate-balanced-brackets$sv$, $sv$valid-parentheses$sv$),
+  ($sv$dsamaster-lifo-fifo-data-structure-management$sv$, $sv$implement-stack-using-queues$sv$),
+  ($sv$dsamaster-valid-coordinate-pairs$sv$, $sv$valid-parentheses$sv$),
+  ($sv$dsamaster-valid-nested-tags$sv$, $sv$tag-validator$sv$),
+  ($sv$dsamaster-valid-crate-stacking$sv$, $sv$validate-stack-sequences$sv$),
+  ($sv$dsamaster-cargo-stack-operations$sv$, $sv$implement-queue-using-stacks$sv$),
+  ($sv$dsamaster-validate-crate-sequences$sv$, $sv$validate-stack-sequences$sv$),
+  ($sv$dsamaster-validate-nested-signal-pairs$sv$, $sv$valid-parentheses$sv$),
+  ($sv$dsamaster-warehouse-inventory-validation$sv$, $sv$validate-stack-sequences$sv$),
+  ($sv$dsamaster-evaluating-postfix-expressions-using-stack-1394$sv$, $sv$evaluate-reverse-polish-notation$sv$),
+  ($sv$dsamaster-validated-vehicle-exit-sequence$sv$, $sv$validate-stack-sequences$sv$),
+  ($sv$dsamaster-efficient-minimal-value-retrieval$sv$, $sv$min-stack$sv$),
+  ($sv$dsamaster-dynamic-minimum-keeper$sv$, $sv$min-stack$sv$),
+  ($sv$dsamaster-bracket-sequence-validator$sv$, $sv$valid-parentheses$sv$),
+  ($sv$dsamaster-efficient-minimum-value-tracker$sv$, $sv$min-stack$sv$),
+  ($sv$dsamaster-crushing-heavy-boxes$sv$, $sv$asteroid-collision$sv$),
+  ($sv$dsamaster-daily-temperature-variations$sv$, $sv$daily-temperatures$sv$),
+  ($sv$dsamaster-consecutive-next-greater-elements$sv$, $sv$next-greater-element-ii$sv$),
+  ($sv$dsamaster-maximum-histogram-area$sv$, $sv$largest-rectangle-in-histogram$sv$),
+  ($sv$dsamaster-daily-temperature-threshold$sv$, $sv$daily-temperatures$sv$),
+  ($sv$dsamaster-maximum-values-in-subsequences$sv$, $sv$sliding-window-maximum$sv$),
+  ($sv$dsamaster-maximum-subsequence-value$sv$, $sv$jump-game-vi$sv$),
+  ($sv$dsamaster-consecutive-maximum-values$sv$, $sv$sliding-window-maximum$sv$),
+  ($sv$dsamaster-triple-element-summation$sv$, $sv$132-pattern$sv$),
+  ($sv$dsamaster-sequence-optimization-problem$sv$, $sv$find-the-most-competitive-subsequence$sv$),
+  ($sv$dsamaster-insert-ingredients-in-sorted-order$sv$, $sv$insertion-sort-list$sv$),
+  ($sv$dsamaster-merge-two-sorted-linked-lists$sv$, $sv$merge-two-sorted-lists$sv$),
+  ($sv$dsamaster-total-node-weight-calculation$sv$, $sv$convert-binary-number-in-a-linked-list-to-integer$sv$),
+  ($sv$dsamaster-partitioned-linked-list-reordering$sv$, $sv$partition-list$sv$),
+  ($sv$dsamaster-invertible-node-chain-reversal$sv$, $sv$reverse-linked-list$sv$),
+  ($sv$dsamaster-invert-interspersed-nodes$sv$, $sv$swap-nodes-in-pairs$sv$),
+  ($sv$dsamaster-interleaved-reversal-of-nodes-in-a-sequence$sv$, $sv$reverse-nodes-in-k-group$sv$),
+  ($sv$dsamaster-invert-node-connections$sv$, $sv$reverse-linked-list$sv$),
+  ($sv$dsamaster-minimal-node-identification-within-cyclic-linked-l$sv$, $sv$linked-list-cycle-ii$sv$),
+  ($sv$dsamaster-terminal-node-detection-circular-singly-linked-lis$sv$, $sv$linked-list-cycle$sv$),
+  ($sv$dsamaster-middle-node-value-retrieval$sv$, $sv$middle-of-the-linked-list$sv$),
+  ($sv$dsamaster-combinatorial-weight-distribution$sv$, $sv$combinations$sv$),
+  ($sv$dsamaster-boundary-length-calculator$sv$, $sv$island-perimeter$sv$),
+  ($sv$dsamaster-wormhole-route-combinations$sv$, $sv$climbing-stairs$sv$),
+  ($sv$dsamaster-interleaved-recursive-sequences$sv$, $sv$fibonacci-number$sv$),
+  ($sv$dsamaster-balanced-hyperjump-sequences$sv$, $sv$generate-parentheses$sv$),
+  ($sv$dsamaster-odd-depth-leaf-sum$sv$, $sv$sum-of-left-leaves$sv$),
+  ($sv$dsamaster-binary-tree-diameter$sv$, $sv$diameter-of-binary-tree$sv$),
+  ($sv$dsamaster-binary-tree-common-ancestor-node$sv$, $sv$lowest-common-ancestor-of-a-binary-tree$sv$),
+  ($sv$dsamaster-maximum-root-leaf-path-sum$sv$, $sv$binary-tree-maximum-path-sum$sv$),
+  ($sv$dsamaster-ask-us-return$sv$, $sv$binary-tree-inorder-traversal$sv$),
+  ($sv$dsamaster-optimal-subtree-sum$sv$, $sv$maximum-product-of-splitted-binary-tree$sv$),
+  ($sv$dsamaster-maximize-element-fit-count$sv$, $sv$kth-smallest-element-in-a-bst$sv$),
+  ($sv$dsamaster-count-single-child-nodes$sv$, $sv$minimum-depth-of-binary-tree$sv$),
+  ($sv$dsamaster-graph-connectivity-checker$sv$, $sv$find-if-path-exists-in-graph$sv$),
+  ($sv$dsamaster-graph-depth-first-traversal-order$sv$, $sv$keys-and-rooms$sv$),
+  ($sv$dsamaster-closed-path-validator$sv$, $sv$redundant-connection$sv$),
+  ($sv$dsamaster-identify-cyclic-patterns-in-network-structures$sv$, $sv$course-schedule$sv$),
+  ($sv$dsamaster-minimum-cycle-basis-enumeration$sv$, $sv$shortest-cycle-in-a-graph$sv$),
+  ($sv$dsamaster-maximum-path-product-in-a-tree$sv$, $sv$maximum-product-of-splitted-binary-tree$sv$),
+  ($sv$dsamaster-maximum-tree-diameter$sv$, $sv$diameter-of-binary-tree$sv$),
+  ($sv$dsamaster-minimal-vertex-partitioning$sv$, $sv$binary-tree-cameras$sv$),
+  ($sv$dsamaster-maximum-profit-scheduled-deliveries$sv$, $sv$maximum-profit-in-job-scheduling$sv$),
+  ($sv$dsamaster-frequent-digit-identifier$sv$, $sv$maximum-number-of-balls-in-a-box$sv$),
+  ($sv$dsamaster-element-occurrence-counter$sv$, $sv$majority-element$sv$),
+  ($sv$dsamaster-minimum-value-tracker$sv$, $sv$find-minimum-in-rotated-sorted-array$sv$),
+  ($sv$dsamaster-maximum-weighted-subset-sum$sv$, $sv$capacity-to-ship-packages-within-d-days$sv$),
+  ($sv$dsamaster-optimal-route-calculation$sv$, $sv$network-delay-time$sv$),
+  ($sv$dsamaster-minimum-nested-depth$sv$, $sv$longest-word-in-dictionary$sv$),
+  ($sv$dsamaster-minimal-layer-depth$sv$, $sv$short-encoding-of-words$sv$)
+) as mapping(old_id, slug)
+join public.problems as target on target.id = mapping.slug
+where p.id = mapping.old_id and p.platform = 'dsamaster';
+
+-- Keep legacy attempts reachable without counting retired problems toward completion.
+update public.problem_topics as pt set is_core = false, problem_set = 'extension'
+from public.problems as p where p.id = pt.problem_id and p.platform = 'dsamaster' and pt.is_core;
 
 insert into public.problem_topics (problem_id, topic_id, problem_set, is_core, sort_order) values
   ($sv$running-sum-of-1d-array$sv$, $sv$complexity$sv$, $sv$foundation$sv$, true, 1),
@@ -30034,318 +30827,6 @@ insert into public.problem_topics (problem_id, topic_id, problem_set, is_core, s
   ($sv$gfg-subset-sum-problem$sv$, $sv$dp-1d$sv$, $sv$core$sv$, true, 19),
   ($sv$gfg-cutting-a-rod$sv$, $sv$dp-1d$sv$, $sv$core$sv$, true, 20),
   ($sv$gfg-count-ways-to-cover-distance$sv$, $sv$dp-1d$sv$, $sv$foundation$sv$, true, 21),
-  ($sv$dsamaster-equal-partition-array$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 33),
-  ($sv$dsamaster-sum-of-array-elements$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 34),
-  ($sv$dsamaster-maximum-contiguous-sum$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 35),
-  ($sv$dsamaster-array-reflection-height-maximization$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 36),
-  ($sv$dsamaster-optimal-stage-index-shifts$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 37),
-  ($sv$dsamaster-alternate-price-variations$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 38),
-  ($sv$dsamaster-min-length-alternating-subarray$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 39),
-  ($sv$dsamaster-array-transformation-under-cyclic-shifts$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 40),
-  ($sv$dsamaster-cyclic-array-maximization$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 41),
-  ($sv$dsamaster-circular-array-subset-sum$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 42),
-  ($sv$dsamaster-optimal-single-transaction-gain$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 43),
-  ($sv$dsamaster-minimized-rotation-string$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 44),
-  ($sv$dsamaster-consecutive-resource-allocation$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 45),
-  ($sv$dsamaster-vowel-frequency-analysis$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 46),
-  ($sv$dsamaster-array-rotation-alignment$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 47),
-  ($sv$dsamaster-maximum-subarray-product$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 48),
-  ($sv$dsamaster-reconstruct-alternating-sequence$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 49),
-  ($sv$dsamaster-longest-alternating-sequences$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 50),
-  ($sv$dsamaster-maximize-price-difference$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 51),
-  ($sv$dsamaster-maximal-stock-return$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 52),
-  ($sv$dsamaster-optimal-product-selection$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 53),
-  ($sv$dsamaster-cyclic-message-rotation$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 54),
-  ($sv$dsamaster-maximum-triplet-oscillation$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 55),
-  ($sv$dsamaster-count-decaying-pairs$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 56),
-  ($sv$dsamaster-maximum-absolute-variance$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 57),
-  ($sv$dsamaster-magnitude-range-extent$sv$, $sv$arrays-strings$sv$, $sv$foundation$sv$, true, 58),
-  ($sv$dsamaster-optimized-linear-displacement-metric$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 59),
-  ($sv$dsamaster-subarray-rotation-checker$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 60),
-  ($sv$dsamaster-galactic-trade-imbalance$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 61),
-  ($sv$dsamaster-maximum-equalendpoint-subarray-sum$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 62),
-  ($sv$dsamaster-maximum-position-adjusted-gain$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 63),
-  ($sv$dsamaster-maximum-subarray-sum-single-element-doubling$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 64),
-  ($sv$dsamaster-dominant-array-value$sv$, $sv$arrays-strings$sv$, $sv$foundation$sv$, true, 65),
-  ($sv$dsamaster-max-shifted-pair-score$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 66),
-  ($sv$dsamaster-extreme-spread-calculation$sv$, $sv$arrays-strings$sv$, $sv$foundation$sv$, true, 67),
-  ($sv$dsamaster-array-amplitude$sv$, $sv$arrays-strings$sv$, $sv$foundation$sv$, true, 68),
-  ($sv$dsamaster-magnitude-spread-calculation$sv$, $sv$arrays-strings$sv$, $sv$foundation$sv$, true, 69),
-  ($sv$dsamaster-range-span-of-an-integer-sequence$sv$, $sv$arrays-strings$sv$, $sv$foundation$sv$, true, 70),
-  ($sv$dsamaster-difference-of-segment-extremes$sv$, $sv$arrays-strings$sv$, $sv$foundation$sv$, true, 71),
-  ($sv$dsamaster-calculate-array-range$sv$, $sv$arrays-strings$sv$, $sv$foundation$sv$, true, 72),
-  ($sv$dsamaster-parity-indexed-extremes$sv$, $sv$arrays-strings$sv$, $sv$foundation$sv$, true, 73),
-  ($sv$dsamaster-calculate-span-of-numeric-sequence$sv$, $sv$arrays-strings$sv$, $sv$foundation$sv$, true, 74),
-  ($sv$dsamaster-maxsubarrayamplitude$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 75),
-  ($sv$dsamaster-sum-elements-greater-than-k$sv$, $sv$arrays-strings$sv$, $sv$foundation$sv$, true, 76),
-  ($sv$dsamaster-phase-alternating-signal-strength$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 77),
-  ($sv$dsamaster-eco-grid-effective-energy$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 78),
-  ($sv$dsamaster-optimal-range-partitioning$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 79),
-  ($sv$dsamaster-balanced-cargo-partitioning$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 80),
-  ($sv$dsamaster-maximized-partition-difference$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 81),
-  ($sv$dsamaster-array-product-exclusions$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 82),
-  ($sv$dsamaster-reverse-character-groups$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 83),
-  ($sv$dsamaster-corrupted-string-recovery$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 84),
-  ($sv$dsamaster-alternate-ingredient-sequence-length$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 85),
-  ($sv$dsamaster-consecutive-nucleotide-count$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 86),
-  ($sv$dsamaster-consecutive-author-constraint$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 87),
-  ($sv$dsamaster-alternating-signal-sequences$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 88),
-  ($sv$dsamaster-alternating-character-substrings$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 89),
-  ($sv$dsamaster-string-code-replacement$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 90),
-  ($sv$dsamaster-consecutive-character-blocks$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 91),
-  ($sv$dsamaster-lexicographical-phrase-reconstructor$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 92),
-  ($sv$dsamaster-consecutive-character-encoder$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 93),
-  ($sv$dsamaster-ingredient-quantity-parser$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 94),
-  ($sv$dsamaster-count-balanced-strings$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 95),
-  ($sv$dsamaster-vowel-shift-cipher$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 96),
-  ($sv$dsamaster-interstellar-message-repair$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 97),
-  ($sv$dsamaster-string-reconstruction-character-counts$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 98),
-  ($sv$dsamaster-detecting-cyclic-substring$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 99),
-  ($sv$dsamaster-intergalactic-transmission$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 100),
-  ($sv$dsamaster-string-reconfiguration$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 101),
-  ($sv$dsamaster-symmetry-score-string$sv$, $sv$arrays-strings$sv$, $sv$foundation$sv$, true, 102),
-  ($sv$dsamaster-shift-hash-characters$sv$, $sv$arrays-strings$sv$, $sv$foundation$sv$, true, 103),
-  ($sv$dsamaster-vowelrestricted-identical-border-substring$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 104),
-  ($sv$dsamaster-matching-extremes$sv$, $sv$arrays-strings$sv$, $sv$foundation$sv$, true, 105),
-  ($sv$dsamaster-maximum-weight-kbalanced-substring$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 106),
-  ($sv$dsamaster-count-step-down-character-pairs$sv$, $sv$arrays-strings$sv$, $sv$foundation$sv$, true, 107),
-  ($sv$dsamaster-perfect-pairable-string$sv$, $sv$arrays-strings$sv$, $sv$foundation$sv$, true, 108),
-  ($sv$dsamaster-balanced-gemstone-exhibits$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 109),
-  ($sv$dsamaster-balanced-vowel-casing$sv$, $sv$arrays-strings$sv$, $sv$foundation$sv$, true, 110),
-  ($sv$dsamaster-data-center-symmetry-correction$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 111),
-  ($sv$dsamaster-caseinsensitivestringcomparison$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 112),
-  ($sv$dsamaster-earliest-messages-by-timestamp$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 113),
-  ($sv$dsamaster-reverse-encode-string$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 114),
-  ($sv$dsamaster-sequential-synergy$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 115),
-  ($sv$dsamaster-determine-prolonged-concordance$sv$, $sv$arrays-strings$sv$, $sv$foundation$sv$, true, 116),
-  ($sv$dsamaster-categorical-array-segmentation$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 117),
-  ($sv$dsamaster-minimum-segment-cost$sv$, $sv$arrays-strings$sv$, $sv$foundation$sv$, true, 118),
-  ($sv$dsamaster-identify-prolonged-string-overlap$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 119),
-  ($sv$dsamaster-character-array-cohesion$sv$, $sv$arrays-strings$sv$, $sv$foundation$sv$, true, 120),
-  ($sv$dsamaster-character-composition-classifier$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 121),
-  ($sv$dsamaster-string-reversal-check$sv$, $sv$arrays-strings$sv$, $sv$foundation$sv$, true, 122),
-  ($sv$dsamaster-rearrangement-equivalence-checker$sv$, $sv$arrays-strings$sv$, $sv$foundation$sv$, true, 123),
-  ($sv$dsamaster-string-character-matcher$sv$, $sv$arrays-strings$sv$, $sv$foundation$sv$, true, 124),
-  ($sv$dsamaster-majority-element-validator$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 125),
-  ($sv$dsamaster-merge-intervals$sv$, $sv$intervals$sv$, $sv$extension$sv$, false, 13),
-  ($sv$dsamaster-merge-sort-segments$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 17),
-  ($sv$dsamaster-partition-array-weight$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 18),
-  ($sv$dsamaster-weight-category-partition$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 19),
-  ($sv$dsamaster-merge-unsorted-temperature-readings$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 20),
-  ($sv$dsamaster-timestamp-priority-sort$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 21),
-  ($sv$dsamaster-custom-digit-sorting$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 22),
-  ($sv$dsamaster-ordinal-digit-sorting$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 23),
-  ($sv$dsamaster-three-way-array-partitioning$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 24),
-  ($sv$dsamaster-digit-frequency-sorting$sv$, $sv$sorting$sv$, $sv$foundation$sv$, true, 25),
-  ($sv$dsamaster-root-sum-sort$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 26),
-  ($sv$dsamaster-minimum-unique-material-identifiers$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 20),
-  ($sv$dsamaster-duplicate-coordinate-pairs$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 21),
-  ($sv$dsamaster-detect-duplicate-element$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 22),
-  ($sv$dsamaster-distinct-intensity-counts$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 23),
-  ($sv$dsamaster-find-missing-indices$sv$, $sv$hashing$sv$, $sv$foundation$sv$, true, 24),
-  ($sv$dsamaster-first-duplicate-node$sv$, $sv$hashing$sv$, $sv$foundation$sv$, true, 25),
-  ($sv$dsamaster-group-anagrams$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 26),
-  ($sv$dsamaster-generate-anagrammed-ids$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 27),
-  ($sv$dsamaster-character-frequency-sorting$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 28),
-  ($sv$dsamaster-substring-pattern-frequency$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 29),
-  ($sv$dsamaster-first-odd-frequency-character$sv$, $sv$hashing$sv$, $sv$foundation$sv$, true, 30),
-  ($sv$dsamaster-fascinating-frequency-string$sv$, $sv$hashing$sv$, $sv$foundation$sv$, true, 31),
-  ($sv$dsamaster-character-frequency-counter$sv$, $sv$hashing$sv$, $sv$foundation$sv$, true, 32),
-  ($sv$dsamaster-galaxy-signal-decoding$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 33),
-  ($sv$dsamaster-unique-vehicle-intersections$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 34),
-  ($sv$dsamaster-randomized-set-operations$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 35),
-  ($sv$dsamaster-unified-segment-set$sv$, $sv$hashing$sv$, $sv$foundation$sv$, true, 36),
-  ($sv$dsamaster-count-distinct-subarray-elements$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 37),
-  ($sv$dsamaster-string-cluster-formation$sv$, $sv$hashing$sv$, $sv$foundation$sv$, true, 38),
-  ($sv$dsamaster-distinct-pair-sum-checker$sv$, $sv$hashing$sv$, $sv$foundation$sv$, true, 39),
-  ($sv$dsamaster-single-occurrence-identifier$sv$, $sv$hashing$sv$, $sv$foundation$sv$, true, 40),
-  ($sv$dsamaster-longest-consecutive-sequence$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 41),
-  ($sv$dsamaster-detect-duplicate-packages$sv$, $sv$hashing$sv$, $sv$foundation$sv$, true, 42),
-  ($sv$dsamaster-majority-element-identifier$sv$, $sv$hashing$sv$, $sv$foundation$sv$, true, 43),
-  ($sv$dsamaster-symbol-pattern-verification$sv$, $sv$hashing$sv$, $sv$foundation$sv$, true, 44),
-  ($sv$dsamaster-anagram-cluster-formation$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 45),
-  ($sv$dsamaster-isomorphic-string-mapping$sv$, $sv$hashing$sv$, $sv$foundation$sv$, true, 46),
-  ($sv$dsamaster-common-element-frequencies$sv$, $sv$hashing$sv$, $sv$foundation$sv$, true, 47),
-  ($sv$dsamaster-peak-temperature-indices$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 19),
-  ($sv$dsamaster-find-ascending-order-disruption-point$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 20),
-  ($sv$dsamaster-peak-signals-modified-array$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 21),
-  ($sv$dsamaster-peak-index-array$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 22),
-  ($sv$dsamaster-peak-index-locator$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 23),
-  ($sv$dsamaster-local-maxima-indices$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 24),
-  ($sv$dsamaster-peak-element-rotated-array$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 25),
-  ($sv$dsamaster-identify-local-maxima$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 26),
-  ($sv$dsamaster-equilibrium-peak-finder$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 27),
-  ($sv$dsamaster-rotated-sequence-search$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 28),
-  ($sv$dsamaster-search-in-rotated-sorted-array$sv$, $sv$binary-search$sv$, $sv$foundation$sv$, true, 29),
-  ($sv$dsamaster-rotated-array-minimal-element$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 30),
-  ($sv$dsamaster-even-odd-sum-equilibrium$sv$, $sv$prefix-sums$sv$, $sv$extension$sv$, false, 17),
-  ($sv$dsamaster-balanced-subarray-length$sv$, $sv$prefix-sums$sv$, $sv$extension$sv$, false, 18),
-  ($sv$dsamaster-longest-subarray-proportional-sum$sv$, $sv$prefix-sums$sv$, $sv$extension$sv$, false, 19),
-  ($sv$dsamaster-range-equilibrium-pivot$sv$, $sv$prefix-sums$sv$, $sv$extension$sv$, false, 20),
-  ($sv$dsamaster-equilibrium-balancing-index$sv$, $sv$prefix-sums$sv$, $sv$extension$sv$, false, 21),
-  ($sv$dsamaster-equilibrium-segment-balance$sv$, $sv$prefix-sums$sv$, $sv$extension$sv$, false, 22),
-  ($sv$dsamaster-maximum-length-balanced-parity-subarray$sv$, $sv$prefix-sums$sv$, $sv$extension$sv$, false, 23),
-  ($sv$dsamaster-equilibrium-subarray-split-queries$sv$, $sv$prefix-sums$sv$, $sv$extension$sv$, false, 24),
-  ($sv$dsamaster-sum-all-odd-length-subarrays$sv$, $sv$prefix-sums$sv$, $sv$foundation$sv$, true, 25),
-  ($sv$dsamaster-the-balanced-emission-period$sv$, $sv$prefix-sums$sv$, $sv$extension$sv$, false, 26),
-  ($sv$dsamaster-fluctuating-treasury-balance$sv$, $sv$prefix-sums$sv$, $sv$extension$sv$, false, 27),
-  ($sv$dsamaster-alternating-equilibrium-subarrays$sv$, $sv$prefix-sums$sv$, $sv$extension$sv$, false, 28),
-  ($sv$dsamaster-count-subarrays-with-bounded-odd-surplus$sv$, $sv$prefix-sums$sv$, $sv$extension$sv$, false, 29),
-  ($sv$dsamaster-count-of-balanced-parity-subarrays$sv$, $sv$prefix-sums$sv$, $sv$extension$sv$, false, 30),
-  ($sv$dsamaster-subarrays-with-sum-equal-to-even-count$sv$, $sv$prefix-sums$sv$, $sv$extension$sv$, false, 31),
-  ($sv$dsamaster-sequential-sum-frequency$sv$, $sv$prefix-sums$sv$, $sv$foundation$sv$, true, 32),
-  ($sv$dsamaster-cumulative-array-sum$sv$, $sv$prefix-sums$sv$, $sv$foundation$sv$, true, 33),
-  ($sv$dsamaster-find-balance-index$sv$, $sv$prefix-sums$sv$, $sv$foundation$sv$, true, 34),
-  ($sv$dsamaster-count-divisible-subarrays$sv$, $sv$prefix-sums$sv$, $sv$extension$sv$, false, 35),
-  ($sv$dsamaster-maximum-alternating-profit$sv$, $sv$dp-1d$sv$, $sv$extension$sv$, false, 22),
-  ($sv$dsamaster-longest-constrained-subsequence$sv$, $sv$dp-1d$sv$, $sv$extension$sv$, false, 23),
-  ($sv$dsamaster-consecutive-subsequence-validator$sv$, $sv$dp-1d$sv$, $sv$extension$sv$, false, 24),
-  ($sv$dsamaster-longest-distinct-circular-subsequence$sv$, $sv$dp-1d$sv$, $sv$extension$sv$, false, 25),
-  ($sv$dsamaster-subsequence-sum-threshold$sv$, $sv$dp-1d$sv$, $sv$extension$sv$, false, 26),
-  ($sv$dsamaster-alternating-subsequence-sum$sv$, $sv$dp-1d$sv$, $sv$extension$sv$, false, 27),
-  ($sv$dsamaster-maximum-alternate-chest-sum$sv$, $sv$dp-1d$sv$, $sv$extension$sv$, false, 28),
-  ($sv$dsamaster-subsequence-sum-matches-target$sv$, $sv$dp-1d$sv$, $sv$foundation$sv$, true, 29),
-  ($sv$dsamaster-equal-payload-partition$sv$, $sv$dp-1d$sv$, $sv$extension$sv$, false, 30),
-  ($sv$dsamaster-priority-crate-management$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 19),
-  ($sv$dsamaster-top-scoring-entities$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 20),
-  ($sv$dsamaster-realtime-middle-value-estimator$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 21),
-  ($sv$dsamaster-running-median-calculation$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 22),
-  ($sv$dsamaster-kth-smallest-absolute-difference$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 23),
-  ($sv$dsamaster-subarray-fuel-capacity-matches$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 17),
-  ($sv$dsamaster-longest-uniform-subarray$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 18),
-  ($sv$dsamaster-longest-bounded-subarray-one-exclusion$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 19),
-  ($sv$dsamaster-range-constrained-subsegment$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 20),
-  ($sv$dsamaster-minimum-size-subarray-sum$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 21),
-  ($sv$dsamaster-minimum-conveyor-segment-for-target-shipments$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 22),
-  ($sv$dsamaster-shortest-conveyor-section-for-target-shipments$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 23),
-  ($sv$dsamaster-longest-distinct-character-substring$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 24),
-  ($sv$dsamaster-longest-substring-k-unique-characters$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 25),
-  ($sv$dsamaster-longest-substring-limited-frequency-diversity$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 26),
-  ($sv$dsamaster-shortest-substring-dominant-characters$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 27),
-  ($sv$dsamaster-longest-strictly-increasing-k-block-substring$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 28),
-  ($sv$dsamaster-count-unique-substrings-length-7$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 29),
-  ($sv$dsamaster-longest-homogeneous-segment$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 30),
-  ($sv$dsamaster-anagram-index-finder$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 31),
-  ($sv$dsamaster-maximum-average-subsequence$sv$, $sv$sliding-window$sv$, $sv$foundation$sv$, true, 32),
-  ($sv$dsamaster-longest-unique-segment$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 33),
-  ($sv$dsamaster-target-sum-pairs$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 16),
-  ($sv$dsamaster-max-absolute-difference-partition-extremes$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 17),
-  ($sv$dsamaster-threeway-pivot-partitioning$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 18),
-  ($sv$dsamaster-minimum-absolute-difference-of-partition-extremes$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 19),
-  ($sv$dsamaster-move-zeros-end$sv$, $sv$two-pointers$sv$, $sv$foundation$sv$, true, 20),
-  ($sv$dsamaster-sorted-squares$sv$, $sv$two-pointers$sv$, $sv$foundation$sv$, true, 21),
-  ($sv$dsamaster-partition-even-odd$sv$, $sv$two-pointers$sv$, $sv$foundation$sv$, true, 22),
-  ($sv$dsamaster-evenodd-boundary-pairs$sv$, $sv$two-pointers$sv$, $sv$foundation$sv$, true, 23),
-  ($sv$dsamaster-verify-nickname-subsequence$sv$, $sv$two-pointers$sv$, $sv$foundation$sv$, true, 24),
-  ($sv$dsamaster-optimal-weight-partition$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 25),
-  ($sv$dsamaster-min-length-bimodal-subsequence$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 26),
-  ($sv$dsamaster-optimal-array-partition$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 27),
-  ($sv$dsamaster-balanced-partitioning$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 28),
-  ($sv$dsamaster-balanced-subarray-extraction$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 29),
-  ($sv$dsamaster-galactic-cargo-comparison$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 30),
-  ($sv$dsamaster-optimizing-server-latency-pairs$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 31),
-  ($sv$dsamaster-closest-difference-pair$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 32),
-  ($sv$dsamaster-paritybased-pointer-convergence$sv$, $sv$two-pointers$sv$, $sv$foundation$sv$, true, 33),
-  ($sv$dsamaster-finding-symmetric-opposites$sv$, $sv$two-pointers$sv$, $sv$foundation$sv$, true, 34),
-  ($sv$dsamaster-midpoint-tracker-on-an-array-path$sv$, $sv$two-pointers$sv$, $sv$foundation$sv$, true, 35),
-  ($sv$dsamaster-closest-fair-trade-pair$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 36),
-  ($sv$dsamaster-minimum-conveyor-section-for-k-target-shipments$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 37),
-  ($sv$dsamaster-unique-integer-sequences$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 38),
-  ($sv$dsamaster-contiguous-score-range$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 39),
-  ($sv$dsamaster-pairwise-sum-equality$sv$, $sv$two-pointers$sv$, $sv$foundation$sv$, true, 40),
-  ($sv$dsamaster-valid-palindromic-sequence$sv$, $sv$two-pointers$sv$, $sv$foundation$sv$, true, 41),
-  ($sv$dsamaster-triple-sum-zero$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 42),
-  ($sv$dsamaster-container-water-volume$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 43),
-  ($sv$dsamaster-segmented-array-rearrangement$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 44),
-  ($sv$dsamaster-elevation-water-accumulation$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 45),
-  ($sv$dsamaster-energy-grid-load-distribution$sv$, $sv$greedy$sv$, $sv$extension$sv$, false, 19),
-  ($sv$dsamaster-data-center-load-balancing$sv$, $sv$greedy$sv$, $sv$extension$sv$, false, 20),
-  ($sv$dsamaster-minimum-node-activation-set$sv$, $sv$greedy$sv$, $sv$extension$sv$, false, 21),
-  ($sv$dsamaster-minimum-directed-hops$sv$, $sv$greedy$sv$, $sv$extension$sv$, false, 22),
-  ($sv$dsamaster-tank-water-allocation$sv$, $sv$greedy$sv$, $sv$extension$sv$, false, 23),
-  ($sv$dsamaster-optimizing-space-station-supplies$sv$, $sv$greedy$sv$, $sv$extension$sv$, false, 24),
-  ($sv$dsamaster-matrix-stream-evaluator-35$sv$, $sv$greedy$sv$, $sv$extension$sv$, false, 25),
-  ($sv$dsamaster-maximizing-fractional-values$sv$, $sv$greedy$sv$, $sv$extension$sv$, false, 26),
-  ($sv$dsamaster-optimizing-rational-selection$sv$, $sv$greedy$sv$, $sv$extension$sv$, false, 27),
-  ($sv$dsamaster-optimized-subset-selection$sv$, $sv$greedy$sv$, $sv$extension$sv$, false, 28),
-  ($sv$dsamaster-optimal-placement-of-dominant-entities$sv$, $sv$greedy$sv$, $sv$extension$sv$, false, 29),
-  ($sv$dsamaster-count-distinct-subsets-under-capacity$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 19),
-  ($sv$dsamaster-nearequal-container-packing$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 20),
-  ($sv$dsamaster-lexical-grid-explorer$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 21),
-  ($sv$dsamaster-lexical-grid-exploration$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 22),
-  ($sv$dsamaster-count-safe-xor-permutations$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 23),
-  ($sv$dsamaster-combination-sum-restrictions$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 24),
-  ($sv$dsamaster-valid-grid-paths$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 25),
-  ($sv$dsamaster-unique-grid-paths$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 26),
-  ($sv$dsamaster-grid-lexicon-verification$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 27),
-  ($sv$dsamaster-symmetric-substring-division$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 20),
-  ($sv$dsamaster-minimum-edits-palindromic-substrings$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 21),
-  ($sv$dsamaster-minimizing-edits-for-palindromic-decomposition$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 22),
-  ($sv$dsamaster-validate-balanced-brackets$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 20),
-  ($sv$dsamaster-lifo-fifo-data-structure-management$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 21),
-  ($sv$dsamaster-valid-coordinate-pairs$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 22),
-  ($sv$dsamaster-valid-nested-tags$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 23),
-  ($sv$dsamaster-valid-crate-stacking$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 24),
-  ($sv$dsamaster-cargo-stack-operations$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 25),
-  ($sv$dsamaster-validate-crate-sequences$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 26),
-  ($sv$dsamaster-validate-nested-signal-pairs$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 27),
-  ($sv$dsamaster-warehouse-inventory-validation$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 28),
-  ($sv$dsamaster-evaluating-postfix-expressions-using-stack-1394$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 29),
-  ($sv$dsamaster-validated-vehicle-exit-sequence$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 30),
-  ($sv$dsamaster-efficient-minimal-value-retrieval$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 31),
-  ($sv$dsamaster-dynamic-minimum-keeper$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 32),
-  ($sv$dsamaster-bracket-sequence-validator$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 33),
-  ($sv$dsamaster-efficient-minimum-value-tracker$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 34),
-  ($sv$dsamaster-crushing-heavy-boxes$sv$, $sv$monotonic$sv$, $sv$extension$sv$, false, 19),
-  ($sv$dsamaster-daily-temperature-variations$sv$, $sv$monotonic$sv$, $sv$extension$sv$, false, 20),
-  ($sv$dsamaster-consecutive-next-greater-elements$sv$, $sv$monotonic$sv$, $sv$extension$sv$, false, 21),
-  ($sv$dsamaster-maximum-histogram-area$sv$, $sv$monotonic$sv$, $sv$extension$sv$, false, 22),
-  ($sv$dsamaster-daily-temperature-threshold$sv$, $sv$monotonic$sv$, $sv$foundation$sv$, true, 23),
-  ($sv$dsamaster-maximum-values-in-subsequences$sv$, $sv$monotonic$sv$, $sv$extension$sv$, false, 24),
-  ($sv$dsamaster-maximum-subsequence-value$sv$, $sv$monotonic$sv$, $sv$extension$sv$, false, 25),
-  ($sv$dsamaster-consecutive-maximum-values$sv$, $sv$monotonic$sv$, $sv$extension$sv$, false, 26),
-  ($sv$dsamaster-triple-element-summation$sv$, $sv$monotonic$sv$, $sv$extension$sv$, false, 27),
-  ($sv$dsamaster-sequence-optimization-problem$sv$, $sv$monotonic$sv$, $sv$extension$sv$, false, 28),
-  ($sv$dsamaster-insert-ingredients-in-sorted-order$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 18),
-  ($sv$dsamaster-merge-two-sorted-linked-lists$sv$, $sv$linked-lists$sv$, $sv$foundation$sv$, true, 19),
-  ($sv$dsamaster-total-node-weight-calculation$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 20),
-  ($sv$dsamaster-partitioned-linked-list-reordering$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 21),
-  ($sv$dsamaster-invertible-node-chain-reversal$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 22),
-  ($sv$dsamaster-invert-interspersed-nodes$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 23),
-  ($sv$dsamaster-interleaved-reversal-of-nodes-in-a-sequence$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 24),
-  ($sv$dsamaster-invert-node-connections$sv$, $sv$linked-lists$sv$, $sv$foundation$sv$, true, 25),
-  ($sv$dsamaster-minimal-node-identification-within-cyclic-linked-l$sv$, $sv$fast-slow-pointers$sv$, $sv$extension$sv$, false, 10),
-  ($sv$dsamaster-terminal-node-detection-circular-singly-linked-lis$sv$, $sv$fast-slow-pointers$sv$, $sv$extension$sv$, false, 11),
-  ($sv$dsamaster-middle-node-value-retrieval$sv$, $sv$fast-slow-pointers$sv$, $sv$foundation$sv$, true, 12),
-  ($sv$dsamaster-combinatorial-weight-distribution$sv$, $sv$recursion$sv$, $sv$extension$sv$, false, 13),
-  ($sv$dsamaster-boundary-length-calculator$sv$, $sv$recursion$sv$, $sv$extension$sv$, false, 14),
-  ($sv$dsamaster-wormhole-route-combinations$sv$, $sv$recursion$sv$, $sv$extension$sv$, false, 15),
-  ($sv$dsamaster-interleaved-recursive-sequences$sv$, $sv$recursion$sv$, $sv$extension$sv$, false, 16),
-  ($sv$dsamaster-balanced-hyperjump-sequences$sv$, $sv$recursion$sv$, $sv$extension$sv$, false, 17),
-  ($sv$dsamaster-odd-depth-leaf-sum$sv$, $sv$trees$sv$, $sv$foundation$sv$, true, 26),
-  ($sv$dsamaster-binary-tree-diameter$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 27),
-  ($sv$dsamaster-binary-tree-common-ancestor-node$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 28),
-  ($sv$dsamaster-maximum-root-leaf-path-sum$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 29),
-  ($sv$dsamaster-ask-us-return$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 30),
-  ($sv$dsamaster-optimal-subtree-sum$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 31),
-  ($sv$dsamaster-maximize-element-fit-count$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 32),
-  ($sv$dsamaster-count-single-child-nodes$sv$, $sv$trees$sv$, $sv$foundation$sv$, true, 33),
-  ($sv$dsamaster-graph-connectivity-checker$sv$, $sv$dfs$sv$, $sv$extension$sv$, false, 15),
-  ($sv$dsamaster-graph-depth-first-traversal-order$sv$, $sv$dfs$sv$, $sv$extension$sv$, false, 16),
-  ($sv$dsamaster-closed-path-validator$sv$, $sv$dfs$sv$, $sv$extension$sv$, false, 17),
-  ($sv$dsamaster-identify-cyclic-patterns-in-network-structures$sv$, $sv$dfs$sv$, $sv$extension$sv$, false, 18),
-  ($sv$dsamaster-minimum-cycle-basis-enumeration$sv$, $sv$advanced-graphs$sv$, $sv$extension$sv$, false, 13),
-  ($sv$dsamaster-maximum-path-product-in-a-tree$sv$, $sv$dp-advanced$sv$, $sv$extension$sv$, false, 22),
-  ($sv$dsamaster-maximum-tree-diameter$sv$, $sv$dp-advanced$sv$, $sv$extension$sv$, false, 23),
-  ($sv$dsamaster-minimal-vertex-partitioning$sv$, $sv$dp-advanced$sv$, $sv$extension$sv$, false, 24),
-  ($sv$dsamaster-maximum-profit-scheduled-deliveries$sv$, $sv$dp-advanced$sv$, $sv$extension$sv$, false, 25),
-  ($sv$dsamaster-frequent-digit-identifier$sv$, $sv$math$sv$, $sv$foundation$sv$, true, 16),
-  ($sv$dsamaster-element-occurrence-counter$sv$, $sv$math$sv$, $sv$foundation$sv$, true, 17),
-  ($sv$dsamaster-minimum-value-tracker$sv$, $sv$math$sv$, $sv$extension$sv$, false, 18),
-  ($sv$dsamaster-maximum-weighted-subset-sum$sv$, $sv$search-on-answer$sv$, $sv$extension$sv$, false, 16),
-  ($sv$dsamaster-optimal-route-calculation$sv$, $sv$shortest-paths$sv$, $sv$extension$sv$, false, 11),
-  ($sv$dsamaster-minimum-nested-depth$sv$, $sv$tries$sv$, $sv$extension$sv$, false, 14),
-  ($sv$dsamaster-minimal-layer-depth$sv$, $sv$tries$sv$, $sv$extension$sv$, false, 15),
   ($sv$design-parking-system$sv$, $sv$ex-parking-lot$sv$, $sv$foundation$sv$, true, 1),
   ($sv$design-browser-history$sv$, $sv$clean-code$sv$, $sv$core$sv$, true, 1),
   ($sv$design-underground-system$sv$, $sv$clean-code$sv$, $sv$core$sv$, true, 2),
@@ -30381,23 +30862,23 @@ insert into public.problem_topics (problem_id, topic_id, problem_set, is_core, s
   ($sv$arranging-coins$sv$, $sv$complexity$sv$, $sv$foundation$sv$, true, 14),
   ($sv$sum-of-square-numbers$sv$, $sv$complexity$sv$, $sv$pattern$sv$, true, 15),
   ($sv$count-the-digits-that-divide-a-number$sv$, $sv$complexity$sv$, $sv$foundation$sv$, true, 16),
-  ($sv$swapping-nodes-in-a-linked-list$sv$, $sv$fast-slow-pointers$sv$, $sv$pattern$sv$, true, 13),
-  ($sv$remove-zero-sum-consecutive-nodes-from-linked-list$sv$, $sv$fast-slow-pointers$sv$, $sv$pattern$sv$, true, 14),
-  ($sv$linked-list-components$sv$, $sv$fast-slow-pointers$sv$, $sv$pattern$sv$, true, 15),
-  ($sv$remove-duplicates-from-sorted-list-ii$sv$, $sv$fast-slow-pointers$sv$, $sv$pattern$sv$, true, 16),
-  ($sv$split-linked-list-in-parts$sv$, $sv$fast-slow-pointers$sv$, $sv$pattern$sv$, true, 17),
-  ($sv$convert-sorted-list-to-binary-search-tree$sv$, $sv$fast-slow-pointers$sv$, $sv$pattern$sv$, true, 18),
-  ($sv$meeting-rooms$sv$, $sv$intervals$sv$, $sv$foundation$sv$, true, 14),
-  ($sv$meeting-rooms-ii$sv$, $sv$intervals$sv$, $sv$pattern$sv$, true, 15),
-  ($sv$employee-free-time$sv$, $sv$intervals$sv$, $sv$advanced$sv$, true, 16),
-  ($sv$my-calendar-iii$sv$, $sv$intervals$sv$, $sv$advanced$sv$, true, 17),
-  ($sv$range-module$sv$, $sv$intervals$sv$, $sv$advanced$sv$, true, 18),
-  ($sv$meeting-rooms-iii$sv$, $sv$intervals$sv$, $sv$advanced$sv$, true, 19),
-  ($sv$count-days-without-meetings$sv$, $sv$intervals$sv$, $sv$pattern$sv$, true, 20),
-  ($sv$divide-intervals-into-minimum-number-of-groups$sv$, $sv$intervals$sv$, $sv$pattern$sv$, true, 21),
-  ($sv$count-integers-in-intervals$sv$, $sv$intervals$sv$, $sv$advanced$sv$, true, 22),
-  ($sv$video-stitching$sv$, $sv$intervals$sv$, $sv$pattern$sv$, true, 23),
-  ($sv$teemo-attacking$sv$, $sv$intervals$sv$, $sv$foundation$sv$, true, 24),
+  ($sv$swapping-nodes-in-a-linked-list$sv$, $sv$fast-slow-pointers$sv$, $sv$pattern$sv$, true, 10),
+  ($sv$remove-zero-sum-consecutive-nodes-from-linked-list$sv$, $sv$fast-slow-pointers$sv$, $sv$pattern$sv$, true, 11),
+  ($sv$linked-list-components$sv$, $sv$fast-slow-pointers$sv$, $sv$pattern$sv$, true, 12),
+  ($sv$remove-duplicates-from-sorted-list-ii$sv$, $sv$fast-slow-pointers$sv$, $sv$pattern$sv$, true, 13),
+  ($sv$split-linked-list-in-parts$sv$, $sv$fast-slow-pointers$sv$, $sv$pattern$sv$, true, 14),
+  ($sv$convert-sorted-list-to-binary-search-tree$sv$, $sv$fast-slow-pointers$sv$, $sv$pattern$sv$, true, 15),
+  ($sv$meeting-rooms$sv$, $sv$intervals$sv$, $sv$foundation$sv$, true, 13),
+  ($sv$meeting-rooms-ii$sv$, $sv$intervals$sv$, $sv$pattern$sv$, true, 14),
+  ($sv$employee-free-time$sv$, $sv$intervals$sv$, $sv$advanced$sv$, true, 15),
+  ($sv$my-calendar-iii$sv$, $sv$intervals$sv$, $sv$advanced$sv$, true, 16),
+  ($sv$range-module$sv$, $sv$intervals$sv$, $sv$advanced$sv$, true, 17),
+  ($sv$meeting-rooms-iii$sv$, $sv$intervals$sv$, $sv$advanced$sv$, true, 18),
+  ($sv$count-days-without-meetings$sv$, $sv$intervals$sv$, $sv$pattern$sv$, true, 19),
+  ($sv$divide-intervals-into-minimum-number-of-groups$sv$, $sv$intervals$sv$, $sv$pattern$sv$, true, 20),
+  ($sv$count-integers-in-intervals$sv$, $sv$intervals$sv$, $sv$advanced$sv$, true, 21),
+  ($sv$video-stitching$sv$, $sv$intervals$sv$, $sv$pattern$sv$, true, 22),
+  ($sv$teemo-attacking$sv$, $sv$intervals$sv$, $sv$foundation$sv$, true, 23),
   ($sv$shortest-path-to-get-all-keys$sv$, $sv$bfs$sv$, $sv$advanced$sv$, true, 14),
   ($sv$shortest-path-in-a-grid-with-obstacles-elimination$sv$, $sv$bfs$sv$, $sv$advanced$sv$, true, 15),
   ($sv$map-of-highest-peak$sv$, $sv$bfs$sv$, $sv$pattern$sv$, true, 16),
@@ -30405,10 +30886,10 @@ insert into public.problem_topics (problem_id, topic_id, problem_set, is_core, s
   ($sv$walls-and-gates$sv$, $sv$bfs$sv$, $sv$pattern$sv$, true, 18),
   ($sv$cut-off-trees-for-golf-event$sv$, $sv$bfs$sv$, $sv$advanced$sv$, true, 19),
   ($sv$minimum-moves-to-reach-target-with-rotations$sv$, $sv$bfs$sv$, $sv$advanced$sv$, true, 20),
-  ($sv$island-perimeter$sv$, $sv$dfs$sv$, $sv$foundation$sv$, true, 19),
-  ($sv$sum-root-to-leaf-numbers$sv$, $sv$dfs$sv$, $sv$pattern$sv$, true, 20),
-  ($sv$minimum-fuel-cost-to-report-to-the-capital$sv$, $sv$dfs$sv$, $sv$pattern$sv$, true, 21),
-  ($sv$number-of-distinct-islands$sv$, $sv$dfs$sv$, $sv$pattern$sv$, true, 22),
+  ($sv$island-perimeter$sv$, $sv$dfs$sv$, $sv$foundation$sv$, true, 15),
+  ($sv$sum-root-to-leaf-numbers$sv$, $sv$dfs$sv$, $sv$pattern$sv$, true, 16),
+  ($sv$minimum-fuel-cost-to-report-to-the-capital$sv$, $sv$dfs$sv$, $sv$pattern$sv$, true, 17),
+  ($sv$number-of-distinct-islands$sv$, $sv$dfs$sv$, $sv$pattern$sv$, true, 18),
   ($sv$find-all-groups-of-farmland$sv$, $sv$graph-representations$sv$, $sv$pattern$sv$, true, 10),
   ($sv$maximum-total-importance-of-roads$sv$, $sv$graph-representations$sv$, $sv$pattern$sv$, true, 11),
   ($sv$count-the-number-of-complete-components$sv$, $sv$graph-representations$sv$, $sv$pattern$sv$, true, 12),
@@ -30436,34 +30917,34 @@ insert into public.problem_topics (problem_id, topic_id, problem_set, is_core, s
   ($sv$graph-connectivity-with-threshold$sv$, $sv$union-find$sv$, $sv$advanced$sv$, true, 17),
   ($sv$graph-valid-tree$sv$, $sv$union-find$sv$, $sv$pattern$sv$, true, 18),
   ($sv$number-of-connected-components-in-an-undirected-graph$sv$, $sv$union-find$sv$, $sv$pattern$sv$, true, 19),
-  ($sv$minimum-cost-to-reach-destination-in-time$sv$, $sv$shortest-paths$sv$, $sv$advanced$sv$, true, 12),
-  ($sv$the-maze-ii$sv$, $sv$shortest-paths$sv$, $sv$pattern$sv$, true, 13),
-  ($sv$minimum-time-to-visit-a-cell-in-a-grid$sv$, $sv$shortest-paths$sv$, $sv$advanced$sv$, true, 14),
-  ($sv$find-edges-in-shortest-paths$sv$, $sv$shortest-paths$sv$, $sv$advanced$sv$, true, 15),
-  ($sv$minimum-time-to-visit-disappearing-nodes$sv$, $sv$shortest-paths$sv$, $sv$pattern$sv$, true, 16),
-  ($sv$modify-graph-edge-weights$sv$, $sv$shortest-paths$sv$, $sv$advanced$sv$, true, 17),
-  ($sv$number-of-restricted-paths-from-first-to-last-node$sv$, $sv$shortest-paths$sv$, $sv$pattern$sv$, true, 18),
-  ($sv$reachable-nodes-in-subdivided-graph$sv$, $sv$shortest-paths$sv$, $sv$advanced$sv$, true, 19),
-  ($sv$minimum-cost-of-a-path-with-special-roads$sv$, $sv$shortest-paths$sv$, $sv$pattern$sv$, true, 20),
+  ($sv$minimum-cost-to-reach-destination-in-time$sv$, $sv$shortest-paths$sv$, $sv$advanced$sv$, true, 11),
+  ($sv$the-maze-ii$sv$, $sv$shortest-paths$sv$, $sv$pattern$sv$, true, 12),
+  ($sv$minimum-time-to-visit-a-cell-in-a-grid$sv$, $sv$shortest-paths$sv$, $sv$advanced$sv$, true, 13),
+  ($sv$find-edges-in-shortest-paths$sv$, $sv$shortest-paths$sv$, $sv$advanced$sv$, true, 14),
+  ($sv$minimum-time-to-visit-disappearing-nodes$sv$, $sv$shortest-paths$sv$, $sv$pattern$sv$, true, 15),
+  ($sv$modify-graph-edge-weights$sv$, $sv$shortest-paths$sv$, $sv$advanced$sv$, true, 16),
+  ($sv$number-of-restricted-paths-from-first-to-last-node$sv$, $sv$shortest-paths$sv$, $sv$pattern$sv$, true, 17),
+  ($sv$reachable-nodes-in-subdivided-graph$sv$, $sv$shortest-paths$sv$, $sv$advanced$sv$, true, 18),
+  ($sv$minimum-cost-of-a-path-with-special-roads$sv$, $sv$shortest-paths$sv$, $sv$pattern$sv$, true, 19),
   ($sv$minimum-score-of-a-path-between-two-cities$sv$, $sv$mst$sv$, $sv$pattern$sv$, true, 6),
   ($sv$path-with-maximum-minimum-value$sv$, $sv$mst$sv$, $sv$pattern$sv$, true, 7),
   ($sv$connecting-cities-with-minimum-cost$sv$, $sv$mst$sv$, $sv$pattern$sv$, true, 8),
   ($sv$optimize-water-distribution-in-a-village$sv$, $sv$mst$sv$, $sv$advanced$sv$, true, 9),
-  ($sv$possible-bipartition$sv$, $sv$advanced-graphs$sv$, $sv$pattern$sv$, true, 14),
-  ($sv$kth-ancestor-of-a-tree-node$sv$, $sv$advanced-graphs$sv$, $sv$advanced$sv$, true, 15),
-  ($sv$maximum-students-taking-exam$sv$, $sv$advanced-graphs$sv$, $sv$advanced$sv$, true, 16),
-  ($sv$find-the-shortest-superstring$sv$, $sv$advanced-graphs$sv$, $sv$advanced$sv$, true, 17),
-  ($sv$count-subtrees-with-max-distance-between-cities$sv$, $sv$advanced-graphs$sv$, $sv$advanced$sv$, true, 18),
-  ($sv$minimum-edge-weight-equilibrium-queries-in-a-tree$sv$, $sv$advanced-graphs$sv$, $sv$advanced$sv$, true, 19),
-  ($sv$frog-position-after-t-seconds$sv$, $sv$advanced-graphs$sv$, $sv$advanced$sv$, true, 20),
-  ($sv$count-pairs-of-connectable-servers-in-a-weighted-tree-network$sv$, $sv$advanced-graphs$sv$, $sv$pattern$sv$, true, 21),
-  ($sv$prefix-and-suffix-search$sv$, $sv$tries$sv$, $sv$advanced$sv$, true, 16),
-  ($sv$count-prefix-and-suffix-pairs-ii$sv$, $sv$tries$sv$, $sv$advanced$sv$, true, 17),
-  ($sv$sum-of-prefix-scores-of-strings$sv$, $sv$tries$sv$, $sv$advanced$sv$, true, 18),
-  ($sv$longest-common-suffix-queries$sv$, $sv$tries$sv$, $sv$advanced$sv$, true, 19),
-  ($sv$word-squares$sv$, $sv$tries$sv$, $sv$advanced$sv$, true, 20),
-  ($sv$design-search-autocomplete-system$sv$, $sv$tries$sv$, $sv$advanced$sv$, true, 21),
-  ($sv$extra-characters-in-a-string$sv$, $sv$tries$sv$, $sv$pattern$sv$, true, 22),
+  ($sv$possible-bipartition$sv$, $sv$advanced-graphs$sv$, $sv$pattern$sv$, true, 13),
+  ($sv$kth-ancestor-of-a-tree-node$sv$, $sv$advanced-graphs$sv$, $sv$advanced$sv$, true, 14),
+  ($sv$maximum-students-taking-exam$sv$, $sv$advanced-graphs$sv$, $sv$advanced$sv$, true, 15),
+  ($sv$find-the-shortest-superstring$sv$, $sv$advanced-graphs$sv$, $sv$advanced$sv$, true, 16),
+  ($sv$count-subtrees-with-max-distance-between-cities$sv$, $sv$advanced-graphs$sv$, $sv$advanced$sv$, true, 17),
+  ($sv$minimum-edge-weight-equilibrium-queries-in-a-tree$sv$, $sv$advanced-graphs$sv$, $sv$advanced$sv$, true, 18),
+  ($sv$frog-position-after-t-seconds$sv$, $sv$advanced-graphs$sv$, $sv$advanced$sv$, true, 19),
+  ($sv$count-pairs-of-connectable-servers-in-a-weighted-tree-network$sv$, $sv$advanced-graphs$sv$, $sv$pattern$sv$, true, 20),
+  ($sv$prefix-and-suffix-search$sv$, $sv$tries$sv$, $sv$advanced$sv$, true, 14),
+  ($sv$count-prefix-and-suffix-pairs-ii$sv$, $sv$tries$sv$, $sv$advanced$sv$, true, 15),
+  ($sv$sum-of-prefix-scores-of-strings$sv$, $sv$tries$sv$, $sv$advanced$sv$, true, 16),
+  ($sv$longest-common-suffix-queries$sv$, $sv$tries$sv$, $sv$advanced$sv$, true, 17),
+  ($sv$word-squares$sv$, $sv$tries$sv$, $sv$advanced$sv$, true, 18),
+  ($sv$design-search-autocomplete-system$sv$, $sv$tries$sv$, $sv$advanced$sv$, true, 19),
+  ($sv$extra-characters-in-a-string$sv$, $sv$tries$sv$, $sv$pattern$sv$, true, 20),
   ($sv$serialize-and-deserialize-bst$sv$, $sv$bst$sv$, $sv$pattern$sv$, true, 17),
   ($sv$convert-bst-to-greater-tree$sv$, $sv$bst$sv$, $sv$pattern$sv$, true, 18),
   ($sv$balance-a-binary-search-tree$sv$, $sv$bst$sv$, $sv$pattern$sv$, true, 19),
@@ -30472,15 +30953,15 @@ insert into public.problem_topics (problem_id, topic_id, problem_set, is_core, s
   ($sv$find-mode-in-binary-search-tree$sv$, $sv$bst$sv$, $sv$foundation$sv$, true, 22),
   ($sv$inorder-successor-in-bst$sv$, $sv$bst$sv$, $sv$pattern$sv$, true, 23),
   ($sv$contains-duplicate-iii$sv$, $sv$bst$sv$, $sv$advanced$sv$, true, 24),
-  ($sv$minimize-max-distance-to-gas-station$sv$, $sv$search-on-answer$sv$, $sv$advanced$sv$, true, 17),
-  ($sv$maximum-running-time-of-n-computers$sv$, $sv$search-on-answer$sv$, $sv$advanced$sv$, true, 18),
-  ($sv$maximum-number-of-removable-characters$sv$, $sv$search-on-answer$sv$, $sv$pattern$sv$, true, 19),
-  ($sv$minimize-the-maximum-of-two-arrays$sv$, $sv$search-on-answer$sv$, $sv$pattern$sv$, true, 20),
-  ($sv$nth-magical-number$sv$, $sv$search-on-answer$sv$, $sv$advanced$sv$, true, 21),
-  ($sv$k-th-smallest-prime-fraction$sv$, $sv$search-on-answer$sv$, $sv$pattern$sv$, true, 22),
-  ($sv$minimum-time-to-repair-cars$sv$, $sv$search-on-answer$sv$, $sv$pattern$sv$, true, 23),
-  ($sv$house-robber-iv$sv$, $sv$search-on-answer$sv$, $sv$pattern$sv$, true, 24),
-  ($sv$minimize-maximum-of-array$sv$, $sv$search-on-answer$sv$, $sv$pattern$sv$, true, 25),
+  ($sv$minimize-max-distance-to-gas-station$sv$, $sv$search-on-answer$sv$, $sv$advanced$sv$, true, 16),
+  ($sv$maximum-running-time-of-n-computers$sv$, $sv$search-on-answer$sv$, $sv$advanced$sv$, true, 17),
+  ($sv$maximum-number-of-removable-characters$sv$, $sv$search-on-answer$sv$, $sv$pattern$sv$, true, 18),
+  ($sv$minimize-the-maximum-of-two-arrays$sv$, $sv$search-on-answer$sv$, $sv$pattern$sv$, true, 19),
+  ($sv$nth-magical-number$sv$, $sv$search-on-answer$sv$, $sv$advanced$sv$, true, 20),
+  ($sv$k-th-smallest-prime-fraction$sv$, $sv$search-on-answer$sv$, $sv$pattern$sv$, true, 21),
+  ($sv$minimum-time-to-repair-cars$sv$, $sv$search-on-answer$sv$, $sv$pattern$sv$, true, 22),
+  ($sv$house-robber-iv$sv$, $sv$search-on-answer$sv$, $sv$pattern$sv$, true, 23),
+  ($sv$minimize-maximum-of-array$sv$, $sv$search-on-answer$sv$, $sv$pattern$sv$, true, 24),
   ($sv$gray-code$sv$, $sv$bit-manipulation$sv$, $sv$pattern$sv$, true, 17),
   ($sv$maximum-product-of-word-lengths$sv$, $sv$bit-manipulation$sv$, $sv$pattern$sv$, true, 18),
   ($sv$find-the-original-array-of-prefix-xor$sv$, $sv$bit-manipulation$sv$, $sv$pattern$sv$, true, 19),
@@ -30488,27 +30969,27 @@ insert into public.problem_topics (problem_id, topic_id, problem_set, is_core, s
   ($sv$divide-two-integers$sv$, $sv$bit-manipulation$sv$, $sv$pattern$sv$, true, 21),
   ($sv$utf-8-validation$sv$, $sv$bit-manipulation$sv$, $sv$pattern$sv$, true, 22),
   ($sv$binary-watch$sv$, $sv$bit-manipulation$sv$, $sv$foundation$sv$, true, 23),
-  ($sv$n-th-tribonacci-number$sv$, $sv$recursion$sv$, $sv$foundation$sv$, true, 18),
-  ($sv$strobogrammatic-number-ii$sv$, $sv$recursion$sv$, $sv$pattern$sv$, true, 19),
-  ($sv$elimination-game$sv$, $sv$recursion$sv$, $sv$pattern$sv$, true, 20),
-  ($sv$special-binary-string$sv$, $sv$recursion$sv$, $sv$advanced$sv$, true, 21),
-  ($sv$water-and-jug-problem$sv$, $sv$math$sv$, $sv$pattern$sv$, true, 19),
-  ($sv$random-pick-with-weight$sv$, $sv$math$sv$, $sv$pattern$sv$, true, 20),
-  ($sv$implement-rand10-using-rand7$sv$, $sv$math$sv$, $sv$pattern$sv$, true, 21),
-  ($sv$max-points-on-a-line$sv$, $sv$math$sv$, $sv$advanced$sv$, true, 22),
-  ($sv$erect-the-fence$sv$, $sv$math$sv$, $sv$advanced$sv$, true, 23),
-  ($sv$super-pow$sv$, $sv$math$sv$, $sv$pattern$sv$, true, 24),
-  ($sv$nth-digit$sv$, $sv$math$sv$, $sv$pattern$sv$, true, 25),
-  ($sv$perfect-number$sv$, $sv$math$sv$, $sv$foundation$sv$, true, 26),
-  ($sv$valid-square$sv$, $sv$math$sv$, $sv$pattern$sv$, true, 27),
-  ($sv$self-dividing-numbers$sv$, $sv$math$sv$, $sv$foundation$sv$, true, 28),
-  ($sv$add-binary$sv$, $sv$math$sv$, $sv$foundation$sv$, true, 29),
-  ($sv$count-anagrams$sv$, $sv$math$sv$, $sv$advanced$sv$, true, 30),
-  ($sv$number-of-ways-to-reorder-array-to-get-same-bst$sv$, $sv$math$sv$, $sv$advanced$sv$, true, 31),
-  ($sv$minimum-cost-to-hire-k-workers$sv$, $sv$heaps$sv$, $sv$advanced$sv$, true, 24),
-  ($sv$seat-reservation-manager$sv$, $sv$heaps$sv$, $sv$pattern$sv$, true, 25),
-  ($sv$total-cost-to-hire-k-workers$sv$, $sv$heaps$sv$, $sv$pattern$sv$, true, 26),
-  ($sv$process-tasks-using-servers$sv$, $sv$heaps$sv$, $sv$pattern$sv$, true, 27),
+  ($sv$n-th-tribonacci-number$sv$, $sv$recursion$sv$, $sv$foundation$sv$, true, 13),
+  ($sv$strobogrammatic-number-ii$sv$, $sv$recursion$sv$, $sv$pattern$sv$, true, 14),
+  ($sv$elimination-game$sv$, $sv$recursion$sv$, $sv$pattern$sv$, true, 15),
+  ($sv$special-binary-string$sv$, $sv$recursion$sv$, $sv$advanced$sv$, true, 16),
+  ($sv$water-and-jug-problem$sv$, $sv$math$sv$, $sv$pattern$sv$, true, 16),
+  ($sv$random-pick-with-weight$sv$, $sv$math$sv$, $sv$pattern$sv$, true, 17),
+  ($sv$implement-rand10-using-rand7$sv$, $sv$math$sv$, $sv$pattern$sv$, true, 18),
+  ($sv$max-points-on-a-line$sv$, $sv$math$sv$, $sv$advanced$sv$, true, 19),
+  ($sv$erect-the-fence$sv$, $sv$math$sv$, $sv$advanced$sv$, true, 20),
+  ($sv$super-pow$sv$, $sv$math$sv$, $sv$pattern$sv$, true, 21),
+  ($sv$nth-digit$sv$, $sv$math$sv$, $sv$pattern$sv$, true, 22),
+  ($sv$perfect-number$sv$, $sv$math$sv$, $sv$foundation$sv$, true, 23),
+  ($sv$valid-square$sv$, $sv$math$sv$, $sv$pattern$sv$, true, 24),
+  ($sv$self-dividing-numbers$sv$, $sv$math$sv$, $sv$foundation$sv$, true, 25),
+  ($sv$add-binary$sv$, $sv$math$sv$, $sv$foundation$sv$, true, 26),
+  ($sv$count-anagrams$sv$, $sv$math$sv$, $sv$advanced$sv$, true, 27),
+  ($sv$number-of-ways-to-reorder-array-to-get-same-bst$sv$, $sv$math$sv$, $sv$advanced$sv$, true, 28),
+  ($sv$minimum-cost-to-hire-k-workers$sv$, $sv$heaps$sv$, $sv$advanced$sv$, true, 19),
+  ($sv$seat-reservation-manager$sv$, $sv$heaps$sv$, $sv$pattern$sv$, true, 20),
+  ($sv$total-cost-to-hire-k-workers$sv$, $sv$heaps$sv$, $sv$pattern$sv$, true, 21),
+  ($sv$process-tasks-using-servers$sv$, $sv$heaps$sv$, $sv$pattern$sv$, true, 22),
   ($sv$recyclable-and-low-fat-products$sv$, $sv$relational-fundamentals$sv$, $sv$foundation$sv$, true, 1),
   ($sv$find-customer-referee$sv$, $sv$relational-fundamentals$sv$, $sv$foundation$sv$, true, 2),
   ($sv$big-countries$sv$, $sv$relational-fundamentals$sv$, $sv$foundation$sv$, true, 3),
@@ -30586,223 +31067,389 @@ insert into public.problem_topics (problem_id, topic_id, problem_set, is_core, s
   ($sv$encode-and-decode-tinyurl$sv$, $sv$cs-url-shortener$sv$, $sv$pattern$sv$, true, 1),
   ($sv$design-file-system$sv$, $sv$cs-file-storage$sv$, $sv$pattern$sv$, true, 1),
   ($sv$design-in-memory-file-system$sv$, $sv$cs-file-storage$sv$, $sv$advanced$sv$, true, 2),
-  ($sv$armstrong-number$sv$, $sv$math$sv$, $sv$extension$sv$, false, 32),
-  ($sv$largest-odd-number-in-string$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 126),
-  ($sv$rotate-string$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 127),
-  ($sv$max-consecutive-ones$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 128),
-  ($sv$buildings-with-an-ocean-view$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 129),
-  ($sv$rearrange-array-elements-by-sign$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 130),
-  ($sv$remove-outermost-parentheses$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 131),
-  ($sv$maximum-nesting-depth-of-the-parentheses$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 132),
-  ($sv$sum-of-beauty-of-all-substrings$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 133),
-  ($sv$count-and-say$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 134),
-  ($sv$repeated-string-match$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 135),
-  ($sv$shortest-palindrome$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 136),
-  ($sv$longest-happy-prefix$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 137),
-  ($sv$check-if-array-is-sorted-and-rotated$sv$, $sv$recursion$sv$, $sv$extension$sv$, false, 22),
-  ($sv$maximum-size-subarray-sum-equals-k$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 48),
-  ($sv$search-a-2d-matrix-ii$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 31),
-  ($sv$find-a-peak-element-ii$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 32),
-  ($sv$median-of-a-row-wise-sorted-matrix$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 33),
-  ($sv$combination-sum-iii$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 28),
-  ($sv$plus-one-linked-list$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 26),
+  ($sv$armstrong-number$sv$, $sv$math$sv$, $sv$extension$sv$, false, 29),
+  ($sv$largest-odd-number-in-string$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 33),
+  ($sv$rotate-string$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 34),
+  ($sv$max-consecutive-ones$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 35),
+  ($sv$buildings-with-an-ocean-view$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 36),
+  ($sv$rearrange-array-elements-by-sign$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 37),
+  ($sv$remove-outermost-parentheses$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 38),
+  ($sv$maximum-nesting-depth-of-the-parentheses$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 39),
+  ($sv$sum-of-beauty-of-all-substrings$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 40),
+  ($sv$count-and-say$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 41),
+  ($sv$repeated-string-match$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 42),
+  ($sv$shortest-palindrome$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 43),
+  ($sv$longest-happy-prefix$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 44),
+  ($sv$check-if-array-is-sorted-and-rotated$sv$, $sv$recursion$sv$, $sv$extension$sv$, false, 17),
+  ($sv$maximum-size-subarray-sum-equals-k$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 20),
+  ($sv$search-a-2d-matrix-ii$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 19),
+  ($sv$find-a-peak-element-ii$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 20),
+  ($sv$median-of-a-row-wise-sorted-matrix$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 21),
+  ($sv$combination-sum-iii$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 19),
+  ($sv$plus-one-linked-list$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 18),
   ($sv$minimum-bit-flips-to-convert-number$sv$, $sv$bit-manipulation$sv$, $sv$extension$sv$, false, 24),
-  ($sv$longest-substring-with-at-most-k-distinct-characters$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 34),
-  ($sv$minimum-window-subsequence$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 35),
-  ($sv$number-of-substrings-containing-all-three-characters$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 36),
-  ($sv$binary-subarrays-with-sum$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 37),
-  ($sv$binary-tree-preorder-traversal$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 34),
-  ($sv$binary-tree-postorder-traversal$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 35),
-  ($sv$boundary-of-binary-tree$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 36),
-  ($sv$count-complete-tree-nodes$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 37),
-  ($sv$construct-binary-tree-from-inorder-and-postorder-traversal$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 38),
+  ($sv$longest-substring-with-at-most-k-distinct-characters$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 17),
+  ($sv$minimum-window-subsequence$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 18),
+  ($sv$number-of-substrings-containing-all-three-characters$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 19),
+  ($sv$binary-subarrays-with-sum$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 20),
+  ($sv$binary-tree-preorder-traversal$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 26),
+  ($sv$binary-tree-postorder-traversal$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 27),
+  ($sv$boundary-of-binary-tree$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 28),
+  ($sv$count-complete-tree-nodes$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 29),
+  ($sv$construct-binary-tree-from-inorder-and-postorder-traversal$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 30),
   ($sv$largest-bst-subtree$sv$, $sv$bst$sv$, $sv$extension$sv$, false, 25),
-  ($sv$rank-transform-of-an-array$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 28),
-  ($sv$minimum-cost-to-connect-sticks$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 29),
-  ($sv$count-square-submatrices-with-all-ones$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 23),
-  ($sv$last-stone-weight-ii$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 24),
-  ($sv$minimum-insertion-steps-to-make-a-string-palindrome$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 25),
-  ($sv$delete-operation-for-two-strings$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 26),
-  ($sv$shortest-common-supersequence$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 27),
-  ($sv$count-palindromic-subsequences$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 28),
-  ($sv$largest-divisible-subset$sv$, $sv$dp-1d$sv$, $sv$extension$sv$, false, 31),
-  ($sv$longest-string-chain$sv$, $sv$dp-1d$sv$, $sv$extension$sv$, false, 32),
-  ($sv$palindrome-partitioning-ii$sv$, $sv$dp-advanced$sv$, $sv$extension$sv$, false, 26),
-  ($sv$partition-array-for-maximum-sum$sv$, $sv$dp-advanced$sv$, $sv$extension$sv$, false, 27),
-  ($sv$parsing-a-boolean-expression$sv$, $sv$dp-advanced$sv$, $sv$extension$sv$, false, 28),
-  ($sv$implement-trie-ii-prefix-tree$sv$, $sv$tries$sv$, $sv$extension$sv$, false, 23),
-  ($sv$longest-word-with-all-prefixes$sv$, $sv$tries$sv$, $sv$extension$sv$, false, 24),
-  ($sv$number-of-distinct-substrings-in-a-string$sv$, $sv$tries$sv$, $sv$extension$sv$, false, 25),
-  ($sv$tuf-pattern-1$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 138),
-  ($sv$tuf-pattern-2$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 139),
-  ($sv$tuf-pattern-3$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 140),
-  ($sv$tuf-pattern-4$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 141),
-  ($sv$tuf-pattern-5$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 142),
-  ($sv$tuf-pattern-6$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 143),
-  ($sv$tuf-pattern-7$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 144),
-  ($sv$tuf-pattern-8$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 145),
-  ($sv$tuf-pattern-9$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 146),
-  ($sv$tuf-pattern-10$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 147),
-  ($sv$tuf-pattern-11$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 148),
-  ($sv$tuf-pattern-12$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 149),
-  ($sv$tuf-pattern-13$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 150),
-  ($sv$tuf-pattern-14$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 151),
-  ($sv$tuf-pattern-15$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 152),
-  ($sv$tuf-pattern-16$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 153),
-  ($sv$tuf-pattern-17$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 154),
-  ($sv$tuf-pattern-18$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 155),
-  ($sv$tuf-pattern-19$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 156),
-  ($sv$tuf-pattern-20$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 157),
-  ($sv$tuf-pattern-21$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 158),
-  ($sv$tuf-pattern-22$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 159),
-  ($sv$tuf-count-all-digits-of-a-number$sv$, $sv$math$sv$, $sv$extension$sv$, false, 33),
-  ($sv$tuf-count-number-of-odd-digits-in-a-number$sv$, $sv$math$sv$, $sv$extension$sv$, false, 34),
-  ($sv$tuf-return-the-largest-digit-in-a-number$sv$, $sv$math$sv$, $sv$extension$sv$, false, 35),
-  ($sv$tuf-factorial-of-a-given-number-i$sv$, $sv$math$sv$, $sv$extension$sv$, false, 36),
-  ($sv$tuf-check-for-prime-number$sv$, $sv$math$sv$, $sv$extension$sv$, false, 37),
-  ($sv$tuf-gcd-of-two-numbers$sv$, $sv$math$sv$, $sv$extension$sv$, false, 38),
-  ($sv$tuf-lcm-of-two-numbers$sv$, $sv$math$sv$, $sv$extension$sv$, false, 39),
-  ($sv$tuf-divisors-of-a-number$sv$, $sv$math$sv$, $sv$extension$sv$, false, 40),
-  ($sv$tuf-sum-of-array-elements$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 160),
-  ($sv$tuf-count-of-odd-numbers-in-array$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 161),
-  ($sv$tuf-check-if-the-array-is-sorted-i$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 162),
-  ($sv$tuf-reverse-an-array$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 163),
-  ($sv$tuf-highest-occurring-element-in-an-array$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 49),
-  ($sv$tuf-second-highest-occurring-element$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 50),
-  ($sv$tuf-sum-of-highest-and-lowest-frequency$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 51),
-  ($sv$tuf-sum-of-first-n-numbers$sv$, $sv$recursion$sv$, $sv$extension$sv$, false, 23),
-  ($sv$tuf-factorial-of-a-given-number-ii$sv$, $sv$recursion$sv$, $sv$extension$sv$, false, 24),
-  ($sv$tuf-sum-of-array-elements-ii$sv$, $sv$recursion$sv$, $sv$extension$sv$, false, 25),
-  ($sv$tuf-check-if-a-number-is-prime-or-not$sv$, $sv$recursion$sv$, $sv$extension$sv$, false, 26),
-  ($sv$tuf-reverse-an-array-ii$sv$, $sv$recursion$sv$, $sv$extension$sv$, false, 27),
-  ($sv$tuf-sum-of-digits-in-a-given-number$sv$, $sv$recursion$sv$, $sv$extension$sv$, false, 28),
-  ($sv$tuf-selection-sort$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 27),
-  ($sv$tuf-bubble-sort$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 28),
-  ($sv$tuf-insertion-sorting$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 29),
-  ($sv$tuf-merge-sorting$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 30),
-  ($sv$tuf-quick-sorting$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 31),
-  ($sv$tuf-recursive-bubble-sort$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 32),
-  ($sv$tuf-recursive-insertion-sort$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 33),
-  ($sv$tuf-linear-search$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 164),
-  ($sv$tuf-largest-element$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 165),
-  ($sv$tuf-second-largest-element$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 166),
-  ($sv$tuf-union-of-two-sorted-arrays$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 167),
-  ($sv$tuf-intersection-of-two-sorted-arrays$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 168),
-  ($sv$tuf-pascals-triangle-iii$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 169),
-  ($sv$tuf-find-the-repeating-and-missing-number$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 170),
-  ($sv$tuf-count-inversions$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 171),
-  ($sv$tuf-count-subarrays-with-given-xor-k$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 52),
-  ($sv$tuf-lower-bound-$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 34),
-  ($sv$tuf-upper-bound$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 35),
-  ($sv$tuf-floor-and-ceil-in-sorted-array$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 36),
-  ($sv$tuf-find-out-how-many-times-the-array-is-rotated$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 37),
-  ($sv$tuf-count-occurrences-in-a-sorted-array$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 38),
-  ($sv$tuf-find-nth-root-of-a-number$sv$, $sv$search-on-answer$sv$, $sv$extension$sv$, false, 26),
-  ($sv$tuf-aggressive-cows$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 39),
-  ($sv$tuf-kth-element-of-2-sorted-arrays$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 40),
-  ($sv$tuf-find-row-with-maximum-1s$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 41),
-  ($sv$tuf-count-number-of-substring$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 172),
-  ($sv$tuf-reverse-a-stack$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 29),
-  ($sv$tuf-check-if-there-exists-a-subsequence-with-sum-k$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 30),
-  ($sv$tuf-count-all-subsequences-with-sum-k$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 31),
-  ($sv$tuf-generate-binary-strings-without-consecutive-1s$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 32),
-  ($sv$tuf-rat-in-a-maze$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 33),
-  ($sv$tuf-m-coloring-problem$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 34),
-  ($sv$tuf-traversal-in-linked-list$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 27),
-  ($sv$tuf-deletion-of-the-head-of-ll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 28),
-  ($sv$tuf-deletion-of-the-tail-of-ll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 29),
-  ($sv$tuf-deletion-of-the-kth-element-of-ll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 30),
-  ($sv$tuf-delete-the-element-with-value-x$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 31),
-  ($sv$tuf-insertion-at-the-head-of-ll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 32),
-  ($sv$tuf-insertion-at-the-tail-of-ll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 33),
-  ($sv$tuf-insertion-at-the-kth-position-of-ll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 34),
-  ($sv$tuf-insertion-before-the-value-x-in-ll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 35),
-  ($sv$tuf-find-the-length-of-the-linked-list$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 36),
-  ($sv$tuf-search-in-linked-list$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 37),
-  ($sv$tuf-convert-array-to-dll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 38),
-  ($sv$tuf-delete-tail-of-dll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 39),
-  ($sv$tuf-delete-kth-element-of-dll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 40),
-  ($sv$tuf-removing-given-node-in-dll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 41),
-  ($sv$tuf-insert-node-before-head-in-dll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 42),
-  ($sv$tuf-insert-node-before-tail-in-dll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 43),
-  ($sv$tuf-insert-node-before-kth-node-in-dll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 44),
-  ($sv$tuf-insert-before-given-node-in-dll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 45),
-  ($sv$tuf-delete-head-of-dll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 46),
-  ($sv$tuf-sort-a-ll-of-0s-1s-and-2s$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 47),
-  ($sv$tuf-length-of-loop-in-ll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 48),
-  ($sv$tuf-flattening-of-ll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 49),
-  ($sv$tuf-delete-all-occurrences-of-a-key-in-dll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 50),
-  ($sv$tuf-remove-duplicated-from-sorted-dll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 51),
-  ($sv$tuf-find-pairs-with-given-sum-in-doubly-linked-list$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 52),
+  ($sv$rank-transform-of-an-array$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 23),
+  ($sv$minimum-cost-to-connect-sticks$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 24),
+  ($sv$count-square-submatrices-with-all-ones$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 20),
+  ($sv$last-stone-weight-ii$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 21),
+  ($sv$minimum-insertion-steps-to-make-a-string-palindrome$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 22),
+  ($sv$delete-operation-for-two-strings$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 23),
+  ($sv$shortest-common-supersequence$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 24),
+  ($sv$count-palindromic-subsequences$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 25),
+  ($sv$largest-divisible-subset$sv$, $sv$dp-1d$sv$, $sv$extension$sv$, false, 22),
+  ($sv$longest-string-chain$sv$, $sv$dp-1d$sv$, $sv$extension$sv$, false, 23),
+  ($sv$palindrome-partitioning-ii$sv$, $sv$dp-advanced$sv$, $sv$extension$sv$, false, 22),
+  ($sv$partition-array-for-maximum-sum$sv$, $sv$dp-advanced$sv$, $sv$extension$sv$, false, 23),
+  ($sv$parsing-a-boolean-expression$sv$, $sv$dp-advanced$sv$, $sv$extension$sv$, false, 24),
+  ($sv$implement-trie-ii-prefix-tree$sv$, $sv$tries$sv$, $sv$extension$sv$, false, 21),
+  ($sv$longest-word-with-all-prefixes$sv$, $sv$tries$sv$, $sv$extension$sv$, false, 22),
+  ($sv$number-of-distinct-substrings-in-a-string$sv$, $sv$tries$sv$, $sv$extension$sv$, false, 23),
+  ($sv$tuf-pattern-1$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 45),
+  ($sv$tuf-pattern-2$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 46),
+  ($sv$tuf-pattern-3$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 47),
+  ($sv$tuf-pattern-4$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 48),
+  ($sv$tuf-pattern-5$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 49),
+  ($sv$tuf-pattern-6$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 50),
+  ($sv$tuf-pattern-7$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 51),
+  ($sv$tuf-pattern-8$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 52),
+  ($sv$tuf-pattern-9$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 53),
+  ($sv$tuf-pattern-10$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 54),
+  ($sv$tuf-pattern-11$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 55),
+  ($sv$tuf-pattern-12$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 56),
+  ($sv$tuf-pattern-13$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 57),
+  ($sv$tuf-pattern-14$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 58),
+  ($sv$tuf-pattern-15$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 59),
+  ($sv$tuf-pattern-16$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 60),
+  ($sv$tuf-pattern-17$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 61),
+  ($sv$tuf-pattern-18$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 62),
+  ($sv$tuf-pattern-19$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 63),
+  ($sv$tuf-pattern-20$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 64),
+  ($sv$tuf-pattern-21$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 65),
+  ($sv$tuf-pattern-22$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 66),
+  ($sv$tuf-count-all-digits-of-a-number$sv$, $sv$math$sv$, $sv$extension$sv$, false, 30),
+  ($sv$tuf-count-number-of-odd-digits-in-a-number$sv$, $sv$math$sv$, $sv$extension$sv$, false, 31),
+  ($sv$tuf-return-the-largest-digit-in-a-number$sv$, $sv$math$sv$, $sv$extension$sv$, false, 32),
+  ($sv$tuf-factorial-of-a-given-number-i$sv$, $sv$math$sv$, $sv$extension$sv$, false, 33),
+  ($sv$tuf-check-for-prime-number$sv$, $sv$math$sv$, $sv$extension$sv$, false, 34),
+  ($sv$tuf-gcd-of-two-numbers$sv$, $sv$math$sv$, $sv$extension$sv$, false, 35),
+  ($sv$tuf-lcm-of-two-numbers$sv$, $sv$math$sv$, $sv$extension$sv$, false, 36),
+  ($sv$tuf-divisors-of-a-number$sv$, $sv$math$sv$, $sv$extension$sv$, false, 37),
+  ($sv$tuf-sum-of-array-elements$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 67),
+  ($sv$tuf-count-of-odd-numbers-in-array$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 68),
+  ($sv$tuf-check-if-the-array-is-sorted-i$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 69),
+  ($sv$tuf-reverse-an-array$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 70),
+  ($sv$tuf-highest-occurring-element-in-an-array$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 21),
+  ($sv$tuf-second-highest-occurring-element$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 22),
+  ($sv$tuf-sum-of-highest-and-lowest-frequency$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 23),
+  ($sv$tuf-sum-of-first-n-numbers$sv$, $sv$recursion$sv$, $sv$extension$sv$, false, 18),
+  ($sv$tuf-factorial-of-a-given-number-ii$sv$, $sv$recursion$sv$, $sv$extension$sv$, false, 19),
+  ($sv$tuf-sum-of-array-elements-ii$sv$, $sv$recursion$sv$, $sv$extension$sv$, false, 20),
+  ($sv$tuf-check-if-a-number-is-prime-or-not$sv$, $sv$recursion$sv$, $sv$extension$sv$, false, 21),
+  ($sv$tuf-reverse-an-array-ii$sv$, $sv$recursion$sv$, $sv$extension$sv$, false, 22),
+  ($sv$tuf-sum-of-digits-in-a-given-number$sv$, $sv$recursion$sv$, $sv$extension$sv$, false, 23),
+  ($sv$tuf-selection-sort$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 17),
+  ($sv$tuf-bubble-sort$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 18),
+  ($sv$tuf-insertion-sorting$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 19),
+  ($sv$tuf-merge-sorting$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 20),
+  ($sv$tuf-quick-sorting$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 21),
+  ($sv$tuf-recursive-bubble-sort$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 22),
+  ($sv$tuf-recursive-insertion-sort$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 23),
+  ($sv$tuf-linear-search$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 71),
+  ($sv$tuf-largest-element$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 72),
+  ($sv$tuf-second-largest-element$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 73),
+  ($sv$tuf-union-of-two-sorted-arrays$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 74),
+  ($sv$tuf-intersection-of-two-sorted-arrays$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 75),
+  ($sv$tuf-pascals-triangle-iii$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 76),
+  ($sv$tuf-find-the-repeating-and-missing-number$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 77),
+  ($sv$tuf-count-inversions$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 78),
+  ($sv$tuf-count-subarrays-with-given-xor-k$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 24),
+  ($sv$tuf-lower-bound-$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 22),
+  ($sv$tuf-upper-bound$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 23),
+  ($sv$tuf-floor-and-ceil-in-sorted-array$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 24),
+  ($sv$tuf-find-out-how-many-times-the-array-is-rotated$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 25),
+  ($sv$tuf-count-occurrences-in-a-sorted-array$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 26),
+  ($sv$tuf-find-nth-root-of-a-number$sv$, $sv$search-on-answer$sv$, $sv$extension$sv$, false, 25),
+  ($sv$tuf-aggressive-cows$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 27),
+  ($sv$tuf-kth-element-of-2-sorted-arrays$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 28),
+  ($sv$tuf-find-row-with-maximum-1s$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 29),
+  ($sv$tuf-count-number-of-substring$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 79),
+  ($sv$tuf-reverse-a-stack$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 20),
+  ($sv$tuf-check-if-there-exists-a-subsequence-with-sum-k$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 21),
+  ($sv$tuf-count-all-subsequences-with-sum-k$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 22),
+  ($sv$tuf-generate-binary-strings-without-consecutive-1s$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 23),
+  ($sv$tuf-rat-in-a-maze$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 24),
+  ($sv$tuf-m-coloring-problem$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 25),
+  ($sv$tuf-traversal-in-linked-list$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 19),
+  ($sv$tuf-deletion-of-the-head-of-ll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 20),
+  ($sv$tuf-deletion-of-the-tail-of-ll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 21),
+  ($sv$tuf-deletion-of-the-kth-element-of-ll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 22),
+  ($sv$tuf-delete-the-element-with-value-x$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 23),
+  ($sv$tuf-insertion-at-the-head-of-ll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 24),
+  ($sv$tuf-insertion-at-the-tail-of-ll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 25),
+  ($sv$tuf-insertion-at-the-kth-position-of-ll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 26),
+  ($sv$tuf-insertion-before-the-value-x-in-ll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 27),
+  ($sv$tuf-find-the-length-of-the-linked-list$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 28),
+  ($sv$tuf-search-in-linked-list$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 29),
+  ($sv$tuf-convert-array-to-dll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 30),
+  ($sv$tuf-delete-tail-of-dll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 31),
+  ($sv$tuf-delete-kth-element-of-dll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 32),
+  ($sv$tuf-removing-given-node-in-dll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 33),
+  ($sv$tuf-insert-node-before-head-in-dll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 34),
+  ($sv$tuf-insert-node-before-tail-in-dll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 35),
+  ($sv$tuf-insert-node-before-kth-node-in-dll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 36),
+  ($sv$tuf-insert-before-given-node-in-dll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 37),
+  ($sv$tuf-delete-head-of-dll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 38),
+  ($sv$tuf-sort-a-ll-of-0s-1s-and-2s$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 39),
+  ($sv$tuf-length-of-loop-in-ll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 40),
+  ($sv$tuf-flattening-of-ll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 41),
+  ($sv$tuf-delete-all-occurrences-of-a-key-in-dll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 42),
+  ($sv$tuf-remove-duplicated-from-sorted-dll$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 43),
+  ($sv$tuf-find-pairs-with-given-sum-in-doubly-linked-list$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 44),
   ($sv$tuf-check-if-the-i-th-bit-is-set-or-not$sv$, $sv$bit-manipulation$sv$, $sv$extension$sv$, false, 25),
   ($sv$tuf-check-if-a-number-is-odd-or-not$sv$, $sv$bit-manipulation$sv$, $sv$extension$sv$, false, 26),
   ($sv$tuf-set-the-rightmost-unset-bit$sv$, $sv$bit-manipulation$sv$, $sv$extension$sv$, false, 27),
   ($sv$tuf-swap-two-numbers$sv$, $sv$bit-manipulation$sv$, $sv$extension$sv$, false, 28),
   ($sv$tuf-xor-of-numbers-in-a-given-range$sv$, $sv$bit-manipulation$sv$, $sv$extension$sv$, false, 29),
-  ($sv$tuf-fractional-knapsack$sv$, $sv$greedy$sv$, $sv$extension$sv$, false, 30),
-  ($sv$tuf-shortest-job-first$sv$, $sv$greedy$sv$, $sv$extension$sv$, false, 31),
-  ($sv$tuf-job-sequencing-problem$sv$, $sv$greedy$sv$, $sv$extension$sv$, false, 32),
-  ($sv$tuf-n-meetings-in-one-room$sv$, $sv$greedy$sv$, $sv$extension$sv$, false, 33),
-  ($sv$tuf-implement-stack-using-arrays$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 35),
-  ($sv$tuf-implement-queue-using-arrays$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 36),
-  ($sv$tuf-implement-stack-using-linkedlist$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 37),
-  ($sv$tuf-implement-queue-using-linkedlist$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 38),
-  ($sv$tuf-infix-to-postfix-conversion$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 39),
-  ($sv$tuf-infix-to-prefix-conversion$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 40),
-  ($sv$tuf-prefix-to-infix-conversion$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 41),
-  ($sv$tuf-prefix-to-postfix-conversion$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 42),
-  ($sv$tuf-postfix-to-infix-conversion$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 43),
-  ($sv$tuf-postfix-to-prefix-conversion$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 44),
-  ($sv$tuf-next-smaller-element$sv$, $sv$monotonic$sv$, $sv$extension$sv$, false, 29),
-  ($sv$tuf-number-of-greater-elements-to-the-right$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 45),
-  ($sv$tuf-pre-post-inorder-in-one-traversal$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 39),
-  ($sv$tuf-children-sum-property-in-binary-tree$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 40),
-  ($sv$tuf-top-view-of-bt$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 41),
-  ($sv$tuf-bottom-view-of-bt$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 42),
-  ($sv$tuf-print-root-to-leaf-path-in-bt$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 43),
-  ($sv$tuf-minimum-time-taken-to-burn-the-bt-from-a-given-node$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 44),
-  ($sv$tuf-requirements-needed-to-construct-a-unique-bt$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 45),
+  ($sv$tuf-fractional-knapsack$sv$, $sv$greedy$sv$, $sv$extension$sv$, false, 19),
+  ($sv$tuf-shortest-job-first$sv$, $sv$greedy$sv$, $sv$extension$sv$, false, 20),
+  ($sv$tuf-job-sequencing-problem$sv$, $sv$greedy$sv$, $sv$extension$sv$, false, 21),
+  ($sv$tuf-n-meetings-in-one-room$sv$, $sv$greedy$sv$, $sv$extension$sv$, false, 22),
+  ($sv$tuf-implement-stack-using-arrays$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 20),
+  ($sv$tuf-implement-queue-using-arrays$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 21),
+  ($sv$tuf-implement-stack-using-linkedlist$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 22),
+  ($sv$tuf-implement-queue-using-linkedlist$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 23),
+  ($sv$tuf-infix-to-postfix-conversion$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 24),
+  ($sv$tuf-infix-to-prefix-conversion$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 25),
+  ($sv$tuf-prefix-to-infix-conversion$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 26),
+  ($sv$tuf-prefix-to-postfix-conversion$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 27),
+  ($sv$tuf-postfix-to-infix-conversion$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 28),
+  ($sv$tuf-postfix-to-prefix-conversion$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 29),
+  ($sv$tuf-next-smaller-element$sv$, $sv$monotonic$sv$, $sv$extension$sv$, false, 19),
+  ($sv$tuf-number-of-greater-elements-to-the-right$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 30),
+  ($sv$tuf-pre-post-inorder-in-one-traversal$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 31),
+  ($sv$tuf-children-sum-property-in-binary-tree$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 32),
+  ($sv$tuf-top-view-of-bt$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 33),
+  ($sv$tuf-bottom-view-of-bt$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 34),
+  ($sv$tuf-print-root-to-leaf-path-in-bt$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 35),
+  ($sv$tuf-minimum-time-taken-to-burn-the-bt-from-a-given-node$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 36),
+  ($sv$tuf-requirements-needed-to-construct-a-unique-bt$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 37),
   ($sv$tuf-floor-and-ceil-in-a-bst$sv$, $sv$bst$sv$, $sv$extension$sv$, false, 26),
   ($sv$tuf-minimum-and-maximum-in-bst$sv$, $sv$bst$sv$, $sv$extension$sv$, false, 27),
-  ($sv$tuf-heapify-algorithm$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 30),
-  ($sv$tuf-build-heap-from-a-given-array$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 31),
-  ($sv$tuf-implement-min-heap$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 32),
-  ($sv$tuf-implement-max-heap$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 33),
-  ($sv$tuf-check-if-an-array-represents-a-min-heap-$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 34),
-  ($sv$tuf-convert-min-heap-to-max-heap$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 35),
-  ($sv$tuf-heap-sort$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 36),
-  ($sv$tuf-sort-a-k-sorted-array$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 37),
-  ($sv$tuf-maximum-sum-combination$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 38),
+  ($sv$tuf-heapify-algorithm$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 25),
+  ($sv$tuf-build-heap-from-a-given-array$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 26),
+  ($sv$tuf-implement-min-heap$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 27),
+  ($sv$tuf-implement-max-heap$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 28),
+  ($sv$tuf-check-if-an-array-represents-a-min-heap-$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 29),
+  ($sv$tuf-convert-min-heap-to-max-heap$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 30),
+  ($sv$tuf-heap-sort$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 31),
+  ($sv$tuf-sort-a-k-sorted-array$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 32),
+  ($sv$tuf-maximum-sum-combination$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 33),
   ($sv$tuf-traversal-techniques$sv$, $sv$graph-representations$sv$, $sv$extension$sv$, false, 19),
-  ($sv$tuf-detect-a-cycle-in-an-undirected-graph$sv$, $sv$dfs$sv$, $sv$extension$sv$, false, 23),
-  ($sv$tuf-topological-sort-or-kahns-algorithm$sv$, $sv$dfs$sv$, $sv$extension$sv$, false, 24),
+  ($sv$tuf-detect-a-cycle-in-an-undirected-graph$sv$, $sv$dfs$sv$, $sv$extension$sv$, false, 19),
+  ($sv$tuf-topological-sort-or-kahns-algorithm$sv$, $sv$dfs$sv$, $sv$extension$sv$, false, 20),
   ($sv$tuf-shortest-path-in-dag$sv$, $sv$topological-sort$sv$, $sv$extension$sv$, false, 21),
   ($sv$tuf-shortest-path-in-undirected-graph-with-unit-weights$sv$, $sv$topological-sort$sv$, $sv$extension$sv$, false, 22),
-  ($sv$tuf-dijkstras-algorithm$sv$, $sv$shortest-paths$sv$, $sv$extension$sv$, false, 21),
-  ($sv$tuf-print-shortest-path-$sv$, $sv$shortest-paths$sv$, $sv$extension$sv$, false, 22),
-  ($sv$tuf-minimum-multiplications-to-reach-end$sv$, $sv$shortest-paths$sv$, $sv$extension$sv$, false, 23),
-  ($sv$tuf-bellman-ford-algorithm$sv$, $sv$shortest-paths$sv$, $sv$extension$sv$, false, 24),
-  ($sv$tuf-floyd-warshall-algorithm$sv$, $sv$shortest-paths$sv$, $sv$extension$sv$, false, 25),
+  ($sv$tuf-dijkstras-algorithm$sv$, $sv$shortest-paths$sv$, $sv$extension$sv$, false, 20),
+  ($sv$tuf-print-shortest-path-$sv$, $sv$shortest-paths$sv$, $sv$extension$sv$, false, 21),
+  ($sv$tuf-minimum-multiplications-to-reach-end$sv$, $sv$shortest-paths$sv$, $sv$extension$sv$, false, 22),
+  ($sv$tuf-bellman-ford-algorithm$sv$, $sv$shortest-paths$sv$, $sv$extension$sv$, false, 23),
+  ($sv$tuf-floyd-warshall-algorithm$sv$, $sv$shortest-paths$sv$, $sv$extension$sv$, false, 24),
   ($sv$tuf-disjoint-set-$sv$, $sv$mst$sv$, $sv$extension$sv$, false, 10),
-  ($sv$tuf-kosarajus-algorithm$sv$, $sv$advanced-graphs$sv$, $sv$extension$sv$, false, 22),
-  ($sv$tuf-articulation-point-in-graph$sv$, $sv$advanced-graphs$sv$, $sv$extension$sv$, false, 23),
-  ($sv$tuf-frog-jump$sv$, $sv$dp-1d$sv$, $sv$extension$sv$, false, 33),
-  ($sv$tuf-frog-jump-with-k-distances$sv$, $sv$dp-1d$sv$, $sv$extension$sv$, false, 34),
-  ($sv$tuf-ninjas-training$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 29),
-  ($sv$tuf-subset-sum-equals-to-target$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 30),
-  ($sv$tuf-count-subsets-with-sum-k$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 31),
-  ($sv$tuf-count-partitions-with-given-difference$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 32),
-  ($sv$tuf-0-and-1-knapsack$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 33),
-  ($sv$tuf-unbounded-knapsack$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 34),
-  ($sv$tuf-rod-cutting-problem$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 35),
-  ($sv$tuf-print-longest-increasing-subsequence$sv$, $sv$dp-1d$sv$, $sv$extension$sv$, false, 35),
-  ($sv$tuf-longest-bitonic-subsequence$sv$, $sv$dp-1d$sv$, $sv$extension$sv$, false, 36),
-  ($sv$tuf-longest-common-substring$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 36),
-  ($sv$tuf-matrix-chain-multiplication$sv$, $sv$dp-advanced$sv$, $sv$extension$sv$, false, 29),
-  ($sv$tuf-minimum-number-of-bracket-reversals-to-make-an-expression-balanced$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 173),
-  ($sv$tuf-z-function$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 174),
-  ($sv$tuf-print-all-primes-till-n$sv$, $sv$math$sv$, $sv$extension$sv$, false, 41),
-  ($sv$tuf-prime-factorisation-of-a-number$sv$, $sv$math$sv$, $sv$extension$sv$, false, 42)
+  ($sv$tuf-kosarajus-algorithm$sv$, $sv$advanced-graphs$sv$, $sv$extension$sv$, false, 21),
+  ($sv$tuf-articulation-point-in-graph$sv$, $sv$advanced-graphs$sv$, $sv$extension$sv$, false, 22),
+  ($sv$tuf-frog-jump$sv$, $sv$dp-1d$sv$, $sv$extension$sv$, false, 24),
+  ($sv$tuf-frog-jump-with-k-distances$sv$, $sv$dp-1d$sv$, $sv$extension$sv$, false, 25),
+  ($sv$tuf-ninjas-training$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 26),
+  ($sv$tuf-subset-sum-equals-to-target$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 27),
+  ($sv$tuf-count-subsets-with-sum-k$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 28),
+  ($sv$tuf-count-partitions-with-given-difference$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 29),
+  ($sv$tuf-0-and-1-knapsack$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 30),
+  ($sv$tuf-unbounded-knapsack$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 31),
+  ($sv$tuf-rod-cutting-problem$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 32),
+  ($sv$tuf-print-longest-increasing-subsequence$sv$, $sv$dp-1d$sv$, $sv$extension$sv$, false, 26),
+  ($sv$tuf-longest-bitonic-subsequence$sv$, $sv$dp-1d$sv$, $sv$extension$sv$, false, 27),
+  ($sv$tuf-longest-common-substring$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 33),
+  ($sv$tuf-matrix-chain-multiplication$sv$, $sv$dp-advanced$sv$, $sv$extension$sv$, false, 25),
+  ($sv$tuf-minimum-number-of-bracket-reversals-to-make-an-expression-balanced$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 80),
+  ($sv$tuf-z-function$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 81),
+  ($sv$tuf-print-all-primes-till-n$sv$, $sv$math$sv$, $sv$extension$sv$, false, 38),
+  ($sv$tuf-prime-factorisation-of-a-number$sv$, $sv$math$sv$, $sv$extension$sv$, false, 39),
+  ($sv$maximum-ascending-subarray-sum$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 82),
+  ($sv$smallest-rotation-with-highest-score$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 83),
+  ($sv$wiggle-subsequence$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 84),
+  ($sv$longest-alternating-subarray$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 85),
+  ($sv$maximum-sum-circular-subarray$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 86),
+  ($sv$orderly-queue$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 87),
+  ($sv$array-with-elements-not-equal-to-average-of-neighbors$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 88),
+  ($sv$maximum-difference-between-increasing-elements$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 89),
+  ($sv$maximum-product-of-three-numbers$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 90),
+  ($sv$maximum-value-of-an-ordered-triplet-ii$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 91),
+  ($sv$maximum-absolute-sum-of-any-subarray$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 92),
+  ($sv$minimum-difference-between-highest-and-lowest-of-k-scores$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 93),
+  ($sv$maximum-of-absolute-value-expression$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 94),
+  ($sv$maximum-good-subarray-sum$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 95),
+  ($sv$best-sightseeing-pair$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 96),
+  ($sv$maximum-subarray-sum-with-one-deletion$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 97),
+  ($sv$maximum-product-of-two-elements-in-an-array$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 98),
+  ($sv$sort-even-and-odd-indices-independently$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 99),
+  ($sv$kids-with-the-greatest-number-of-candies$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 100),
+  ($sv$taking-maximum-energy-from-the-mystic-dungeon$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 101),
+  ($sv$partition-array-such-that-maximum-difference-is-k$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 102),
+  ($sv$partition-array-into-two-arrays-to-minimize-sum-difference$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 103),
+  ($sv$reverse-string-ii$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 104),
+  ($sv$sorting-the-sentence$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 105),
+  ($sv$longest-even-odd-subarray-with-threshold$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 106),
+  ($sv$consecutive-characters$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 107),
+  ($sv$delete-characters-to-make-fancy-string$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 108),
+  ($sv$minimum-changes-to-make-alternating-binary-string$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 109),
+  ($sv$alternating-groups-ii$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 110),
+  ($sv$replace-all-digits-with-characters$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 111),
+  ($sv$number-of-atoms$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 112),
+  ($sv$split-a-string-in-balanced-strings$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 113),
+  ($sv$find-words-that-can-be-formed-by-characters$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 114),
+  ($sv$longest-happy-string$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 115),
+  ($sv$merge-strings-alternately$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 116),
+  ($sv$shuffle-string$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 117),
+  ($sv$score-of-a-string$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 118),
+  ($sv$find-the-longest-substring-containing-vowels-in-even-counts$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 119),
+  ($sv$minimum-length-of-string-after-deleting-similar-ends$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 120),
+  ($sv$number-of-smooth-descent-periods-of-a-stock$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 121),
+  ($sv$construct-k-palindrome-strings$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 122),
+  ($sv$optimal-partition-of-string$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 123),
+  ($sv$sort-vowels-in-a-string$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 124),
+  ($sv$break-a-palindrome$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 125),
+  ($sv$to-lower-case$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 126),
+  ($sv$reorder-data-in-log-files$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 127),
+  ($sv$check-if-two-string-arrays-are-equivalent$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 128),
+  ($sv$divide-an-array-into-subarrays-with-minimum-cost-i$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 129),
+  ($sv$detect-capital$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 130),
+  ($sv$partition-array-according-to-given-pivot$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 24),
+  ($sv$sort-array-by-increasing-frequency$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 25),
+  ($sv$sort-the-jumbled-numbers$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 26),
+  ($sv$max-sum-of-a-pair-with-equal-sum-of-digits$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 27),
+  ($sv$least-number-of-unique-integers-after-k-removals$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 25),
+  ($sv$unique-number-of-occurrences$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 26),
+  ($sv$first-letter-to-appear-twice$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 27),
+  ($sv$repeated-dna-sequences$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 28),
+  ($sv$first-unique-character-in-a-string$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 29),
+  ($sv$remove-letter-to-equalize-frequency$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 30),
+  ($sv$check-if-all-characters-have-equal-number-of-occurrences$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 31),
+  ($sv$decode-the-message$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 32),
+  ($sv$intersection-of-two-arrays$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 33),
+  ($sv$find-the-difference-of-two-arrays$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 34),
+  ($sv$maximum-sum-of-distinct-subarrays-with-length-k$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 35),
+  ($sv$intersection-of-two-arrays-ii$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 36),
+  ($sv$find-the-peaks$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 30),
+  ($sv$peak-index-in-a-mountain-array$sv$, $sv$binary-search$sv$, $sv$extension$sv$, false, 31),
+  ($sv$ways-to-make-a-fair-array$sv$, $sv$prefix-sums$sv$, $sv$extension$sv$, false, 17),
+  ($sv$find-the-middle-index-in-array$sv$, $sv$prefix-sums$sv$, $sv$extension$sv$, false, 18),
+  ($sv$can-you-eat-your-favorite-candy-on-your-favorite-day$sv$, $sv$prefix-sums$sv$, $sv$extension$sv$, false, 19),
+  ($sv$longest-increasing-subsequence-ii$sv$, $sv$dp-1d$sv$, $sv$extension$sv$, false, 28),
+  ($sv$longest-continuous-increasing-subsequence$sv$, $sv$dp-1d$sv$, $sv$extension$sv$, false, 29),
+  ($sv$longest-subsequence-with-limited-sum$sv$, $sv$dp-1d$sv$, $sv$extension$sv$, false, 30),
+  ($sv$replace-the-substring-for-balanced-string$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 21),
+  ($sv$substrings-of-size-three-with-distinct-characters$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 22),
+  ($sv$count-number-of-homogenous-substrings$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 23),
+  ($sv$array-partition$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 16),
+  ($sv$sort-array-by-parity-ii$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 17),
+  ($sv$longest-mountain-in-array$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 18),
+  ($sv$minimize-maximum-pair-sum-in-array$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 19),
+  ($sv$minimize-the-maximum-difference-of-pairs$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 20),
+  ($sv$largest-positive-integer-that-exists-with-its-negative$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 21),
+  ($sv$left-and-right-sum-differences$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 22),
+  ($sv$fair-candy-swap$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 23),
+  ($sv$two-city-scheduling$sv$, $sv$greedy$sv$, $sv$extension$sv$, false, 23),
+  ($sv$score-after-flipping-matrix$sv$, $sv$greedy$sv$, $sv$extension$sv$, false, 24),
+  ($sv$maximum-average-pass-ratio$sv$, $sv$greedy$sv$, $sv$extension$sv$, false, 25),
+  ($sv$reducing-dishes$sv$, $sv$greedy$sv$, $sv$extension$sv$, false, 26),
+  ($sv$can-place-flowers$sv$, $sv$greedy$sv$, $sv$extension$sv$, false, 27),
+  ($sv$number-of-subsequences-that-satisfy-the-given-sum-condition$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 26),
+  ($sv$beautiful-arrangement$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 27),
+  ($sv$unique-paths-iii$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 28),
+  ($sv$palindrome-partitioning-iii$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 34),
+  ($sv$tag-validator$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 31),
+  ($sv$validate-stack-sequences$sv$, $sv$stacks-queues$sv$, $sv$extension$sv$, false, 32),
+  ($sv$jump-game-vi$sv$, $sv$monotonic$sv$, $sv$extension$sv$, false, 20),
+  ($sv$find-the-most-competitive-subsequence$sv$, $sv$monotonic$sv$, $sv$extension$sv$, false, 21),
+  ($sv$insertion-sort-list$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 45),
+  ($sv$convert-binary-number-in-a-linked-list-to-integer$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 46),
+  ($sv$sum-of-left-leaves$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 38),
+  ($sv$maximum-product-of-splitted-binary-tree$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 39),
+  ($sv$minimum-depth-of-binary-tree$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 40),
+  ($sv$shortest-cycle-in-a-graph$sv$, $sv$advanced-graphs$sv$, $sv$extension$sv$, false, 23),
+  ($sv$maximum-number-of-balls-in-a-box$sv$, $sv$math$sv$, $sv$extension$sv$, false, 40),
+  ($sv$short-encoding-of-words$sv$, $sv$tries$sv$, $sv$extension$sv$, false, 24),
+  ($sv$partition-equal-subset-sum$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 131),
+  ($sv$running-sum-of-1d-array$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 132),
+  ($sv$check-if-array-is-sorted-and-rotated$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 133),
+  ($sv$house-robber-ii$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 134),
+  ($sv$maximum-number-of-vowels-in-a-substring-of-given-length$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 135),
+  ($sv$best-time-to-buy-and-sell-stock-ii$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 136),
+  ($sv$reverse-pairs$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 137),
+  ($sv$longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 138),
+  ($sv$maximum-alternating-subsequence-sum$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 139),
+  ($sv$reverse-vowels-of-a-string$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 140),
+  ($sv$longest-repeating-character-replacement$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 141),
+  ($sv$decode-string$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 142),
+  ($sv$sort-colors$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 143),
+  ($sv$reverse-string$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 144),
+  ($sv$valid-anagram$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 145),
+  ($sv$isomorphic-strings$sv$, $sv$arrays-strings$sv$, $sv$extension$sv$, false, 146),
+  ($sv$merge-sorted-array$sv$, $sv$sorting$sv$, $sv$extension$sv$, false, 28),
+  ($sv$number-of-good-pairs$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 37),
+  ($sv$find-all-numbers-disappeared-in-an-array$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 38),
+  ($sv$find-all-anagrams-in-a-string$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 39),
+  ($sv$sort-characters-by-frequency$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 40),
+  ($sv$single-number$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 41),
+  ($sv$majority-element$sv$, $sv$hashing$sv$, $sv$extension$sv$, false, 42),
+  ($sv$sum-of-all-odd-length-subarrays$sv$, $sv$prefix-sums$sv$, $sv$extension$sv$, false, 20),
+  ($sv$count-number-of-nice-subarrays$sv$, $sv$prefix-sums$sv$, $sv$extension$sv$, false, 21),
+  ($sv$running-sum-of-1d-array$sv$, $sv$prefix-sums$sv$, $sv$extension$sv$, false, 22),
+  ($sv$target-sum$sv$, $sv$dp-1d$sv$, $sv$extension$sv$, false, 31),
+  ($sv$top-k-frequent-elements$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 34),
+  ($sv$find-k-th-smallest-pair-distance$sv$, $sv$heaps$sv$, $sv$extension$sv$, false, 35),
+  ($sv$longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 24),
+  ($sv$longest-continuous-increasing-subsequence$sv$, $sv$sliding-window$sv$, $sv$extension$sv$, false, 25),
+  ($sv$partition-array-into-two-arrays-to-minimize-sum-difference$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 24),
+  ($sv$partition-array-according-to-given-pivot$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 25),
+  ($sv$move-zeroes$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 26),
+  ($sv$sort-array-by-parity$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 27),
+  ($sv$contiguous-array$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 28),
+  ($sv$minimum-absolute-difference$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 29),
+  ($sv$minimum-size-subarray-sum$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 30),
+  ($sv$minimum-difference-between-highest-and-lowest-of-k-scores$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 31),
+  ($sv$sort-colors$sv$, $sv$two-pointers$sv$, $sv$extension$sv$, false, 32),
+  ($sv$minimum-number-of-vertices-to-reach-all-nodes$sv$, $sv$greedy$sv$, $sv$extension$sv$, false, 28),
+  ($sv$partition-to-k-equal-sum-subsets$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 29),
+  ($sv$word-search-ii$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 30),
+  ($sv$unique-paths$sv$, $sv$backtracking$sv$, $sv$extension$sv$, false, 31),
+  ($sv$palindrome-partitioning$sv$, $sv$dp-2d$sv$, $sv$extension$sv$, false, 35),
+  ($sv$asteroid-collision$sv$, $sv$monotonic$sv$, $sv$extension$sv$, false, 22),
+  ($sv$swap-nodes-in-pairs$sv$, $sv$linked-lists$sv$, $sv$extension$sv$, false, 47),
+  ($sv$combinations$sv$, $sv$recursion$sv$, $sv$extension$sv$, false, 24),
+  ($sv$island-perimeter$sv$, $sv$recursion$sv$, $sv$extension$sv$, false, 25),
+  ($sv$climbing-stairs$sv$, $sv$recursion$sv$, $sv$extension$sv$, false, 26),
+  ($sv$generate-parentheses$sv$, $sv$recursion$sv$, $sv$extension$sv$, false, 27),
+  ($sv$kth-smallest-element-in-a-bst$sv$, $sv$trees$sv$, $sv$extension$sv$, false, 41),
+  ($sv$find-if-path-exists-in-graph$sv$, $sv$dfs$sv$, $sv$extension$sv$, false, 21),
+  ($sv$redundant-connection$sv$, $sv$dfs$sv$, $sv$extension$sv$, false, 22),
+  ($sv$course-schedule$sv$, $sv$dfs$sv$, $sv$extension$sv$, false, 23),
+  ($sv$maximum-product-of-splitted-binary-tree$sv$, $sv$dp-advanced$sv$, $sv$extension$sv$, false, 26),
+  ($sv$diameter-of-binary-tree$sv$, $sv$dp-advanced$sv$, $sv$extension$sv$, false, 27),
+  ($sv$binary-tree-cameras$sv$, $sv$dp-advanced$sv$, $sv$extension$sv$, false, 28),
+  ($sv$maximum-profit-in-job-scheduling$sv$, $sv$dp-advanced$sv$, $sv$extension$sv$, false, 29),
+  ($sv$majority-element$sv$, $sv$math$sv$, $sv$extension$sv$, false, 41),
+  ($sv$find-minimum-in-rotated-sorted-array$sv$, $sv$math$sv$, $sv$extension$sv$, false, 42)
 on conflict (problem_id, topic_id) do update set problem_set = excluded.problem_set, is_core = excluded.is_core, sort_order = excluded.sort_order;
 
 insert into public.roadmap_items (id, kind) values

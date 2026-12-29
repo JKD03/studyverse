@@ -1,3 +1,9 @@
+## Why does checkout fail only on the second attempt?
+
+A fresh run succeeds. Repeating the same action fails. Changing several parts of the code at once may hide the cause.
+
+Reproduce the two calls and compare the state just before each. The first unexpected difference gives you a smaller hypothesis to test.
+
 ## The basics
 
 **Debugging** is finding out *why* a program behaves differently from what you expect, and fixing the cause. It's a skill, not luck: experienced engineers debug faster mainly because they follow a disciplined process, not because they guess better.

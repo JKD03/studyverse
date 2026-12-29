@@ -1,3 +1,9 @@
+## What if a transfer stops halfway?
+
+A bank debits 20 from one account and crashes before crediting the other. Both individual updates are valid, yet the combined result loses money.
+
+Treat the two writes as one unit. Commit them together or roll both back so a crash cannot leave half a transfer.
+
 ## The basics
 
 A **transaction** groups several database operations into one unit that either fully happens or doesn't happen at all.

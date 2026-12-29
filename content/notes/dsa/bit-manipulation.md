@@ -1,3 +1,9 @@
+## Which ticket was scanned only once?
+
+Every ticket appears twice except one. In 4, 7, 4, a frequency table finds 7 but stores every distinct ticket.
+
+XOR cancels equal values and zero leaves a value unchanged. Since order does not matter, the two 4s cancel even with 7 between them. This shortcut relies on the pairs guarantee.
+
 ## The basics
 
 Computers store integers in **binary**: base 2, using only the digits 0 and 1 (**bits**). Each position is a power of two, from the right: 1, 2, 4, 8, 16, …

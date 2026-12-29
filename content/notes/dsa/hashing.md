@@ -1,3 +1,9 @@
+## Which two receipts add up to 10?
+
+You read 7, 2, 6, 3. For each new receipt, you could scan every earlier receipt for a partner. At 3, you already know the only useful partner is 7.
+
+Keep a set of amounts seen so far. Look for 10 minus the current amount before adding it. That order stops a single 5 from pairing with itself.
+
 ## The basics
 
 A **hash table** (hash map, dictionary) stores key → value pairs and finds a value by its key in constant time on average. A **hash set** is the same structure with keys only, used to answer "have I seen this?".

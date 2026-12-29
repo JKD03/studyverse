@@ -1,3 +1,9 @@
+## Where did my new profile photo go?
+
+You upload a photo and refresh. One server has the new photo while another still has the old one. Both requests succeeded.
+
+Decide what the user needs to see immediately. Routing your own reads to a copy that has seen your write can preserve that promise while other copies catch up.
+
 ## The basics
 
 As soon as data is stored on more than one machine (replicas, caches, regions), a question appears: **if I write a value and someone reads it a moment later, which value do they see?** On one machine the answer is obvious: the latest one. Across machines it depends on how the copies are kept in sync, and keeping them perfectly in sync costs time and availability.

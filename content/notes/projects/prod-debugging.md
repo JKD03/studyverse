@@ -1,3 +1,9 @@
+## Why are users seeing errors you cannot reproduce?
+
+A page fails in production and works locally. The two systems may have different settings, data or database versions.
+
+Start with one failed request and its timestamp. Compare the release and its dependencies with a working request before changing production.
+
 ## The basics
 
 Debugging in production is different from debugging on your laptop. You can't pause the program, you often can't reproduce the problem on demand, real users are affected while you investigate, and the evidence is whatever the system already recorded: logs, metrics, traces, database state.

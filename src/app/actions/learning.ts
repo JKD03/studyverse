@@ -56,6 +56,14 @@ export async function logAttempt(input: z.input<typeof attemptSchema>): Promise<
   }, [`/problems/${a.problemId}`, "/problems", "/revision", "/dashboard", "/history", "/roadmap", "/roadmap/a2z"]);
 }
 
+export async function unmarkProblem(problemId: string): Promise<ActionResult<null>> {
+  if (!id.safeParse(problemId).success) return { ok: false, error: "Invalid problem." };
+  return callRpc("unmark_problem", { p_problem: problemId }, [
+    `/problems/${problemId}`, "/problems", "/dashboard", "/history", "/roadmap", "/roadmap/a2z",
+    "/roadmap/topics", "/topics/[topicId]/practice", "/revision", "/leaderboard",
+  ]);
+}
+
 export interface QuizResult extends RewardResult {
   scorePct: number;
   correct: number;

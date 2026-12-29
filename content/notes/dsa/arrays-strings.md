@@ -1,3 +1,9 @@
+## Why is inserting a letter expensive?
+
+Change the third letter of CAT to R. You know exactly where to write. Now put S at the front of CAR. In a packed array with room at the end, you must move all three letters first.
+
+Numbered slots make reading a position cheap. Moving the positions is where the work hides. With an immutable string, even a one-letter edit may require building a new string.
+
 ## The basics
 
 An **array** stores elements of the same type in one unbroken run of memory, one after another. Each element is reached by its **index**, starting at 0. A **string** is a sequence of characters, usually stored as an array of characters (or bytes, or code points).

@@ -1,3 +1,9 @@
+## Which road closure would cut a town off?
+
+Closing a road on a ring leaves a detour. Closing the only road into a village isolates it. Running a fresh search for every road repeats almost the same work.
+
+During one exploration, record whether a branch has another way back to an earlier junction. That extra information reveals which connections are essential.
+
 ## The basics
 
 The core graph tools (BFS, DFS, Dijkstra, topological sort, union-find, MST) solve most interview graph problems. This topic covers the next layer: questions about a graph's **structure** rather than about one path.

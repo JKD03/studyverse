@@ -1,3 +1,9 @@
+## Which three scores win prizes?
+
+Scores arrive one by one. Sorting the entire list after every arrival is expensive. With 92, 88 and 81 in the lead, a new 84 only needs to beat 81.
+
+Keep the lowest winning score at the top of a small heap. Replace it when a better score arrives. You can maintain the winners without ordering everyone else.
+
 ## The basics
 
 A **priority queue** is a queue where the next item out isn't the oldest but the most *important*: the smallest number, the earliest deadline, the highest score. A hospital emergency room works like this: patients are seen by urgency, not by arrival time.

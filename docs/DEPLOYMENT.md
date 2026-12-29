@@ -41,7 +41,7 @@ npx supabase db push --include-seed           # applies pending migrations and r
 Alternative: `psql "<connection string from Project Settings → Database>" -f supabase/seed.sql`.
 (The seed is about 5.3 MB; the dashboard SQL editor may time out — prefer the CLI or `psql`.)
 
-Verify in **Table Editor**: `tracks` has 8 rows, `topics` 113, `problems` 1,297, `roadmap_items` has rows, `avatars` 10.
+Verify in **Table Editor**: `tracks` has 8 rows, `topics` 113, `problems` 1,090 active, `roadmap_items` has rows, `avatars` 10.
 
 ## 4. Configure authentication URLs
 

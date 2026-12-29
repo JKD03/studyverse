@@ -1,3 +1,9 @@
+## What should you study with three evenings left?
+
+You have a broad syllabus and a role that emphasizes backend debugging. Dividing time equally can leave the most relevant skill untested.
+
+Read the role and interview outline, then try one representative task. Spend the remaining sessions on gaps that task exposed.
+
 ## The basics
 
 General preparation (patterns, design fundamentals, stories) gets you most of the way. **Company-specific preparation** in the final weeks adjusts it to the loop you're actually facing: which rounds there are, what each emphasises, what the company values, and the practical logistics.

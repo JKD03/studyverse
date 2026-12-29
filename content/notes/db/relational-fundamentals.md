@@ -1,3 +1,9 @@
+## Which Alex placed the order?
+
+Two customers have the same name. A spreadsheet that links orders by name makes their histories indistinguishable.
+
+Give each customer a stable ID and store that ID on the order. A foreign key lets the database reject an order pointing to nobody.
+
 ## The basics
 
 A **database** stores data so it survives restarts, can be queried flexibly, and stays correct when many users change it at once. A **relational database** (PostgreSQL, MySQL, SQL Server, Oracle, SQLite) organises data into **tables** and is queried with **SQL** (Structured Query Language).

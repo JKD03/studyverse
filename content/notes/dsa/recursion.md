@@ -1,3 +1,9 @@
+## How many files are in this folder?
+
+A folder has two files and three folders inside it. A loop over the first level misses everything deeper, and you cannot know how many loops to write.
+
+Count the direct files and ask the same question of each smaller folder. An empty folder contributes zero. This stopping case makes the repeated question safe for a finite folder tree.
+
 ## The basics
 
 **Recursion** is when a function calls itself. It's useful whenever a problem contains a smaller copy of itself: the sum of a list is the first element plus the sum of the rest; a folder's size is its files plus the sizes of its subfolders; a tree is a node plus smaller trees.

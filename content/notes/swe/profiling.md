@@ -1,3 +1,9 @@
+## Which part of a slow request deserves attention?
+
+A request takes two seconds. Formatting takes ten milliseconds and a database call takes 1.8 seconds. Even perfect formatting barely changes the wait.
+
+Measure where the time goes first. Optimize the expensive step and repeat the same measurement to see whether the user gained anything.
+
 ## The basics
 
 **Performance work** is making software faster or cheaper: lower latency for users, more throughput per server, less memory, smaller bills. **Profiling** is measuring where a program actually spends its time and memory, so you optimise the part that matters.

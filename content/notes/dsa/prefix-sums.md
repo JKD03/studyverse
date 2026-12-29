@@ -1,3 +1,9 @@
+## How much did we spend between two dates?
+
+Daily costs were 3, 5, 2, 6. Adding days 2 through 4 gives 13. If a dashboard asks for thousands of different ranges, repeatedly adding the same days gets expensive.
+
+Record the totals before day one and after each day as 0, 3, 8, 10, 16. Subtract the 3 spent before the range from 16. Any range now takes one subtraction.
+
 ## The basics
 
 A **prefix sum** array stores, at each position, the total of everything before it. Once it's built (one pass, O(n)), the sum of *any* range is a single subtraction. Without it, each range sum is a loop: O(n) per query, O(n · q) for q queries.

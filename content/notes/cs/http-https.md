@@ -1,3 +1,9 @@
+## Who else could read a sign-in request?
+
+A browser can send a perfectly valid request across a network you do not control. An observer on the path could read or change unprotected data.
+
+HTTP defines the request and response. TLS authenticates the server and protects those messages in transit, giving us HTTPS.
+
 ## The basics
 
 **HTTP** (HyperText Transfer Protocol) is the language web browsers, mobile apps and servers use to talk to each other. It's a simple **request–response** protocol: a client sends a request ("give me this page", "create this order"), and the server sends back exactly one response.

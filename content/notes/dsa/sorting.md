@@ -1,3 +1,9 @@
+## Which two arrivals are closest together?
+
+Buses arrive at minutes 31, 4, 19, 7. Comparing every pair works. Put them in time order and the gaps become 3, 12 and 12.
+
+Two arrivals with another bus between them cannot beat both smaller gaps. Sorting turns an all-pairs question into a walk through neighbours.
+
 ## Why sorting shows up everywhere
 
 Sorting is rarely the final answer, but it is often the first step: it enables two pointers, binary search, greedy interval choices and duplicate skipping. Know the trade-offs so you can justify a library sort — and implement merge or quick sort if asked.

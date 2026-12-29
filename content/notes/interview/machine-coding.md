@@ -1,3 +1,9 @@
+## What can you demonstrate when the timer rings?
+
+A parking app with a detailed class diagram but no working entry or exit leaves the main behaviour untested.
+
+Implement one vehicle entering, paying and leaving. Use that path to decide which boundaries matter before adding more vehicle types.
+
 ## The basics
 
 A **machine-coding round** asks you to build a small but complete program in 60–120 minutes: a parking lot system, a Splitwise clone, a snake-and-ladder game, an in-memory key-value store, a cab-booking backend. Unlike a DSA round, the hard part isn't the algorithm. It's producing **working, well-structured, extensible code** under time pressure, often followed by the interviewer asking you to add a feature live.

@@ -1,3 +1,9 @@
+## How many routes cross a grid?
+
+Move only right or down. Drawing every route to the far corner gets messy because many routes meet at the same squares.
+
+Each route to a square arrived from above or from the left. Add those two counts. A 3 by 3 grid ends with six routes, and each square needs to be worked out only once.
+
 ## The basics
 
 In 1D DP, one number describes a subproblem: "the first i houses", "amount a". Many problems need **two** numbers to say which subproblem you're in:

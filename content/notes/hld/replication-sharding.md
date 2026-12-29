@@ -1,3 +1,9 @@
+## What exactly has run out of room?
+
+A shop has two possible problems. Many shoppers read the same catalog, or the catalog itself grows too large for one machine.
+
+Extra copies help share reads. Splitting products across machines shares storage and write load. Diagnose which limit you hit before paying for either design.
+
 ## The basics
 
 Sooner or later one database machine isn't enough. There are two separate reasons, with two separate fixes:

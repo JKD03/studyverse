@@ -1,3 +1,9 @@
+## Can retries turn a slow service into an outage?
+
+A dependency starts taking five seconds. Every client retries three times before the original call finishes. Work multiplies exactly when capacity is scarce.
+
+Set a time budget, limit retries and spread them out. Decide which part of the page can still work while that dependency recovers.
+
 ## The basics
 
 **Reliability** is a system's ability to keep doing its job correctly when things go wrong. Things *will* go wrong: at large scale, disks fail every day, servers reboot, networks drop packets, a dependency slows down, someone deploys a bug.

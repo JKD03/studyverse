@@ -1,3 +1,9 @@
+## Will this chain ever end?
+
+A points to B, B to C, C to D and D back to B. Walking until you see an end will run forever. Recording visited nodes works but needs storage for each one.
+
+Send one walker one link at a time and another two. Inside a loop the faster one gains one place per turn and must catch the slower one. On an open chain it reaches the end.
+
 ## The basics
 
 The fast/slow pointer technique (also called the *tortoise and hare*) walks two pointers through the same sequence at different speeds, usually one step and two steps at a time. It solves two classic problems without any extra memory:

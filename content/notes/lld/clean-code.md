@@ -1,3 +1,9 @@
+## What does a call like charge(50, true, false) mean?
+
+A reviewer has to open the function to learn which flag enables a refund. Swapping the flags still looks valid.
+
+Name the choices where they are used and keep each function focused on one decision. The next reader can check intent against behaviour directly.
+
 ## The basics
 
 **Clean code** is code that another engineer (or you, in six months) can read, understand and change safely without needing the author to explain it. It isn't about style preferences; it's about cost. Most of a codebase's lifetime is spent being read and modified, so code that's easy to read is cheaper to own.

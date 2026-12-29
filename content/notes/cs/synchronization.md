@@ -1,3 +1,9 @@
+## Why do two increments sometimes add just one?
+
+Two workers read 10, each calculates 11, and both store 11. One completed increment vanishes.
+
+Protect the whole read, change and write sequence, or use a single atomic increment. Protecting only the final write still leaves the stale reads.
+
 ## The basics
 
 When several threads share data, their steps interleave unpredictably: the scheduler can pause a thread between any two instructions. **Synchronisation** means coordinating threads so that shared data stays correct and threads wait for each other only when they must.

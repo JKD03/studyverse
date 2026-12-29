@@ -1,3 +1,9 @@
+## Why does a healthy server stop making progress?
+
+One transfer locks account A and waits for B. Another locks B and waits for A. Neither can reach the step that releases its lock.
+
+Require both transfers to lock accounts in the same order. Drawing the waiting cycle makes it easier to see which rule would break it.
+
 ## The basics
 
 A **deadlock** is a standstill: two or more threads (or processes, or database transactions) each wait for something another one holds, so none of them can ever continue. Nothing crashes and no error appears; the program just stops making progress.

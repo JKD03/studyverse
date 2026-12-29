@@ -1,3 +1,4 @@
+import { PrankPicker } from "@/components/competition/pranks";
 import { Battle } from "@/components/competition/battle";
 import { PerformanceChart } from "@/components/competition/performance-chart";
 import { ActivityHeatmap } from "@/components/competition/heatmap";
@@ -26,6 +27,7 @@ export function DashboardView({ d }: { d: DashboardData }) {
             <Battle data={d.competition} defaultPeriod={d.defaultPeriod} />
             <PerformanceChart players={players} />
           </div>
+          {players[1] && players[0].week.points > players[1].week.points && <PrankPicker partner={players[1].name} />}
           <QuickStats d={d} />
           <div className="@container/pair">
             <div className="grid gap-5 @2xl/pair:grid-cols-2">

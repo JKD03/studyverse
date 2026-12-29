@@ -1,3 +1,9 @@
+## Why does a release work on only one laptop?
+
+A developer’s machine has an extra package and a local configuration file. Manual releases quietly depend on both.
+
+Build from a clean checkout and run the same checks on every change. Deploy the tested build so the release uses what the checks actually covered.
+
 ## The basics
 
 Before automation, releasing software meant someone building it on their laptop, running a few tests by hand, copying files to servers and hoping. Releases were rare, big and scary, and broke often.

@@ -62,6 +62,24 @@ test("sheet explains what completes a section, and searches, filters and jumps",
   await expect(page.locator("li:focus")).toBeInViewport();
 });
 
+test("Surprise me keeps the selected difficulty across repeated jumps", async ({ page }) => {
+  await page.goto("/e2e/a2z");
+  for (const level of ["Easy", "Medium", "Hard", "All"]) {
+    const filter = page.getByRole("radio", { name: level, exact: true });
+    await expect(async () => {
+      await filter.click();
+      await expect(filter).toBeChecked({ timeout: 500 });
+    }).toPass();
+    for (let i = 0; i < 2; i++) {
+      await page.getByRole("button", { name: "Surprise me" }).click();
+      const picked = page.locator("li:focus");
+      await expect(picked).toBeInViewport();
+      await expect(picked).toContainText(level === "All" ? /easy|medium|hard/i : new RegExp(level, "i"));
+      await expect(filter).toBeChecked();
+    }
+  }
+});
+
 test("problems are logged from their tick box; lessons are plain checkboxes", async ({ page }) => {
   await page.goto("/e2e/a2z?section=linked-list");
   const panel = page.getByTestId("sheet-panel");

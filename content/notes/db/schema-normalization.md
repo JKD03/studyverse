@@ -1,3 +1,9 @@
+## Why did changing an address take twenty edits?
+
+A customer’s current address is repeated on every row of a contact export. Miss one edit and two different addresses now claim to be current.
+
+Store a fact once with the thing it describes. Historical delivery addresses are separate facts and may need their own snapshots.
+
 ## The basics
 
 **Schema design** is deciding which tables exist, which columns they have, and how they reference each other. **Normalisation** is a set of rules for doing that so each fact is stored in **exactly one place**.

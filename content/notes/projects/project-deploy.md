@@ -1,3 +1,9 @@
+## What changes when the app leaves your laptop?
+
+The frontend goes live while the database still lacks a table used by a new page. A successful build gives no sign of the missing table.
+
+List the dependencies of the user journey. Apply compatible schema changes, deploy the app, then open the affected page and verify a real read.
+
 ## The basics
 
 Code on your laptop helps nobody. **Deploying** means running your application on servers that the world can reach, reliably, securely, and in a way you can repeat and undo. **Operating** it means knowing whether it's healthy, finding out quickly when it isn't, and recovering.

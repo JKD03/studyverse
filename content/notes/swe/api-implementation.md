@@ -1,3 +1,9 @@
+## Which failed request should a client retry?
+
+An invalid quantity and a temporarily unavailable database both return a generic error. Retrying the bad input wastes work and hiding a temporary outage loses valid orders.
+
+Validate input at the boundary and give each failure a clear response. Callers can then decide whether to fix the request or wait.
+
 ## The basics
 
 Designing an API (deciding its endpoints and shapes) is covered in the HLD track. **Implementing** one is about writing the server code behind those endpoints so that it's correct, secure, maintainable and fast: parsing and validating requests, enforcing permissions, running business logic, talking to the database, and returning consistent responses and errors.

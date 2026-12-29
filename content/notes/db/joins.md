@@ -1,3 +1,9 @@
+## Why did a customer disappear from the report?
+
+You need every customer and their order count. Matching only customers who have orders silently removes the people with zero orders.
+
+Start with the customers you must keep and attach any matching orders. A left join preserves the empty matches, and counting order IDs returns zero for them.
+
 ## The basics
 
 Normalised data is spread across tables: customers in one, orders in another, products in a third. A **join** puts related rows back together for a query, by matching values in key columns.

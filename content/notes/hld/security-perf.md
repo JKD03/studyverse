@@ -1,3 +1,9 @@
+## Why can a faster page show someone else’s order?
+
+A shared cache saves the first response for the address /orders. The next visitor asks for the same address and receives another shopper’s details.
+
+Trace who is allowed to see each answer before deciding where to reuse it. Public product images and private order histories need different caching rules.
+
 ## The basics
 
 Two cross-cutting concerns appear in every design, whatever the product:

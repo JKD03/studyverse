@@ -24,7 +24,7 @@ export function PracticeRow({ p, latest, solved, independent, revisionId }: {
         <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-bold text-secondary-500 hover:underline">
           {platformLabel(p.platform)} <ExternalLink className="size-3.5" aria-hidden />
         </a>
-        <QuickLog problemId={p.id} title={p.title} revisionId={revisionId} className="ml-auto" />
+        <QuickLog solved={solved} problemId={p.id} title={p.title} revisionId={revisionId} className="ml-auto" />
       </div>
     </li>
   );

@@ -1,3 +1,9 @@
+## What will the interviewer ask after the demo?
+
+A demo shows what the product does. It rarely shows why you chose a design or what went wrong at scale.
+
+Choose one request, trace it through the system and point out the hardest decision. Bring an example of a rejected alternative and the evidence behind your choice.
+
 ## The basics
 
 In a **project deep dive**, the interviewer picks something you've built (from your resume, or asks you to choose) and spends 20–45 minutes digging into it: what it does, how it's built, why you made the choices you made, what went wrong, and what you'd change. Some companies run it as a dedicated round; in others it's the first part of a hiring-manager or system design conversation.

@@ -1,3 +1,9 @@
+## How does a browser find a site that moved?
+
+You remember a name, but servers connect using addresses that can change. Updating every visitor’s bookmarks after a move would be impractical.
+
+Look up the address from the name. Saving the answer speeds up later visits, while its expiry controls how long an old address might linger.
+
 ## The basics
 
 Computers on the internet find each other by **IP address** (`142.250.183.14`), but people remember **names** (`google.com`). The **Domain Name System (DNS)** is the internet's phone book: it turns names into addresses (and other information).

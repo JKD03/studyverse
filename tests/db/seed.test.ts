@@ -35,6 +35,20 @@ describe("generated seed", () => {
     for (const task of planWeeks.flatMap((w) => w.tasks)) expect(items.has(task.id), task.id).toBe(!task.sections);
   });
 
+  it("preserves previous attempts while retiring the paid catalog on reseed", async () => {
+    const { readFileSync } = await import("node:fs");
+    const path = await import("node:path");
+    const oldId = "dsamaster-merge-intervals";
+    await t.admin(`insert into problems (id, title, platform, url, difficulty, pattern, estimated_minutes)
+      values ($1, 'Merge Intervals', 'dsamaster', 'https://example.com/old', 'medium', 'intervals', 25)`, [oldId]);
+    await t.admin("insert into problem_topics(problem_id, topic_id, is_core) values ($1, 'intervals', true)", [oldId]);
+    await t.admin("insert into problem_attempts(user_id, problem_id, result) values ($1, $2, 'solved')", [USERS.ana, oldId]);
+    await t.db.exec(readFileSync(path.resolve(__dirname, "../../supabase/seed.sql"), "utf8"));
+    expect(await t.admin(`select p.url, p.is_premium, pt.is_core from problems p
+      join problem_topics pt on pt.problem_id = p.id join problem_attempts a on a.problem_id = p.id
+      where p.id = $1`, [oldId])).toEqual([{ url: "https://leetcode.com/problems/merge-intervals/", is_premium: true, is_core: false }]);
+  });
+
   it("is idempotent when re-applied", async () => {
     const { readFileSync } = await import("node:fs");
     const path = await import("node:path");

@@ -1,3 +1,9 @@
+## What should happen when email fails but SMS succeeds?
+
+Retrying the whole notification sends the text twice. Giving up loses the email.
+
+Track a separate delivery for each channel. Each can retry independently while a shared dispatcher decides which channels the recipient wants.
+
 ## The problem in plain words
 
 Design the in-process component that sends notifications: given "tell user 42 that their order shipped", it decides which channels to use (email, SMS, push), renders the message for each channel, sends them without making the caller wait, retries temporary failures, and reports what happened.

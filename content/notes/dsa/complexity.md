@@ -1,3 +1,9 @@
+## How long will a duplicate check take?
+
+A class has 1,000 students. Comparing every pair of names takes 499,500 checks. At 10,000 students it takes almost 50 million. A sign-in sheet that records each name as it arrives needs one lookup per student.
+
+Counting how the work grows tells you which idea will survive a bigger input. The sign-in sheet also costs space. That trade is what time and space complexity describe.
+
 ## Why it matters
 
 Interviewers rarely ask "what is Big-O?" directly. They ask *"can we do better?"* — and you can only answer if you can cost your own solution quickly and correctly. Complexity is also how you pick an approach **before** writing code: the constraints tell you which complexities will pass.

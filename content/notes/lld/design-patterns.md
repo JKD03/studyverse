@@ -1,3 +1,9 @@
+## Why does every new discount require editing checkout?
+
+A checkout method contains a growing chain of special cases for holiday, member and bulk prices. A new promotion risks changing the old ones.
+
+Move each pricing rule behind the same small operation. Checkout can ask for a price without knowing every discount formula. This recurring arrangement is called Strategy.
+
 ## The basics
 
 A **design pattern** is a named, reusable solution to a problem that keeps coming up in object-oriented code. The classic catalogue is the 1994 book *Design Patterns* by the "Gang of Four", which grouped 23 patterns into three families:

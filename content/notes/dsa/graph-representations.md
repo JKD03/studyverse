@@ -1,3 +1,9 @@
+## How should a map store roads?
+
+A city has 10,000 junctions but most connect to three or four neighbours. A grid of every possible pair would have 100 million cells, mostly empty.
+
+For route finding, store a list of roads leaving each junction. For a small dense map where direct connections are checked constantly, a grid may be worth its space.
+
 ## The basics
 
 A **graph** is a set of things (**vertices**, or nodes) and the connections between them (**edges**). Trees and linked lists are special graphs, but graphs in general can have cycles, can be disconnected, and can have any number of connections per node.

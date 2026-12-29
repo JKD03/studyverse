@@ -1,3 +1,9 @@
+## Will a month of photos fit on one disk?
+
+Ten thousand people each upload two 3 MB photos per day. That is 60 GB a day, or about 1.8 TB in 30 days, before extra copies.
+
+A quick multiplication exposes a storage limit before you draw the architecture. Keep the units and assumptions visible so you can change one number and try again.
+
 ## The basics
 
 **Back-of-the-envelope estimation** means working out rough numbers (requests per second, storage, bandwidth, memory) in a minute or two using simple arithmetic and rounded assumptions. The aim is the right **order of magnitude**, not an exact figure: is this 10 requests per second or 100 000? 10 GB or 10 PB?

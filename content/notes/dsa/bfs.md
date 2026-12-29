@@ -1,3 +1,9 @@
+## Who is two introductions away?
+
+You know Jo and Lee. Jo knows Sam. Lee knows Pat. Following Jo’s contacts indefinitely could overlook a much shorter route through Lee.
+
+Visit all direct contacts before friends of friends. A queue keeps those layers in order, so the first visit gives the fewest hops when every connection costs one hop.
+
 ## The basics
 
 **Breadth-first search (BFS)** visits a graph's vertices in order of their distance from a starting vertex: the start itself, then all its neighbours, then all *their* new neighbours, and so on. Think of a stone dropped in water: the ripple reaches nearby points first and spreads outwards one ring at a time.

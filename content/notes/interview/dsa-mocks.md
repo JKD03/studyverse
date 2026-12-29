@@ -1,3 +1,9 @@
+## Why can a familiar problem still take the whole round?
+
+Recognizing a pattern feels quick. Explaining it, coding it and testing it under a timer can expose a different bottleneck.
+
+Run one full round and record where the minutes go. Use the next practice session to target the stage that stalled.
+
 ## The basics
 
 A **mock interview** is a practice interview run under realistic conditions: a timer, a problem you haven't seen, someone watching, talking out loud, and feedback afterwards. It trains the part of interviewing that solving problems alone at your desk doesn't: performing under observation and time pressure.

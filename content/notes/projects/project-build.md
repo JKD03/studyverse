@@ -1,3 +1,9 @@
+## How soon can you discover that your design is wrong?
+
+A polished form can look complete before a single record is saved. Connecting it to the database at the end reveals mismatched fields late.
+
+Build one thin path from input to storage and back to the screen. Add features after that path works for a real example.
+
 ## The basics
 
 Building a project well is mostly about **order and discipline**: get the boring foundations working first (repository, tooling, CI, database migrations, auth), then add features as thin, complete, tested slices. Projects fail far more often from a tangle of half-finished parts than from any single hard problem.

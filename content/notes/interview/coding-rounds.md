@@ -1,3 +1,9 @@
+## What if your solution passes only the example?
+
+A pair-sum example uses distinct positive numbers. Your code might reuse one index or fail with duplicates.
+
+Clarify whether positions must differ. Try one 5 and then two 5s for a target of 10. Those tiny tests explain the constraint before you optimize.
+
 ## The basics
 
 A **coding round** is usually a 45–60 minute session where you solve one or two algorithm problems while an interviewer watches, either on a shared editor or a whiteboard. It's not an exam graded only on the final answer. Interviewers assess four things, roughly equally:

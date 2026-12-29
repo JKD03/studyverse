@@ -1,3 +1,9 @@
+## Why does following a celebrity change the design?
+
+A post from a friend reaches twenty feeds. A celebrity’s post might require ten million writes at once. Building every feed only on demand creates a different delay when readers arrive.
+
+Compare doing the work at posting time with doing it at reading time. The number of followers helps decide where to pay that cost.
+
 ## 0. What we're building
 
 A news feed is the scrolling home screen of a social app: posts from people and pages you follow, newest or most relevant first. Twitter/X's home timeline, Instagram's feed, LinkedIn's feed and Facebook's News Feed are all versions of it.

@@ -1,3 +1,9 @@
+## Who gets served next?
+
+Three customers arrive A, B, C. A should get served first. Now type A, B, C and press Undo. C should disappear first.
+
+The same arrivals demand opposite removal orders. A queue keeps the oldest item ready. A stack keeps the newest one ready.
+
 ## The basics
 
 A **stack** and a **queue** are both containers that restrict *which* element you can take out next.

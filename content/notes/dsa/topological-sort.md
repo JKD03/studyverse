@@ -1,3 +1,9 @@
+## Which course can I take first?
+
+Databases requires Programming, and Backend requires both. An alphabetical schedule puts Backend first and fails immediately.
+
+Start with courses that have no unmet prerequisites. After each course, reduce the counts for the ones it unlocks. If work remains but nothing is available, a cycle is blocking the schedule.
+
 ## The basics
 
 Some tasks must happen before others: you put on socks before shoes, compile a library before the program that uses it, take Calculus I before Calculus II. Draw each task as a vertex and each "must come before" rule as an arrow, and you get a **directed graph** of dependencies.

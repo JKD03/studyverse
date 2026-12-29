@@ -1,3 +1,9 @@
+## Why did the same outage happen twice?
+
+Restarting a worker clears a backlog, but the next traffic spike fills it again. The restart restored service without explaining the buildup.
+
+Reconstruct the timeline from the first warning to recovery. Identify what allowed the backlog to grow and which signal could have warned you sooner.
+
 ## The basics
 
 After an incident is resolved, the team writes a **postmortem** (also called an incident review or retrospective): a document describing what happened, its impact, why it happened, and what will change so it doesn't happen again the same way.

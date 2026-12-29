@@ -1,3 +1,9 @@
+## Why can one frozen tab leave another working?
+
+A browser has many jobs. Sharing memory makes communication cheap, but one job can overwrite another’s state.
+
+Processes provide separate address spaces. Threads share an address space and need coordination. The right boundary depends on how much isolation each job needs.
+
 ## The basics
 
 An **operating system (OS)** (Linux, Windows, macOS, Android) sits between programs and the hardware. It decides which program uses the CPU, gives each program its own memory, and mediates access to disks, networks and devices, so that many programs can run safely on one machine at once.

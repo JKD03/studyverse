@@ -1,3 +1,9 @@
+## Why query the database a thousand times for the same page?
+
+Every visitor to a match sees the same score. Rebuilding the scoreboard for each refresh ties up the database and adds a round trip.
+
+Reuse a recent answer. Now decide how many seconds of delay fans can tolerate and what should happen when a goal is scored.
+
 ## The basics
 
 A **cache** is a small, fast store that keeps copies of data you're likely to need again, so you don't have to fetch or compute it from the slow, authoritative source (the database, a remote service, disk) every time.

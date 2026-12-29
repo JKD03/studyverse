@@ -1,3 +1,9 @@
+## Why does one website fail when everything else works?
+
+A browser timeout gives few clues. The name might fail to resolve, a port might be unreachable, or the application might be taking too long.
+
+Test one stage at a time. A successful name lookup narrows the next question to connecting, securing the connection and receiving a response.
+
 ## The basics
 
 "The site is down", "the API is slow", "it works on my machine but not in production": network problems arrive as vague symptoms. Troubleshooting means turning the vague symptom into a precise question, then answering it with tools, one layer at a time.

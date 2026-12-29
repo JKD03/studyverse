@@ -1,3 +1,9 @@
+## Why does typing lag during a long export?
+
+With one CPU, an export that never yields can make a short keystroke wait behind minutes of work.
+
+Give tasks turns and decide who runs next. Shorter turns help responsiveness but switching tasks also consumes time.
+
 ## The basics
 
 A computer usually has far more runnable threads than CPU cores: your laptop may have 8 cores and 2 000 threads. The **CPU scheduler** is the part of the OS that decides, moment to moment, which thread runs on each core and for how long.

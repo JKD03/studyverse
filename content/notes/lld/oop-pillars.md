@@ -1,3 +1,9 @@
+## Why can an account balance become negative?
+
+Every screen can change a shared balance directly. One screen forgets to check the available amount and the account breaks its own rule.
+
+Give the account control over withdrawals. Callers ask for an operation and the account enforces its rules in one place.
+
 ## The basics
 
 **Object-oriented programming (OOP)** organises a program around **objects**: bundles of data (fields, attributes) together with the operations on that data (methods). A **class** is the blueprint; an **object** (instance) is one thing built from it.

@@ -1,3 +1,9 @@
+## Why does a good teamwork story sound vague?
+
+Saying the team fixed a late release leaves out what you did and why it mattered.
+
+Give enough context to explain the deadline, name your responsibility, walk through one decision and finish with the outcome. That sequence gives the interviewer something concrete to ask about.
+
 ## The basics
 
 **Behavioural interviews** ask about your past behaviour to predict your future behaviour: "Tell me about a time you disagreed with a colleague", "Describe a project that failed", "When did you take ownership of something outside your role?". The assumption is simple: how you actually handled real situations is better evidence than what you say you'd do in hypothetical ones.

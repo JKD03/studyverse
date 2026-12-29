@@ -1,3 +1,9 @@
+## When will it get warmer?
+
+Temperatures are 70, 68, 69, 73. Searching ahead from each day repeats work. When 69 arrives it answers the question for 68, while 70 still needs to wait.
+
+Store the unresolved days in a stack. A warmer reading settles every cooler day at the top. Each day enters and leaves at most once.
+
 ## The basics
 
 A **monotonic** sequence only goes one way: never decreasing, or never increasing. A **monotonic stack** is an ordinary stack that you keep in sorted order by popping anything that would break the order before you push.

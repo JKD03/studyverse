@@ -1,7 +1,7 @@
 // Domain types mirroring supabase/migrations. Rows are cast to these at the data-access boundary.
 
 export type LearningState = "not_started" | "learning" | "practicing" | "completed" | "mastered";
-export type AttemptResult = "solved" | "solved_with_hints" | "partial" | "failed";
+export type AttemptResult = "solved" | "solved_with_hints" | "partial" | "failed" | "unmarked";
 export type Difficulty = "easy" | "medium" | "hard";
 export type Language = "cpp" | "java" | "python" | "javascript" | "go";
 

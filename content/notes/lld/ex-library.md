@@ -1,3 +1,9 @@
+## How can a book be both borrowed and available?
+
+A library owns three copies of the same novel. Marking the title as borrowed after one loan hides two available copies.
+
+Give every physical copy its own ID. A loan connects a reader to that copy, while the title holds shared details such as the author.
+
 ## The problem in plain words
 
 Design the software for a library: members search the catalogue, borrow physical copies of books, return them, place holds when every copy is out, and pay fines when they're late. Different kinds of members (students, faculty) have different borrowing limits, loan durations and fine rules.

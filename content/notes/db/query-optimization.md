@@ -1,3 +1,9 @@
+## Why does a query returning five rows take ten seconds?
+
+The database might sort a million rows and discard nearly all of them. The size of the answer tells you little about the work behind it.
+
+Read the execution plan and compare the rows scanned with the rows kept. That points to where an index or an earlier filter could save work.
+
 ## The basics
 
 When you run a SQL query, the database doesn't execute your text literally. A component called the **query planner** (or optimiser) considers many ways to produce the same result (which indexes to use, which table to read first, which join algorithm) and estimates the cost of each, then runs the cheapest **execution plan** it found.

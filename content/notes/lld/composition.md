@@ -1,3 +1,9 @@
+## How many kinds of notifications do we need?
+
+Email and SMS each need versions with retries, logging or both. A subclass for every combination quickly creates a tangle.
+
+Build a sender and wrap it with the behaviours required for each job. The same retry logic can serve either delivery method.
+
 ## The basics
 
 There are two main ways for one class to reuse another's behaviour:

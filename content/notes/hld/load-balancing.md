@@ -1,3 +1,9 @@
+## Why is one server overloaded while two sit idle?
+
+Three identical servers can answer requests, but every browser connects to the same address. Adding machines alone changes nothing about where requests land.
+
+Put a distributor behind that address. It chooses a healthy machine for each request. Long requests and failed machines are where the choice of rule starts to matter.
+
 ## The basics
 
 A **load balancer** is a component that receives incoming requests and passes each one to one of several servers behind it. To clients it looks like one service at one address; behind it, you can add, remove or replace servers freely.

@@ -1,3 +1,9 @@
+## Can a teammate run your project from scratch?
+
+Your app works on your laptop because you remember three setup steps. A teammate only sees a blank page.
+
+Follow the setup from a clean checkout. Record the missing steps, the expected result and one way to diagnose a failed start.
+
 ## The basics
 
 Two things turn a working project into a convincing one: **documentation** that lets someone else understand, run and operate it, and **evidence** that you measured and improved it. Both are what reviewers, teammates and interviewers actually look at. A hiring manager may spend two minutes on your repository: the README decides what they take away.

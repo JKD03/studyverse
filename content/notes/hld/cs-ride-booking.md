@@ -1,3 +1,9 @@
+## What if two riders choose the same driver?
+
+Both riders see the same nearby car as available. The map is already out of date by the time one taps Book.
+
+Finding nearby drivers can tolerate some delay. Reserving a driver needs a single decision that only one rider can win.
+
 ## 0. What we're building
 
 A ride-hailing platform like Uber, Lyft or Ola: a rider asks for a ride, the system finds a nearby available driver, the driver accepts, both see each other live on a map, and the trip ends with payment and ratings.

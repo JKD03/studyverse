@@ -1,3 +1,9 @@
+## How many meetings can one room host?
+
+A long meeting from 9 to 12 blocks three short ones from 9 to 10, 10 to 11 and 11 to 12. Starting with whichever request arrives first can waste the morning.
+
+For the largest meeting count, pick the earliest finish. Replacing the first meeting of an optimal schedule with that one leaves at least as much time for the rest.
+
 ## The basics
 
 A **greedy algorithm** builds an answer step by step, and at each step takes whatever looks best *right now*, without looking ahead and without ever undoing a choice.

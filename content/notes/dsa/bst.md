@@ -1,3 +1,9 @@
+## Can we keep a searchable list as scores arrive?
+
+A sorted array makes lookups easy but inserting a score can shift every later entry. Suppose a node holds 50, with smaller scores to its left and larger ones to its right.
+
+To insert 42 you can ignore the entire right side. Repeat until there is an empty spot. The savings depend on keeping the two sides reasonably balanced.
+
 ## The basics
 
 A **binary search tree (BST)** is a binary tree that keeps its keys in order, so you can search it the way you'd search a sorted array, but also insert and delete quickly.

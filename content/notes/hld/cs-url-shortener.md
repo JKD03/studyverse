@@ -1,3 +1,9 @@
+## How can a tiny link remember a long address?
+
+A short code has far less space than the full address. Trying to squeeze any possible URL into six characters will eventually produce collisions.
+
+Treat the code as a lookup key. Store the full address once, make the key unique and optimize the far more frequent redirect.
+
 ## 0. What we're building
 
 A URL shortener turns a long address like `https://example.com/blog/2026/11/a-very-long-article-title?utm_source=newsletter` into a short one like `https://sho.rt/aZ3kP9q`. Visiting the short link redirects the browser to the long one. Short links are easier to share in messages and print, and the service can count clicks.
