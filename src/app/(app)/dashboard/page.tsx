@@ -10,6 +10,7 @@ import { recommendTopics, suggestWorkload } from "@/lib/recommendations";
 import { levelProgress } from "@/lib/xp";
 import { greeting, localDay, plural, relativeTime } from "@/lib/format";
 import { dashboardPrefs } from "@/lib/theme";
+import { PrankInbox } from "@/components/competition/pranks";
 import { DashboardView } from "@/components/dashboard/dashboard-view";
 import type { DashboardData } from "@/components/dashboard/types";
 import { MilestoneWatcher } from "@/components/avatars/buddy";
@@ -180,6 +181,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         </p>
       )}
       <DashboardView d={data} />
+      {partner && <PrankInbox key={partner.id} />}
     </>
   );
 }

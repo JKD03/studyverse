@@ -6,103 +6,36 @@
   max-width: none;
   max-height: none;
   overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: none;
+  user-select: none;
   margin: 0;
   padding: 0;
-  color: #fff;
-  background: radial-gradient(ellipse at 50% 42%, #604eada1, #140e36dc);
+  border: 0;
+  opacity: 0;
+  background: transparent;
 }
-.prank-stage::backdrop { background: #15123166; backdrop-filter: blur(3px); }
-.prank-sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.prank-actor, .prank-prop { position: absolute; filter: drop-shadow(0 .25em .12em #1d103344); }
-.prank-actor { width: clamp(92px, 17vmin, 190px); left: 50%; top: 37%; translate: -50% -50%; z-index: 1; }
-.prank-actor svg { width: 100%; height: auto; }
-.prank-prop { font-size: clamp(36px, 9vmin, 114px); line-height: 1; translate: -50% -50%; }
-.prank-caption {
+.prank-stage::backdrop { background: transparent; }
+.prank-stage canvas {
+  width: 100%;
+  height: 100%;
   position: absolute;
-  bottom: max(7dvh, env(safe-area-inset-bottom));
-  left: 50%;
-  translate: -50%;
-  width: min(94%, 42rem);
-  text-align: center;
-  text-shadow: 0 2px 10px #170f37;
-  animation: sv-prank-announce .45s .35s backwards;
+  inset: 0;
+  pointer-events: none;
 }
+.prank-stage canvas:first-child { filter: drop-shadow(0 12px 11px rgb(29 18 12 / .23)); }
 .prank-skip {
   position: absolute;
-  top: max(1rem, env(safe-area-inset-top));
-  right: 1rem;
-  display: flex;
-  align-items: center;
-  gap: .4rem;
-  padding: .65rem 1rem;
-  border-radius: 2rem;
-  background: #130c37bb;
-  font-weight: 700;
+  top: max(.8rem, env(safe-area-inset-top));
+  right: max(.8rem, env(safe-area-inset-right));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: white;
+  background: #14152591;
+  opacity: .5;
   cursor: pointer;
 }
-@keyframes sv-prank-announce { from { opacity: 0; transform: translateY(20px); } }
-.prank-stage[data-kind="duck"] .prank-actor { top: 16%; animation: sv-prank-fly 4.2s linear both; }
-.prank-stage[data-kind="duck"] .prank-prop {
-  left: calc(8% + var(--i) * 14%);
-  top: var(--landing);
-  animation: sv-prank-bomb 1s calc(.84s + var(--i) * .44s) both;
-}
-@keyframes sv-prank-fly {
-  0% { left: -16%; transform: rotate(-14deg); }
-  25%, 75% { transform: translateY(-4dvh) rotate(8deg); }
-  50% { transform: translateY(4dvh) rotate(-8deg); }
-  100% { left: 116%; transform: rotate(12deg); }
-}
-@keyframes sv-prank-bomb {
-  0% { transform: translateY(calc(16dvh - var(--landing))) scale(.2); opacity: 0; }
-  10% { opacity: 1; }
-  70% { transform: scale(1.1) rotate(15deg); }
-  79% { transform: scale(1.6,.7); }
-  90% { transform: scale(.9,1.15); }
-}
-.prank-stage[data-kind="cat"] .prank-actor { animation: sv-prank-prowl 4.5s linear both; }
-.prank-stage[data-kind="cat"] .prank-prop {
-  left: calc(4% + var(--i) * 8%);
-  top: calc(70% - var(--i) * 5% + var(--alternate) * 4%);
-  animation: sv-prank-stamp .33s calc(.78s + var(--i) * .29s) both;
-}
-@keyframes sv-prank-prowl { from { left: -14%; top: 82%; } to { left: 114%; top: 2%; } }
-@keyframes sv-prank-stamp { from { transform: scale(2.2) rotate(-30deg); opacity: 0; } to { transform: rotate(-24deg); } }
-.prank-stage[data-kind="frog"] { background: radial-gradient(ellipse at 50% 62%, #12bfb990, #092944eb); }
-.prank-stage[data-kind="frog"] .prank-actor { animation: sv-prank-leap 1.5s 3 ease-in-out both; }
-.prank-stage[data-kind="frog"] .prank-prop {
-  top: 58%; left: 50%;
-  animation: sv-prank-spray 1.5s 1.25s 3 both;
-}
-@keyframes sv-prank-leap {
-  0%, 100% { transform: translateY(20dvh) scale(1.25,.72); }
-  48% { transform: translateY(-16dvh) scale(.96,1.12); }
-}
-@keyframes sv-prank-spray {
-  0%, 100% { opacity: 0; transform: scale(.2); }
-  40% { opacity: 1; transform: translate(calc((var(--i) - 5.5) * 8vw), calc(-18dvh + var(--alternate) * 11dvh)) rotate(var(--angle)); }
-  90% { opacity: 0; transform: translate(calc((var(--i) - 5.5) * 12vw), 22dvh); }
-}
-.prank-stage[data-kind="turtle"] .prank-actor { animation: sv-prank-bow 1.1s 5; }
-.prank-stage[data-kind="turtle"] .prank-prop {
-  top: 37%; left: 50%;
-  animation: sv-prank-clap 1.1s calc(var(--i) * .055s) 4 both;
-}
-@keyframes sv-prank-bow { 50% { transform: translateY(3dvh) rotate(14deg) scale(1.22); } }
-@keyframes sv-prank-clap {
-  0%, 100% { opacity: 0; transform: rotate(var(--angle)) translateY(-37vmin) scale(.5); }
-  50% { opacity: 1; transform: rotate(var(--angle)) translateY(-26vmin) scale(1.12); }
-}
-.prank-stage[data-kind="bunny"] .prank-actor { animation: sv-prank-recoil .35s .3s 12; }
-.prank-stage[data-kind="bunny"] .prank-prop {
-  top: 37%; left: 50%;
-  animation: sv-prank-launch 1.3s calc(.3s + var(--i) * .32s) both;
-}
-@keyframes sv-prank-recoil { 50% { transform: scale(.83) rotate(-10deg); } }
-@keyframes sv-prank-launch {
-  0% { transform: scale(.05); opacity: 0; }
-  25% { opacity: 1; }
-  100% { transform: rotate(var(--angle)) translateY(-70vmax) rotate(540deg) scale(3); }
-}
-.prank-stage[data-still="true"] .prank-actor, .prank-stage[data-still="true"] .prank-caption { animation: none; top: auto; }
-.prank-stage[data-still="true"] .prank-sky .prank-actor { top: 38%; }
+.prank-skip:hover, .prank-skip:focus-visible { opacity: 1; }
