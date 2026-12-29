@@ -1,4 +1,6 @@
 import * as T from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import type { Prank } from "@/app/actions/pranks";
 import { clamp, smooth } from "./rig";
 import { kitten, rabbit, prints, shots } from "./mammals";
@@ -27,8 +29,8 @@ const cues: Record<Prank, Cue[]> = {
     [at, "crunch", 0.19, 0.95 + i * 0.059],
   ]),
 };
-const duration = { duck: 7.54, cat: 7.68, frog: 7.75, turtle: 9.84, bunny: 7.84 };
-const stillTime = { duck: 2.73, cat: 2.37, frog: 2.79, turtle: 2.95, bunny: 1.95 };
+const duration = { duck: 7.54, cat: 10.4, frog: 7.75, turtle: 9.84, bunny: 7.84 };
+const stillTime = { duck: 2.73, cat: 3.52, frog: 2.79, turtle: 2.95, bunny: 1.95 };
 const textures = { duck: ["fur"], cat: ["tabby"], frog: ["skin"], turtle: ["skin", "shell"], bunny: ["fur"] };
 
 function foley(kind: Prank, context: AudioContext | null, signal: AbortSignal) {
@@ -61,11 +63,14 @@ function foley(kind: Prank, context: AudioContext | null, signal: AbortSignal) {
 
 function dispose(scene: T.Scene, renderer: T.WebGLRenderer) {
   const materials = new Set<T.Material>();
+  const skeletons = new Set<T.Skeleton>();
   scene.traverse((obj) => {
     if (!(obj instanceof T.Mesh)) return;
+    if (obj instanceof T.SkinnedMesh) skeletons.add(obj.skeleton);
     obj.geometry.dispose();
     materials.add(obj.material);
   });
+  for (const skeleton of skeletons) skeleton.dispose();
   for (const mat of materials) {
     if ("map" in mat && mat.map instanceof T.Texture) mat.map.dispose();
     mat.dispose();
@@ -85,18 +90,21 @@ export async function play(
   const [canvas, film] = stage.querySelectorAll("canvas");
   const loader = new T.TextureLoader();
   const sound = foley(kind, context, signal);
-  const maps = await Promise.all(textures[kind].map((name) => loader.loadAsync(`/pranks/${name}.webp`)));
+  const [model, maps] = await Promise.all([
+    new GLTFLoader().loadAsync(`/pranks/${kind}.glb`),
+    Promise.all(textures[kind].map((name) => loader.loadAsync(`/pranks/${name}.webp`))),
+  ]);
   if (signal.aborted) return;
   for (const map of maps) {
     map.colorSpace = T.SRGBColorSpace;
     map.anisotropy = 4;
   }
   const actor = {
-    duck: () => mallard(maps[0]),
-    cat: () => kitten(maps[0]),
-    frog: () => pondFrog(maps[0]),
-    turtle: () => tortoise(maps[0], maps[1]),
-    bunny: () => rabbit(maps[0]),
+    duck: () => mallard(maps[0], model),
+    cat: () => kitten(maps[0], model),
+    frog: () => pondFrog(maps[0], model),
+    turtle: () => tortoise(maps[0], maps[1], model),
+    bunny: () => rabbit(maps[0], model),
   }[kind]();
   const renderer = new T.WebGLRenderer({
     canvas,
@@ -105,15 +113,29 @@ export async function play(
     powerPreference: "high-performance",
   });
   const scene = new T.Scene();
+  const studio = new RoomEnvironment();
+  const pmrem = new T.PMREMGenerator(renderer);
+  const reflection = pmrem.fromScene(studio, 0.035, 0.1, 20, { size: 64 });
+  studio.dispose();
+  pmrem.dispose();
+  scene.environment = reflection.texture;
+  scene.environmentIntensity = 0.31;
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
   camera.position.z = 24;
-  const sky = new T.HemisphereLight(0xfff6ea, 0xc9abc3, 1.53);
-  const key = new T.DirectionalLight(0xffefcf, 2.04);
+  const sky = new T.HemisphereLight(0xfff6ea, 0xc9abc3, 1.02);
+  const key = new T.DirectionalLight(0xffefcf, 2.27);
   key.position.set(-4, 6, 5);
   const rim = new T.DirectionalLight(0xc2eaff, 2.88);
   rim.position.set(3, 4, -4);
   scene.add(actor.root, sky, key, rim);
-  const pane = glass(kind, film);
+  let pane: ReturnType<typeof glass>;
+  try {
+    pane = glass(kind, film, still);
+  } catch (error) {
+    reflection.dispose();
+    dispose(scene, renderer);
+    throw error;
+  }
   const main = document.getElementById("main");
   const displacement = stage.querySelector("feDisplacementMap");
   const oldFilter = main?.style.filter ?? "";
@@ -160,6 +182,8 @@ export async function play(
   const stop = () => {
     cancelAnimationFrame(raf);
     if (main && kind === "frog") main.style.filter = oldFilter;
+    pane.dispose();
+    reflection.dispose();
     dispose(scene, renderer);
   };
   signal.addEventListener("abort", stop, { once: true });
@@ -189,17 +213,29 @@ export async function play(
     }
     const delta = previous ? (now - previous) / 1000 : 0;
     previous = now;
-    elapsed += Math.min(delta, 0.125);
+    elapsed += Math.min(delta, 0.165);
     if (elapsed >= end) {
       complete();
       return;
     }
     // Only downgrade after sustained misses. Ignore shader compilation on the first frames.
     slowFrames = delta > 0.026 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
-    if (!still && slowFrames >= 12 && quality > 0.78 && film.width * film.height > 700000) {
-      quality *= 0.77;
+    if (!still && slowFrames >= 9 && quality > 0.72) {
+      quality = quality === 1 ? 0.83 : 0.7;
+      // Thin the randomly distributed guard hairs without removing whole patches.
+      actor.root.traverse((obj) => {
+        if (obj instanceof T.Mesh && obj.geometry.hasAttribute("tip")) {
+          obj.geometry.setDrawRange(
+            0,
+            3 * Math.floor((obj.geometry.attributes.position.count * quality ** 3) / 3),
+          );
+        }
+      });
       slowFrames = 0;
-      renderer.setSize(Math.round(film.width * quality), Math.round(film.height * quality), false);
+      if (film.width * film.height > 480000) {
+        renderer.setSize(Math.round(film.width * quality), Math.round(film.height * quality), false);
+        pane.quality(quality);
+      }
     }
     frame.t = still ? stillTime[kind] : elapsed;
     frame.lookX += clamp(delta * 6) * (pointerX - frame.lookX);
@@ -219,7 +255,7 @@ export async function play(
         const age = elapsed - splashAt;
         if (age >= 0 && age < 1.85) {
           main.style.filter = "url(#sv-pond-refraction)";
-          displacement.setAttribute("scale", String(65 * smooth(age, 0, 0.12) * (1 - smooth(age, 0.12, 1.85))));
+          displacement.setAttribute("scale", String(37 * smooth(age, 0, 0.12) * (1 - smooth(age, 0.12, 1.85))));
         } else if (age >= 1.85) main.style.filter = oldFilter;
       }
     }

@@ -39,7 +39,8 @@ export function mesh(parent: T.Object3D, geometry: T.BufferGeometry, surface: Su
 
 // Shape a cross-section at each latitude, keeping continuous normals and UVs.
 export function oval(parent: T.Object3D, surface: Surface, xyz: Point, size: Point, taper = 0) {
-  const geometry = new T.SphereGeometry(1, 32, 22);
+  const small = Math.max(...size) < 0.245;
+  const geometry = new T.SphereGeometry(1, small ? 18 : 32, small ? 12 : 22);
   if (taper) {
     const pos = geometry.attributes.position;
     for (let i = 0; i < pos.count; i++) {
@@ -58,30 +59,60 @@ export function line(parent: T.Object3D, surface: Surface, radius: number, ...po
   return mesh(parent, new T.TubeGeometry(path, 16, radius, 6), surface, [0, 0, 0]);
 }
 
-// A jointed limb whose endpoints are in the same local space.
-export function bone(part: T.Mesh, from: Point, to: Point, overlap = 0.06) {
-  const delta = new T.Vector3(...to).sub(new T.Vector3(...from));
-  part.position.set(...from).addScaledVector(delta, 0.5);
-  part.scale.y = delta.length() / 2 + overlap;
-  part.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), delta.normalize());
-}
-
-export function eye(parent: T.Group, xyz: Point, r: number, color: string, pupil = 0.64) {
+// The iris moves behind a fixed cornea. Lids sweep over it so a blink
+// never flattens the eyeball or stretches the catchlights.
+export function eye(parent: T.Object3D, xyz: Point, r: number, color: string, pupil = 0.64, lid = "#744130") {
   const socket = group(parent, xyz);
   socket.scale.setScalar(r);
-  oval(socket, "#281b18", [0, 0, 0], [1.05, 1.07, 0.79]);
-  const gaze = group(socket, [0, 0, 0.32]);
-  oval(gaze, material(color, 0.23), [0, 0, 0], [0.95, 0.98, 0.64]);
-  oval(gaze, material("#0d101a", 0.09), [0, 0.04, 0.45], [pupil, 0.8, 0.37]);
-  const glint = new T.MeshBasicMaterial({ color: "#fffef5" });
-  oval(gaze, glint, [-0.28, 0.43, 0.79], [0.185, 0.185, 0.085]);
-  oval(gaze, glint, [0.22, 0.27, 0.84], [0.075, 0.075, 0.05]);
+  const shader = new T.ShaderMaterial({
+    uniforms: {
+      iris: { value: new T.Color(color) },
+      lid: { value: new T.Color(lid) },
+      open: { value: 1 },
+      look: { value: new T.Vector2() },
+      pupil: { value: pupil },
+    },
+    vertexShader: `
+      varying vec2 xy;
+      void main(){
+        xy=position.xy;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader: `
+      varying vec2 xy;
+      uniform vec3 iris,lid;
+      uniform vec2 look;
+      uniform float open,pupil;
+      float ellipse(vec2 p,vec2 radius){return 1.-smoothstep(.7,1.,length(p/radius));}
+      void main(){
+        vec2 q=xy-look;
+        float d=length(q);
+        float a=atan(q.y,q.x);
+        float fiber=sin(a*59.+d*4.)*.14+sin(a*101.-d*6.)*.083;
+        vec3 rgb=iris*(1.16+fiber-xy.y*.7)*(.46+.54*smoothstep(.5,.84,d));
+        rgb=mix(rgb,vec3(.012,.005,.002),smoothstep(.75,.94,d));
+        rgb=mix(rgb,vec3(.004,.006,.011),ellipse(q,vec2(pupil,.794)));
+        float edge=sqrt(max(.0,1.-xy.x*xy.x));
+        float upper=edge*(1.09*open-.13);
+        float lower=-edge*(.71*open+.13);
+        float gap=min(upper-xy.y,xy.y-lower);
+        rgb*=.42+.58*smoothstep(.0,.26,gap);
+        rgb+=vec3(.19,.25,.31)*smoothstep(.01,.72,xy.y)*(1.-smoothstep(.55,1.,length(xy)));
+        rgb+=ellipse(xy-vec2(-.31,.36),vec2(.197,.154))*.97;
+        rgb+=ellipse(xy-vec2(-.07,.53),vec2(.075,.062))*.92;
+        rgb+=ellipse(xy-vec2(.44,-.36),vec2(.087,.043))*.55;
+        vec3 skin=lid*(.82+.34*xy.y-.21*xy.x);
+        rgb=mix(skin*max(.23,smoothstep(0.,.16,-gap)),rgb,smoothstep(-.04,.016,gap));
+        gl_FragColor=vec4(rgb,1.);
+        #include <colorspace_fragment>
+      }`,
+  });
+  oval(socket, shader, [0, 0, 0], [1.04, 1.016, 0.792]);
   return (open: number, x = 0, y = 0) => {
-    socket.scale.y = r * open;
-    gaze.rotation.set(-y * 0.25, x * 0.3, 0);
+    shader.uniforms.open.value = open;
+    shader.uniforms.look.value.set(Math.tanh(x) * 0.32, Math.tanh(y) * 0.24);
   };
 }
-
 // Tapered guard hairs grow from the actual surface, combed toward the chin.
 // Root colour comes from the same UV as the pelt. Only the tips move.
 export function fuzz(body: T.Mesh, texture: T.Texture, count: number, length: number) {
@@ -93,22 +124,24 @@ export function fuzz(body: T.Mesh, texture: T.Texture, count: number, length: nu
   const vertex = new T.Vector3();
   const tip = new T.Vector3();
   const buffer = body.geometry.attributes;
+  const { widthSegments: cols, heightSegments: rows } = (body.geometry as T.SphereGeometry).parameters;
+  const sample = new T.Vector3();
   for (let i = 0; i < count; i++) {
     const u = Math.random(),
       v = Math.acos(2 * Math.random() - 1) / Math.PI;
-    const ix = Math.floor(u * 32),
-      iy = Math.floor(v * 22);
-    const a = iy * 33 + ix;
-    const x = u * 32 - ix,
-      y = v * 22 - iy;
+    const ix = Math.floor(u * cols),
+      iy = Math.floor(v * rows);
+    const a = iy * (cols + 1) + ix;
+    const x = u * cols - ix,
+      y = v * rows - iy;
     vertex.set(0, 0, 0);
     normal.set(0, 0, 0);
-    const sample = new T.Vector3();
+
     for (const [index, weight] of [
       [a, (1 - x) * (1 - y)],
       [a + 1, x * (1 - y)],
-      [a + 33, (1 - x) * y],
-      [a + 34, x * y],
+      [a + cols + 1, (1 - x) * y],
+      [a + cols + 2, x * y],
     ]) {
       vertex.addScaledVector(sample.fromBufferAttribute(buffer.position, index), weight);
       normal.addScaledVector(sample.fromBufferAttribute(buffer.normal, index), weight);
