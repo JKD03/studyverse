@@ -1,3 +1,9 @@
+## Did this new cable connect two networks?
+
+A cable joins A to B, another joins B to C. Before buying a cable from A to C, we need to know whether they are already connected. Rewalking the network after every installation is costly.
+
+Give every connected group a representative. Joining groups changes their representatives. Two machines with the same representative already have a path.
+
 ## The basics
 
 Imagine a party where people arrive alone and gradually form friend groups: "Ana and Ben are friends", "Ben and Cy are friends". At any moment you want to answer "are Ana and Cy in the same group?" quickly, even as new friendships keep arriving.

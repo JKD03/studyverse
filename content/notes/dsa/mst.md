@@ -1,3 +1,9 @@
+## How cheaply can we connect every office?
+
+Three offices can be joined by cables costing 2, 3 and 9. Buying all three wastes money because the first two already connect everyone.
+
+Choose cheap links that join separate groups. A link inside a group adds cost without reaching a new office. The aim is the total installation bill across the network.
+
 ## The basics
 
 Suppose you must connect several towns with roads (or houses with cable, or computers with network links), every possible link has a cost, and you want *every* town reachable from every other for the least total cost. You don't need every link, just enough to connect everything, and you never want a loop, because a loop always contains a link you could drop.

@@ -1,3 +1,9 @@
+## How tall is a reporting structure?
+
+One manager has two teams. One team goes down three levels and the other only one. Adding their depths would count sideways movement as distance.
+
+Ask each team for its own height, keep the larger answer and add one for the manager. Hierarchies split naturally into smaller versions of the same question.
+
 ## The basics
 
 A **tree** is a set of nodes connected by edges with one special node, the **root**, and no cycles. Every node except the root has exactly one **parent**. A **binary tree** limits each node to at most two children, called **left** and **right**.

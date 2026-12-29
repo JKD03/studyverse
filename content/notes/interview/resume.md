@@ -1,3 +1,9 @@
+## How can a reviewer tell what you contributed?
+
+A bullet saying worked on search leaves the reader guessing about your role and the result.
+
+Describe the user problem, your specific change and the evidence it helped. If you measured the result, include the original value and the new one.
+
 ## The basics
 
 Your **resume** (CV) has one job: get you an interview. It's read in two very different ways:

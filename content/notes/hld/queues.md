@@ -1,3 +1,9 @@
+## Why should uploading a video take ten minutes?
+
+The file arrives in three seconds, then converting it for phones takes ten minutes. Keeping the upload request open forces the browser to wait and risks repeating the work after a timeout.
+
+Save the file, record a job and return its ID. A worker can do the slow conversion later while the viewer checks its status.
+
 ## The basics
 
 A **message queue** is a buffer between two parts of a system. One side (the **producer**) puts messages in; the other side (the **consumer**) takes them out and processes them, in its own time.

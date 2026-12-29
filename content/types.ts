@@ -106,7 +106,7 @@ export interface ProblemDef {
   hint?: string;
   premium?: boolean;
   /** Site the statement lives on; LeetCode unless set. */
-  platform?: "leetcode" | "gfg" | "dsamaster" | "takeuforward";
+  platform?: "leetcode" | "gfg" | "takeuforward";
   /** Full URL for non-LeetCode problems (LeetCode URLs are built from the slug). */
   url?: string;
 }
@@ -115,7 +115,7 @@ export interface ProblemDef {
  * Problems hosted outside LeetCode. `id` is our own unique id (prefixed by platform so it can't
  * collide with a LeetCode slug); `url` is the problem's page on that site.
  */
-export function externalProblems(topic: string, platform: "gfg" | "dsamaster",
+export function externalProblems(topic: string, platform: "gfg",
   rows: [id: string, title: string, d: "E" | "M" | "H", pattern: string, minutes: number, set: ProblemSet, url: string, hint?: string][]): ProblemDef[] {
   const diff = { E: "easy", M: "medium", H: "hard" } as const;
   return rows.map(([id, title, d, pattern, minutes, set, url, hint]) => ({

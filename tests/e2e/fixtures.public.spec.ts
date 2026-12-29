@@ -39,6 +39,28 @@ test("dashboard opens on the battle with both players and a consistent gap", asy
   await expect(page.getByTestId("performance-chart")).toBeVisible();
 });
 
+test("weekly leaders can preview and skip all five pranks", async ({ page }) => {
+  await page.goto("/e2e/dashboard?state=empty");
+  const picker = page.getByRole("button", { name: "Send a prank" });
+  await expect(picker).toHaveCount(0);
+  await page.goto("/e2e/dashboard?state=leading");
+  await expect(async () => {
+    await picker.click();
+    await expect(page.getByRole("button", { name: "Preview" })).toBeVisible({ timeout: 600 });
+  }).toPass();
+  for (const name of ["Duck flyby", "Paw takeover", "Pond splash", "Slow clap", "Carrot cannon"]) {
+    await page.getByRole("dialog").locator("button[aria-pressed]").filter({ hasText: name }).click();
+    await page.getByRole("button", { name: "Preview" }).click();
+    const scene = page.locator("dialog[open]");
+    await expect(scene).toContainText(name);
+    await expect(scene).toHaveCSS("width", `${page.viewportSize()!.width}px`);
+    await expect(scene).toHaveCSS("height", `${page.viewportSize()!.height}px`);
+    await expect(scene.locator(".prank-actor")).toHaveCSS("animation-name", /sv-prank-/);
+    await scene.getByRole("button", { name: "Skip" }).click();
+    await expect(scene).toHaveCount(0);
+  }
+});
+
 test("weekly and all-time views show different periods", async ({ page }) => {
   await page.goto("/e2e/dashboard");
   await expect(page.getByTestId("battle-range")).toContainText("This week");

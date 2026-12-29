@@ -1,3 +1,9 @@
+## Which three days had the most orders?
+
+Daily orders were 4, 2, 7, 3, 8. The first three days total 13. The next three share 2 and 7 with the first group. Subtract 4 and add 3 to get 12. Slide again to get 18.
+
+Only the outgoing and incoming days change. Keeping a running total saves you from adding the shared days again for every possible start.
+
 ## The basics
 
 A **subarray** (or **substring**) is a contiguous slice of an array (or string): `[2, 9, 4]` is a subarray of `[7, 2, 9, 4, 1]`, but `[7, 9]` is not, because it skips an element. A **window** is just a subarray described by its two ends, `left` and `right`.

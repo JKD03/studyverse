@@ -1,3 +1,9 @@
+## Which request caused a failed payment?
+
+Hundreds of orders pass through three services in one minute. A log saying payment failed gives no way to follow that order.
+
+Carry a request ID through each service. Logs show the events, traces show where time went and metrics show how many customers were affected.
+
 ## The basics
 
 Once software runs in production, you can't attach a debugger or watch it run. **Observability** is the ability to understand what a running system is doing, and why, from the data it emits. Good observability lets you answer questions like "why are checkouts failing for users in Germany since 14:05?" without deploying new code to find out.

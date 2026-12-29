@@ -6,12 +6,13 @@
  *   npm run seed:check         # validate only
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { practiceReplacements } from "../content/leetcode-practice";
 import { assignPools, poolSizes, POOL_MIN } from "../content/pools";
 import path from "node:path";
 import {
   achievements, avatars, challengeTemplates, cosmetics, mockPrompts, planWeeks, problems, sheetLessonId, sheetProblemId, sheetSections,
   trackResources, tracks,
-  VERIFIED_ON, type CompletionRequirements, type MasteryRequirements, type QuizQuestion, type Resource, type TopicDef,
+  VERIFIED_ON, type ProblemDef, type CompletionRequirements, type MasteryRequirements, type QuizQuestion, type Resource, type TopicDef,
 } from "../content";
 
 const root = path.resolve(__dirname, "..");
@@ -280,9 +281,29 @@ sql += upsert("problems", ["id", "title", "platform", "url", "difficulty", "patt
   problems.map((p) => [lit(p.slug), lit(p.title), lit(p.platform ?? "leetcode"), lit(p.url ?? `https://leetcode.com/problems/${p.slug}/`), `${lit(p.difficulty)}::public.difficulty`,
     lit(p.pattern), arr([p.pattern, topicTrack.get(p.topic) ?? ""]), lit(p.minutes), lit(p.hint ?? null), lit(!!p.premium)]));
 
+// Retain old notes and attempts, but remove paid entries from mocks and offer free links on old bookmarks.
+const alternatives = new Map<string, ProblemDef>();
+for (const [topic, oldId, slug] of practiceReplacements) {
+  const p = problemBySlug.get(slug);
+  if (!p || p.premium || (p.platform && p.platform !== "leetcode") || !topicIds.has(topic)) {
+    throw new Error(`Invalid free practice replacement for ${oldId}: ${slug}`);
+  }
+  if (p.topic !== topic) alternatives.set(`${topic}/${slug}`, { ...p, topic, set: "extension" });
+}
+sql += `update public.problems as p set is_premium = true, url = target.url
+from (values
+${practiceReplacements.map(([, oldId, slug]) => `  (${lit(oldId)}, ${lit(slug)})`).join(",\n")}
+) as mapping(old_id, slug)
+join public.problems as target on target.id = mapping.slug
+where p.id = mapping.old_id and p.platform = 'dsamaster';
+
+-- Keep legacy attempts reachable without counting retired problems toward completion.
+update public.problem_topics as pt set is_core = false, problem_set = 'extension'
+from public.problems as p where p.id = pt.problem_id and p.platform = 'dsamaster' and pt.is_core;\n\n`;
+
 const order = new Map<string, number>();
 sql += upsert("problem_topics", ["problem_id", "topic_id", "problem_set", "is_core", "sort_order"],
-  problems.map((p) => {
+  [...problems, ...alternatives.values()].map((p) => {
     const n = (order.get(p.topic) ?? 0) + 1;
     order.set(p.topic, n);
     return [lit(p.slug), lit(p.topic), lit(p.set), lit(p.set !== "extension"), lit(n)];

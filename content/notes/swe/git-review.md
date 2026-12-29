@@ -1,3 +1,9 @@
+## How can a reviewer spot a one-line bug fix?
+
+A change mixes a large rename, formatting and a tiny correction. The important line disappears in the diff.
+
+Separate mechanical edits from behaviour changes. A focused commit gives the reviewer a specific claim to check and a smaller change to undo.
+
 ## The basics
 
 **Version control** records every change to a project's files over time, so you can see who changed what and why, go back to any earlier state, and work in parallel with others without overwriting each other's work. **Git** is the version control system almost everyone uses; GitHub, GitLab and Bitbucket host Git repositories and add pull requests, code review and CI.

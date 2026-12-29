@@ -61,7 +61,8 @@ export function A2ZSheet({ sheet, me, partner, initial, order }: SheetViewProps)
   };
   const goTo = (s: SheetSectionView, groupIndex: number, row: SheetRowView) => {
     setSelected(s.id);
-    setQuery(""); setLevel("all");
+    setQuery("");
+    if (level !== "all" && level !== row.level) setLevel("all");
     setOpen((o) => ({ ...o, [groupKey(s, groupIndex)]: true }));
     setTarget({ key: row.key });
   };
@@ -81,8 +82,10 @@ export function A2ZSheet({ sheet, me, partner, initial, order }: SheetViewProps)
     return !!s.need && s.solved[l] < s.need[l];
   })[0] ?? unsolved(inOrder, () => true)[0];
   const surprise = () => {
-    const all = unsolved(sections, (_, r) => level === "all" || r.level === level);
-    const choice = all[Math.floor(Math.random() * all.length)];
+    // A problem can appear in several sections. Give each unsolved id one chance.
+    const candidates = unsolved(sections, (_, r) => level === "all" || r.level === level);
+    const pool = [...new Map(candidates.map((entry) => [entry.r.problemId, entry])).values()];
+    const choice = pool[Math.floor(Math.random() * pool.length)];
     if (choice) goTo(choice.s, choice.i, choice.r);
     else toast({ kind: "success", title: "Nothing left to surprise you with", body: "You’ve solved every problem at this level." });
   };

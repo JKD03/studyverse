@@ -1,3 +1,9 @@
+## What can you finish in a weekend?
+
+A habit tracker sounds small until you add reminders, accounts and charts. Building every screen first can leave you with nothing usable on Sunday.
+
+Pick one complete journey, such as recording today’s habit and seeing it after a reload. That gives the project a first finish line.
+
 ## Why build a project at all
 
 Interviewers ask "tell me about something you built" in almost every loop, and a project you planned, built, deployed and operated yourself gives you answers that tutorials can't: real trade-offs you made, real bugs you chased, real numbers you measured. This track walks through one deliberately ordinary project from plan to postmortem, so the engineering, not the idea, becomes the story.

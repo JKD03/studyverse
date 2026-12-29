@@ -1,3 +1,9 @@
+## How do you simplify a risky billing function?
+
+A long calculation mixes rounding, tax and discounts. A tidy rewrite could silently change the final amount by a cent.
+
+Capture the current answers for tricky inputs. Extract one rule at a time and rerun those examples after each change.
+
 ## The basics
 
 **Refactoring** means improving the internal structure of code (making it clearer, simpler, easier to change) **without changing what it does**. Users see no difference; developers do.

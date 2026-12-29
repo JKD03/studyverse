@@ -9,6 +9,7 @@ import { Badge, Card, CardTitle, DifficultyBadge, buttonClass } from "@/componen
 import { AttemptStatus } from "@/components/attempt-status";
 import { NotesPanel } from "@/components/notes-panel";
 import { platformLabel, shortDate } from "@/lib/format";
+import { UnmarkButton } from "../../topics/[topicId]/practice/quick-log";
 import { AttemptForm } from "./attempt-form";
 import { HintReveal } from "./hint-reveal";
 import type { RevisionItem, UserNote } from "@/lib/types";
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/problems/[problem
   return { title: (await getCurriculum()).problemById.get(problemId)?.title ?? "Problem" };
 }
 
-const RESULT_LABEL = { solved: "Solved", solved_with_hints: "Solved with hints", partial: "Partial", failed: "Couldn't solve" } as const;
+const RESULT_LABEL = { unmarked: "Solve unmarked", solved: "Solved", solved_with_hints: "Solved with hints", partial: "Partial", failed: "Couldn't solve" } as const;
 
 export default async function ProblemPage({ params, searchParams }: PageProps<"/problems/[problemId]">) {
   const { problemId } = await params;
@@ -56,10 +57,11 @@ export default async function ProblemPage({ params, searchParams }: PageProps<"/
             <Badge tone="secondary">{problem.pattern}</Badge>
             <Badge>~{problem.estimated_minutes} min</Badge>
             <AttemptStatus latest={attempts[0]} solved={solved} independent={independent} />
+            {solved && <UnmarkButton problemId={problemId} />}
           </div>
         </div>
         <a href={problem.url} target="_blank" rel="noopener noreferrer" className={buttonClass("primary", "lg")}>
-          Open on {platformLabel(problem.platform)} <ExternalLink className="size-4" />
+          {problem.platform === "dsamaster" ? "Related LeetCode problem" : `Open on ${platformLabel(problem.platform)}`} <ExternalLink className="size-4" />
         </a>
       </header>
 

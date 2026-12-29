@@ -1,3 +1,9 @@
+## Who owes whom after dinner?
+
+A pays 60 for three people including A. Splitting the bill makes each share 20. A should receive 40, while B and C each owe 20.
+
+Record payments and shares separately, then subtract each person’s share from what they paid. The balances must add to zero even after another bill.
+
 ## The problem in plain words
 
 Design an app like Splitwise: friends share costs (a dinner, rent, a trip), one person pays, and the app tracks who owes whom. Expenses can be split equally, by exact amounts, or by percentages, and the app can suggest the fewest payments needed to settle everything.

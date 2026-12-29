@@ -1,3 +1,9 @@
+## What is the smallest truck we can rent?
+
+Deliver boxes weighing 3, 2, 4 in that order, in two trips. Capacity 4 needs three trips. Capacity 5 lets us take 3 and 2 together, then 4. Anything larger works too.
+
+Finding the best capacity directly is awkward. Checking one capacity is easy. A single change from impossible to possible lets us search for the first working value.
+
 ## The basics
 
 Ordinary binary search looks for a position in a sorted array. **Binary search on the answer** looks for a *value*: the smallest speed, capacity, time or distance that satisfies the problem. There's no array to search; instead, there's a range of candidate answers (say 1 to 10⁹) and a function that tells you whether a candidate works.

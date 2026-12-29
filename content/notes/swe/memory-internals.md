@@ -1,3 +1,9 @@
+## Why does memory keep growing after a request ends?
+
+Each request saves its result in a global list. The request finishes, but the list still points to every result.
+
+Trace what keeps the objects reachable. Giving cached entries a lifetime can release memory that a garbage collector has no reason to reclaim yet.
+
 ## The basics
 
 Every value your program creates lives somewhere in memory, and every value must eventually be cleaned up so the memory can be reused. How a language handles this decides a lot about it: how fast it is, which bugs are possible, and how much the programmer has to think about memory.

@@ -6,7 +6,7 @@ import { buildCompetition } from "@/lib/competition-view";
 import type { AttemptRow, QuizRow, XpRow } from "@/lib/competition";
 import type { DashboardData } from "@/components/dashboard/types";
 
-export type FixtureState = "battle" | "solo" | "empty";
+export type FixtureState = "battle" | "solo" | "empty" | "leading";
 
 const DAY = 86_400_000;
 const RULES = [
@@ -59,6 +59,9 @@ export function sampleDashboard(state: FixtureState, now = new Date()): Dashboar
   const empty = state === "empty";
   const a = empty ? { xp: [], attempts: [], quizzes: [] } : activity("me", 7, now, 0.62);
   const b = empty || solo ? { xp: [], attempts: [], quizzes: [] } : activity("rival", 21, now, 0.55);
+  if (state === "leading") {
+    a.xp.push({ user_id: "me", event_type: "solve_hard", points: 500, created_at: now.toISOString() });
+  }
   const tracks = TRACKS.map(([id, code, title, n]) => ({ id, code, title, topicIds: Array.from({ length: n }, (_, i) => `${id}-${i}`) }));
   const completed = new Map<string, Set<string>>([
     ["me", new Set(empty ? [] : tracks.flatMap((t, i) => t.topicIds.slice(0, [11, 6, 3, 6, 4, 5, 1, 2][i])))],

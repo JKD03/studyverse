@@ -1,3 +1,9 @@
+## Why are two threads given the same job?
+
+Both workers check that a queue has one job before either removes it. The answer becomes stale between the check and the action.
+
+Offer one operation that takes a job if it exists. Keeping that decision inside the queue makes it possible to enforce the rule for every caller.
+
 ## The basics
 
 **Concurrency** means several things are in progress at the same time: many web requests handled by a server, several threads updating a cache, multiple kiosks selling tickets. When those activities share **mutable state** (data that can change), their steps can interleave in ways that produce wrong results, even though each piece of code looks correct on its own.

@@ -1,3 +1,9 @@
+## Is a cache worth adding?
+
+A cache can make a product page fast but show an old stock count. Two engineers can disagree because each cares about a different failure.
+
+Name the requirement first. Compare latency, freshness and complexity under the same workload, then explain when you would change your decision.
+
 ## The basics
 
 Almost every engineering decision is a **trade-off**: you gain something and give something up. A cache makes reads faster and data staler; microservices let teams deploy independently and add network failures; a quick manual fix ships today and costs effort every week after. There is rarely a choice with no downside.

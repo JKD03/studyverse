@@ -1,3 +1,9 @@
+## How do you splice a song into a playlist?
+
+You have a reference to song A, which leads to C. In a packed list, inserting B can mean shifting the whole tail. What if each song simply remembered its successor?
+
+Let B point to C before changing A to point to B. Two links change and the rest stay put. Finding A in the first place can still take a long walk.
+
 ## The basics
 
 A **linked list** is a chain of **nodes**. Each node holds a value and a reference (pointer) to the next node. The list itself is just a reference to the first node, the **head**; the last node points to `null`.

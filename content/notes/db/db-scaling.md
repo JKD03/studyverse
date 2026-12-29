@@ -1,3 +1,9 @@
+## Why did a bigger database barely improve checkout?
+
+Most of the traffic is browsing products, but the slowdown comes from many buyers trying to update the same inventory row.
+
+Measure reads, writes and waiting separately. Read replicas can help browsing while leaving that busy row untouched.
+
 ## The basics
 
 A database usually becomes the first bottleneck of a growing application: application servers are stateless and easy to add, but the database holds the data, enforces its rules, and coordinates every write. "Scaling the database" means getting it to handle more queries, more data, or more concurrent users, while staying correct and available.

@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
-import { Check, ChevronDown, Lightbulb, NotebookPen, Trophy } from "lucide-react";
+import { Check, ChevronDown, Lightbulb, NotebookPen, Trophy, Undo2 } from "lucide-react";
 import { cn } from "@/components/ui/primitives";
 import { useRewardToast, useToast } from "@/components/ui/toast";
-import { logAttempt } from "@/app/actions/learning";
+import { logAttempt, unmarkProblem } from "@/app/actions/learning";
 import { emitAvatarEvent } from "@/lib/avatars/events";
 
 type Kind = "solo" | "hints";
@@ -19,8 +19,8 @@ type Kind = "solo" | "hints";
  * With `check` the trigger is a tick box instead (Striver's sheet): it opens on press only, so moving
  * down a long list doesn't flash menus, and shows a tick once the problem has been solved.
  */
-export function QuickLog({ problemId, title, revisionId, className, check }: {
-  problemId: string; title: string; revisionId: string | null; className?: string; check?: { done: boolean };
+export function QuickLog({ problemId, title, revisionId, className, check, solved }: {
+  problemId: string; title: string; revisionId: string | null; className?: string; solved?: boolean; check?: { done: boolean };
 }) {
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
@@ -66,7 +66,7 @@ export function QuickLog({ problemId, title, revisionId, className, check }: {
     <div ref={root} className={cn("group/log relative", className)} data-testid={`quick-log-${problemId}`}>
       {check ? (
         <button type="button" aria-haspopup="true" aria-expanded={open} aria-controls={menuId} aria-busy={pending || undefined} onClick={() => setOpen((o) => !o)}
-          aria-label={check.done ? `${title}: solved. Log another attempt` : `Log ${title} as solved`}
+          aria-label={check.done ? `${title}: solved. Log another attempt or unmark` : `Log ${title} as solved`}
           className="relative grid size-6 place-items-center after:absolute after:-inset-2.5">
           <TickBox on={check.done} busy={pending} />
         </button>
@@ -90,12 +90,35 @@ export function QuickLog({ problemId, title, revisionId, className, check }: {
             <Lightbulb className="size-4 shrink-0 text-butter-700 dark:text-butter-300" aria-hidden />
             <span>{busy === "hints" ? "Saving…" : "Solved with hints"}<span className="block text-xs font-medium text-muted">Needed a nudge</span></span>
           </button>
+          {(check?.done || solved) && <UnmarkButton problemId={problemId} className={item} onDone={() => setOpen(false)} disabled={pending} />}
           <Link href={`/problems/${problemId}`} className={cn(item, "font-semibold text-ink-soft hover:bg-ink/[0.05] hover:text-ink")}>
             <NotebookPen className="size-4 shrink-0 text-primary-500" aria-hidden />Log with details
           </Link>
         </div>
       </div>
     </div>
+  );
+}
+
+export function UnmarkButton({ problemId, onDone, disabled, className }: {
+  problemId: string; onDone?: () => void; disabled?: boolean; className?: string;
+}) {
+  const [pending, start] = useTransition();
+  const toast = useToast();
+  const router = useRouter();
+  const unmark = () => start(async () => {
+    const result = await unmarkProblem(problemId);
+    if (!result.ok) return toast({ kind: "error", title: result.error });
+    toast({ kind: "success", title: "Marked unsolved", body: "Your attempts and earned XP are saved." });
+    onDone?.();
+    router.refresh();
+  });
+
+  return (
+    <button type="button" disabled={disabled || pending} onClick={unmark}
+      className={cn("inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold hover:bg-ink/5", className)}>
+      <Undo2 aria-hidden className="size-4" />{pending ? "Updating…" : "Mark as unsolved"}
+    </button>
   );
 }
 

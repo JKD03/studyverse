@@ -1,3 +1,9 @@
+## What does building a chat app actually mean?
+
+A two-person support chat and a live event with a million viewers both show messages. Sending every message directly to every viewer might be fine in one and overwhelm the other.
+
+Start with who sends what, how many people receive it and what delay is acceptable. Those answers narrow the design before you choose a database.
+
 ## The basics: what "system design" means
 
 **High-level design (HLD)** is deciding how a whole software system is put together: which services exist, where data lives, how requests flow between them, and how it all keeps working when traffic grows or parts fail. It sits above code. Instead of functions and classes, you reason about servers, databases, caches, queues and networks.

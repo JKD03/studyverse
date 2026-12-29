@@ -1,3 +1,9 @@
+## Which rooms belong to the same island of corridors?
+
+Follow one corridor to its end and you may miss a turn from an earlier room. A loop can also take you back to a room you already explored.
+
+Mark each room on entry and remember unfinished turns. When you hit a dead end, back up to the most recent fork. Repeat from an unseen room to find a separate component.
+
 ## The basics
 
 **Depth-first search (DFS)** explores a graph by going as deep as possible along one path before backing up. Exploring a cave system with a ball of string works the same way: take a passage and follow it until it dead-ends, then rewind the string to the last fork and try the next passage.

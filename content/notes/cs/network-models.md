@@ -1,3 +1,9 @@
+## Where did the message go wrong?
+
+A chat message can fail because Wi-Fi dropped, a route vanished or the receiving app rejected the text. Each failure looks like a missing message.
+
+Split the journey into layers. Test the local connection, routing, delivery and application response separately to narrow the cause.
+
 ## The basics
 
 A **computer network** lets machines exchange data. When your browser loads a web page, the request travels from your laptop over Wi-Fi to a router, across your internet provider and several other networks, to a server in a datacenter, and the response comes back the same way, usually in a fraction of a second.

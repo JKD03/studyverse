@@ -443,6 +443,7 @@
      one of the tone-* classes on any sheet, tile or well. */
   .tone-primary { --tone: var(--p-300); }
   .tone-secondary { --tone: var(--s-300); }
+  .tone-sky { --tone: var(--color-sky-300); }
   .tone-mint { --tone: var(--color-mint-300); }
   .tone-butter { --tone: var(--color-butter-300); }
   .tone-coral { --tone: var(--color-coral-300); }

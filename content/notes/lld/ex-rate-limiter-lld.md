@@ -1,3 +1,9 @@
+## Can two requests spend the same token?
+
+One token is left. Two callers ask if they may proceed and both see it. Checking and deducting in separate methods lets both through.
+
+Expose one operation that returns a decision and spends the token together. Supply a clock so tests can advance time without sleeping.
+
 ## The problem in plain words
 
 Implement a rate limiter **class** (or small library) that application code calls before doing work: `if limiter.allow(user_id): handle(request) else: reject()`. It must support at least two algorithms, work correctly when many threads call it at once, keep memory bounded when there are millions of keys, and be testable without waiting in real time.

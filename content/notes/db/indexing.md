@@ -1,3 +1,9 @@
+## How do you find one order among ten million?
+
+Reading orders from the first row until you find a matching ID gets slower as the table grows.
+
+Maintain a smaller ordered guide from IDs to rows. Lookups get cheaper, but every new order has to update the guide too.
+
 ## The basics
 
 Without help, finding rows that match a condition means reading **every row** in the table (a *sequential scan* or *full table scan*). That's fine for a thousand rows and painful for a hundred million.

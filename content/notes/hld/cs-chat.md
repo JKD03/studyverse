@@ -1,3 +1,9 @@
+## How does a phone catch up after a tunnel?
+
+Three messages arrive while the phone has no signal. A live connection alone has nowhere to put them, and reconnecting can repeat the last message.
+
+Save messages with stable IDs and a conversation order. The phone can ask for everything after its last confirmed position and ignore duplicates.
+
 ## 0. What we're building
 
 A chat system like WhatsApp, Messenger or Slack DMs: people send short messages to one person or a small group, and the other side sees them almost instantly. If the recipient is offline, the message waits and arrives (with a push notification) when they come back.

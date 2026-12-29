@@ -1,3 +1,9 @@
+## How can two programs use the same address?
+
+Two programs each read address 4096 and get different values. Giving every program direct access to the same physical addresses would make this unsafe.
+
+Each program sees a private address space. The operating system and hardware translate the addresses to physical storage and enforce access boundaries.
+
 ## The basics
 
 **Memory (RAM)** is where running programs keep their instructions and data. It's fast compared with disk but limited and volatile (wiped when power is lost). The OS's **memory management** decides which program gets which part of RAM, keeps programs from reading or corrupting each other's memory, and makes the machine behave as if there were more memory than physically exists.

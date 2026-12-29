@@ -1,3 +1,9 @@
+## Where does a missing score belong?
+
+A sorted scoreboard reads 10, 20, 40, 60, 80. Where should 35 go? Seeing 40 in the middle rules out every slot after it. Seeing 20 rules out every slot before or at 20.
+
+Keep the range of possible answers and halve it with each comparison. Looking for the first score at least 35 also handles a score that is absent.
+
 ## The basics
 
 Looking for a word in a dictionary, you don't read every page: you open the middle, see whether your word comes before or after, and throw away half the book. Repeat, and a 1 000-page dictionary takes about 10 steps. That's binary search.

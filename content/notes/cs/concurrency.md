@@ -1,3 +1,9 @@
+## How can a single worker serve two customers?
+
+One customer waits for a file download while another needs a quick answer. Blocking until the download finishes wastes time the worker could use.
+
+Let the first task pause while it waits and resume it when the file arrives. Overlapping work can help even with a single CPU.
+
 ## The basics
 
 Programs often need to do many things at once: a web server handles thousands of requests, a mobile app downloads images while staying responsive, a data pipeline processes files on every core. **Concurrent programming** is the set of techniques for structuring that work so it's fast *and* correct.

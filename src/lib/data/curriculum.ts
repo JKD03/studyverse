@@ -42,7 +42,7 @@ const loadCatalog = unstable_cache(
       problems,
     };
   },
-  ["curriculum-catalog-v2"],
+  ["curriculum-catalog-v3"],
   { revalidate: 3600, tags: ["curriculum"] },
 );
 
@@ -61,9 +61,10 @@ export async function getCurriculum() {
   const problemsByTopic: Record<string, ProblemTopic[]> = {};
   const topicOfProblem: Record<string, string> = {};
   for (const pt of raw.problemTopics) {
+    if (problemById.get(pt.problem_id)?.platform === "dsamaster") continue;
     (problemsByTopic[pt.topic_id] ??= []).push(pt);
     if (pt.is_core) coreByTopic[pt.topic_id] = (coreByTopic[pt.topic_id] ?? 0) + 1;
-    topicOfProblem[pt.problem_id] ??= pt.topic_id;
+    if (pt.is_core || !topicOfProblem[pt.problem_id]) topicOfProblem[pt.problem_id] = pt.topic_id;
   }
   // Topics ordered by track order then topic order.
   const orderedTopics = [...raw.topics].sort(
@@ -71,6 +72,7 @@ export async function getCurriculum() {
   );
   return {
     ...raw,
+    problems: raw.problems.filter((p) => p.platform !== "dsamaster"),
     topics: orderedTopics,
     trackById, topicById, problemById, prereqs, dependents, coreByTopic, problemsByTopic, topicOfProblem,
     topicsByTrack: (trackId: string) => orderedTopics.filter((t) => t.track_id === trackId),
@@ -84,7 +86,7 @@ export const getTopicNotes = unstable_cache(
     const { data } = await createPublicClient().from("topics").select("notes_md").eq("id", topicId).maybeSingle();
     return (data?.notes_md as string | undefined) ?? null;
   },
-  ["topic-notes-v1"],
+  ["topic-notes-v2"],
   { revalidate: 3600, tags: ["curriculum"] },
 );
 

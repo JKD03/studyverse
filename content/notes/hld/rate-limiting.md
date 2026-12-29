@@ -1,3 +1,9 @@
+## How can one script slow everyone down?
+
+A service handles 100 requests a second. One client sends 500 at once. A single shared waiting line leaves regular users stuck behind that burst.
+
+Give each client a budget. The choice is how much of a burst to allow and how quickly to refill the budget.
+
 ## The basics
 
 A **rate limiter** caps how many requests a client may make in a period of time, for example 100 requests per minute per user. Requests beyond the limit are rejected (or delayed) instead of being processed.

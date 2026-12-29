@@ -1,3 +1,9 @@
+## Should a failed upload restart at 99 percent?
+
+A large file takes an hour to upload. A brief connection drop near the end can wipe out almost an hour of work.
+
+Split the file into numbered pieces and remember which ones arrived intact. Finish the file only when every required piece is present.
+
 ## 0. What we're building
 
 A cloud file storage and sync service like Dropbox, Google Drive or OneDrive: users put files in a folder, the files are stored safely in the cloud, and every device the user owns stays in sync. Files can be shared with others and old versions restored.

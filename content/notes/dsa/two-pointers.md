@@ -1,3 +1,9 @@
+## Can two prices add up to 12?
+
+The sorted prices are 2, 4, 8, 11. The two ends total 13. Even the cheapest price is too much to pair with 11, so discard 11. Now 2 plus 8 is too small, so discard 2. That leaves 4 and 8.
+
+Each comparison rules out every remaining pair involving one end. Two moving positions let you use that fact without listing all pairs.
+
 ## The basics
 
 A **pointer** here is just an index into an array or string (or a reference to a list node). The two-pointer technique keeps two indices and moves them according to a rule, instead of trying every pair with two nested loops.

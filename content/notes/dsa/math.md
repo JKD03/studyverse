@@ -1,3 +1,9 @@
+## When will two repeating jobs meet again?
+
+One job runs every 6 minutes and another every 8. Listing times gives a first shared run at 24, but the lists grow long for large periods.
+
+The periods share a factor of 2. Multiplying 6 by 8 counts it twice, so divide once by their greatest common divisor. This gives the least common multiple directly.
+
 ## The basics
 
 Coding interviews use a small, practical slice of mathematics. You won't prove theorems, but you'll need to:

@@ -1,3 +1,9 @@
+## How many ways can you climb four steps?
+
+You may take one or two steps. Your last move came from step 3 or step 2. Expanding both possibilities repeats the work for step 2.
+
+Count one way to stand at the start. The next counts are 1, 2, 3 and 5. Remembering just the previous two answers replaces a branching search with a short walk.
+
 ## The basics
 
 **Dynamic programming (DP)** is a way to solve problems by breaking them into smaller subproblems, solving each subproblem **once**, and storing the answer so it's never recomputed.

@@ -1,3 +1,9 @@
+## Why does opening an inbox take ten queries?
+
+Messages are stored by sender. Showing one recipient’s latest conversations now means searching across many senders and sorting the results.
+
+Write down the most common question before choosing the storage layout. A recipient and time index speeds up the inbox, at the cost of extra work when a message arrives.
+
 ## The basics
 
 **Data modelling** is deciding what data you store, how it's shaped, how pieces relate, and where it lives. In system design it's usually the decision that's most expensive to change later: you can rewrite a service in a month, but migrating billions of rows to a different schema or database takes careful months of work.

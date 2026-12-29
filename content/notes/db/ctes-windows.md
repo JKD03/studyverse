@@ -1,3 +1,9 @@
+## How can each sale show its running total?
+
+Receipts of 4, 6 and 3 should display balances of 4, 10 and 13. An ordinary sum collapses all three receipts into one row.
+
+Keep each receipt and define the earlier rows it can see. A window computes that value, and a named query step can make the calculation easier to follow.
+
 ## The basics
 
 Two SQL features turn long, nested queries into readable ones and answer questions that `GROUP BY` can't:

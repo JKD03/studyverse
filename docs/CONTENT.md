@@ -33,7 +33,7 @@ Curriculum pages are cached for up to an hour; redeploy or wait for revalidation
 
 ## Current inventory
 
-8 tracks · 113 topics · 1,297 problems (789 LeetCode, 312 DSA Master, 170 takeUforward, 26 GeeksforGeeks) · 495 A2Z sheet steps · 57 plan tasks · 356 quiz questions ·
+8 tracks · 113 topics · 1,090 problems (894 LeetCode, 170 takeUforward, 26 GeeksforGeeks) · 495 A2Z sheet steps · 57 plan tasks · 356 quiz questions ·
 253 resource entries (234 unique YouTube URLs, all verified via YouTube oEmbed on 2026-11-01).
 Love Babbar's *Complete C++ Placement DSA Course* is the primary DSA companion, supplemented by NeetCode, Striver (take U forward),
 Abdul Bari, WilliamFiset and others where they add coverage.

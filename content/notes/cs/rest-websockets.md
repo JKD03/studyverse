@@ -1,3 +1,9 @@
+## Why does a live score need constant refreshing?
+
+Checking once a minute makes scores stale. Checking every second creates thousands of empty requests when nothing changes.
+
+A regular request suits a one-time lookup. A persistent connection lets the server send updates as events happen, at the cost of maintaining that connection.
+
 ## The basics
 
 Two communication styles cover most of what web and mobile apps do:

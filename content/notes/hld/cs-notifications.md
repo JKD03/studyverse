@@ -1,3 +1,9 @@
+## Why did one order trigger three texts?
+
+A worker sends a message, then stops before saving the receipt. Its replacement sees unfinished work and sends it again.
+
+Give each intended delivery a stable identity and track its outcome. Use that identity with a provider that recognizes retries, and check the user’s channel preferences before sending.
+
 ## 0. What we're building
 
 A notification service is the shared platform that every other part of a company uses to reach users: "your order shipped" (push), "reset your password" (email), "your login code is 482913" (SMS), "Ana commented on your post" (in-app). Instead of each team integrating with Apple, Google, an email provider and an SMS provider separately, they call one internal API and the notification service handles templates, preferences, retries, rate limits and tracking.

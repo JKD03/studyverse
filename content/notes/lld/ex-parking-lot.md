@@ -1,3 +1,9 @@
+## Who owns the last parking space?
+
+Two gates see one free space. If each gate both chooses and issues a ticket, two drivers may be sent to the same bay.
+
+Let the lot reserve a space as one operation. Give the ticket a stable link to that reservation so exiting releases exactly the right space.
+
 ## The problem in plain words
 
 Design the software for a multi-storey car park. Cars, motorbikes and trucks arrive at an entrance, get a ticket and a spot that fits them, park, and pay by duration when they leave. The software tracks which spots are free, assigns spots, computes fees and shows how many spots of each type are free.

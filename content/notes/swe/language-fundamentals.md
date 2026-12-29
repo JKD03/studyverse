@@ -1,3 +1,9 @@
+## Why did changing a copy also change the original?
+
+Two variables refer to the same list. Appending through one name changes what the other name sees.
+
+Trace what each variable holds and which objects are shared. That picture explains when an assignment is enough and when you need a separate copy.
+
 ## The basics
 
 In coding interviews and in everyday work, your programming language is the tool you think in. Fluency means you don't spend attention on syntax: you know which collection to reach for, how to iterate idiomatically, how values and references behave, and which surprises the language has in store.

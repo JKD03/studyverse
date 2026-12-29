@@ -1,3 +1,9 @@
+## Why did the interview end before you discussed failures?
+
+You spent twenty minutes choosing a database before learning that the service must survive a regional outage.
+
+Set a short time budget for requirements, a first design and one deep dive. Leave time to walk through a failure and explain the tradeoff.
+
 ## The basics
 
 A **system design interview** asks you to design a large system ("design a URL shortener", "design a chat app") in about 45 minutes, talking through requirements, components, data and trade-offs with the interviewer. There's no single correct answer; you're assessed on how you **structure** an open-ended problem, the **depth** of your knowledge, and the **judgement** behind your choices.

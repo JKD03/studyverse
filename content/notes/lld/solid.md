@@ -1,3 +1,9 @@
+## Why does adding a receipt format break checkout?
+
+A single class calculates totals, charges cards and prints receipts. Changing the printer forces a retest of payment code.
+
+Separate responsibilities that change for different reasons. A stable boundary around printing lets a new format plug in without editing the pricing rules.
+
 ## The basics
 
 **SOLID** is an acronym for five object-oriented design principles collected by Robert C. Martin. They aim at one goal: **code that is easy to change**. Real code changes constantly (new payment methods, new report formats, a different database), and these principles keep each change small, local and safe.

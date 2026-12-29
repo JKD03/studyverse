@@ -1,3 +1,9 @@
+## Why did two developers build incompatible APIs?
+
+One developer expects a booking to contain a payment. Another expects payment to happen later through a callback. The same nouns hid a disagreement about timing.
+
+Sketch what the objects hold, then draw the messages for one booking in order. A class diagram and a sequence diagram answer different questions.
+
 ## The basics
 
 **UML** (Unified Modeling Language) is a standard visual notation for describing software. It defines over a dozen diagram types, but in practice, and in LLD interviews, two do almost all the work:

@@ -1,3 +1,9 @@
+## What if today’s choice changes tomorrow’s options?
+
+After selling a stock, you must wait a day before buying again. Two traders can end today with the same cash, but only one may be free to buy tomorrow.
+
+A single best balance loses that difference. Keep separate balances for holding, just sold and ready to buy. A useful state remembers exactly what changes the legal next moves.
+
 ## The basics
 
 The 1D and 2D DP notes covered states that are an index, an amount, or a pair of positions. Harder DP problems use the same four-step method (state → transition → base → order); what changes is **what goes into the state**:

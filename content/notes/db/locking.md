@@ -1,3 +1,9 @@
+## Can two buyers both get the last seat?
+
+Both requests read one seat remaining. Both send a confirmation. The final count can still show zero even though the seat was sold twice.
+
+Make the availability check and reservation one protected operation. A conditional update or a lock can force the second buyer to see the first decision.
+
 ## The basics
 
 A **lock** is a database's way of saying "this row (or table) is being changed; wait your turn". Locks are how the database stops two transactions from changing the same data in conflicting ways at the same moment.

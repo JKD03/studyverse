@@ -1,3 +1,9 @@
+## Are the meeting rooms really busy all afternoon?
+
+Bookings run from 1 to 4, 6 to 8 and 3 to 5. Adding durations counts the overlap twice. Drawing every minute wastes space on long gaps.
+
+Order the bookings by start. Extend the first block through 5, then start a new block at 6. Keeping the furthest covered end is enough to tell when a gap opens.
+
 ## The basics
 
 An **interval** is a range with a start and an end, written `[start, end]`: a meeting from 9 to 11, a booking from day 3 to day 7, a balloon covering x = 2 to x = 8. Interval problems ask how ranges relate to each other: do they overlap, how many overlap at once, how few do you need to remove, how do you combine them?

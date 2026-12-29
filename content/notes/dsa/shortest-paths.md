@@ -1,3 +1,9 @@
+## Why can a route with more stops be faster?
+
+A direct bus takes 20 minutes. A transfer takes 4 minutes and then 5 more. Counting stops chooses the slower trip.
+
+Keep the best travel time found for each stop. With nonnegative travel times, the cheapest unsettled stop can be finalized next. That is the idea behind Dijkstra’s algorithm.
+
 ## The basics
 
 A **shortest path** problem asks for the cheapest route between vertices of a graph, where each edge has a **weight** (distance, time, cost, risk). Sat-navs, network routing protocols, flight search and game AI all solve versions of it.

@@ -1,3 +1,9 @@
+## Should a late packet hold up the next one?
+
+A missing byte can corrupt a downloaded file. A missing voice sample during a call may be less disruptive than pausing the whole conversation.
+
+Choose the delivery promise the application needs. TCP provides ordered reliable bytes. UDP lets the application decide how to handle missing or late data.
+
 ## The basics
 
 IP (the network layer) delivers packets from one machine to another, **on a best-effort basis**: packets can be lost, duplicated, delayed or arrive out of order, and IP doesn't care which program they're for. The **transport layer** sits on top and gives programs something usable. The two classic transport protocols make very different promises:

@@ -1,3 +1,9 @@
+## How do you know a discount applies at exactly 100?
+
+A cart worth 120 passes with either a strict or inclusive comparison. The bug appears only at the threshold.
+
+Try 99, 100 and 101 and write down the expected totals first. These cases make the boundary visible and catch an accidental rule change later.
+
 ## The basics
 
 **Automated tests** are code that checks other code. A test runs a piece of your program with known inputs and asserts that the result is what it should be. Run hundreds of them in seconds after every change, and you find out immediately when something breaks, instead of hearing about it from users.

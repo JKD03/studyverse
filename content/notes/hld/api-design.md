@@ -1,3 +1,9 @@
+## What happens when a buyer taps Pay twice?
+
+The first request times out just after the order is saved. A second request looks like a new order unless the server can recognize the retry.
+
+Give the operation a stable key and define what a repeat request returns. This is one example of a contract customers can rely on even when the network fails.
+
 ## The basics
 
 An **API** (application programming interface) is the contract between two pieces of software: what you can ask for, how to ask, and what you'll get back. In system design, it usually means the network interface your service exposes to clients (web and mobile apps, other services, third-party developers).

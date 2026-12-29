@@ -1,3 +1,9 @@
+## Can a client multiply its quota by switching servers?
+
+A limit of ten requests per minute becomes thirty if three servers each keep their own independent count.
+
+Decide which requests share a budget and where that budget lives. Checking and spending a token together keeps two simultaneous requests from using the last one twice.
+
 ## 0. What we're building
 
 A distributed rate limiter for an API platform: a shared component that decides, for every incoming request, whether the caller is still within their allowance (say 100 requests per minute) and rejects the request with `429` if not. (The algorithms themselves are covered in the Rate limiting topic; this case study is about building it as a system.)

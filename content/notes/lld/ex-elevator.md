@@ -1,3 +1,9 @@
+## What if someone calls the lift while it is moving?
+
+A lift heading from floor 1 to 8 receives requests for 4 and 2. Serving requests strictly in arrival order can make it travel past people and double back.
+
+Separate the car’s current motion from the rule for choosing its next stop. Then test the rule with a request ahead and another behind.
+
 ## The problem in plain words
 
 Design the control software for a bank of elevators in a building. People press **up/down buttons on a floor** (hall calls) and **floor buttons inside a car** (car calls). The system decides which elevator answers each hall call, in what order each elevator visits its stops, when doors open and close, and what happens in special modes (maintenance, emergency).

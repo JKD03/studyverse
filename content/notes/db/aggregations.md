@@ -1,3 +1,9 @@
+## Which store earned the most today?
+
+Store A made sales of 3 and 8. Store B made one sale of 10. Choosing the biggest receipt would name the wrong store.
+
+Group the receipts by store before adding them. Now compare 11 with 10. Decide whether a filter belongs on individual receipts or on the finished totals.
+
 ## The basics
 
 An **aggregate function** turns many rows into one value: how many orders, the total revenue, the average rating, the most recent login.

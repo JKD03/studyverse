@@ -1,3 +1,9 @@
+## How do you find a valid seating plan?
+
+You seat Ada first, then find the only chair Ben can use is taken. Starting over loses every good choice you already made.
+
+Return to the last choice, free that chair and try the next one. Reject a seating as soon as a rule fails. Undoing a choice makes it possible to explore another branch safely.
+
 ## The basics
 
 **Backtracking** is a way to try every possibility *systematically*, without writing a separate loop for every level. You build a candidate answer one piece at a time; whenever the partial candidate can't possibly work, you abandon it (back up) and try the next option.

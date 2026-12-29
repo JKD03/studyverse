@@ -57,6 +57,8 @@ export default async function AllTopicsPage() {
                     <li key={topic.id}>
                       <Link href={`/topics/${topic.id}`} data-tilt
                         className={cn("tile flex h-full flex-col rounded-[1.375rem] p-4",
+                          mine[topic.id] === "learning" && "tone-sky",
+                          mine[topic.id] === "practicing" && "tone-secondary",
                           done(mine[topic.id]) && "tone-mint", !unlocked && "opacity-75")}>
                         <div className="flex items-start justify-between gap-2">
                           <span className="text-xs font-bold text-muted">{t.code}{i + 1}{topic.kind === "case_study" ? " · case study" : topic.kind === "exercise" ? " · exercise" : ""}</span>
